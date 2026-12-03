@@ -68,7 +68,8 @@ public class RequestFragment
     @Override
     public void onChanged()
     {
-      if (mRequestListAdapter.mItems.size() > 1) {
+      if (mTxtNoRequests == null) return;
+      if (mRequestListAdapter.mItems.stream().anyMatch(item -> item.getViewType() == ViewType.vtRequest)) {
         mTxtNoRequests.setVisibility(View.GONE);
       } else {
         mTxtNoRequests.setVisibility(View.VISIBLE);
@@ -102,7 +103,18 @@ public class RequestFragment
     mRequestListAdapter.mItems.clear();
     mRequestListAdapter.mItems.add(new XItem("", "Loading Data ..."));
     recyclerView.setAdapter(mRequestListAdapter);
-    ThreadUtil.onExec(mRequestListAdapter::change);
+    mOwnerOf.addObserver(mRequestListAdapter);
+    mSentToOf.addObserver(mRequestListAdapter);
+    mRequestListAdapter.change();
+    cell411.services.RelationshipRefresh.refreshInBackground(mRequestListAdapter::change);
+  }
+
+  @Override public void onDestroyView() {
+    mOwnerOf.deleteObserver(mRequestListAdapter);
+    mSentToOf.deleteObserver(mRequestListAdapter);
+    mActions.release();
+    mTxtNoRequests = null;
+    super.onDestroyView();
   }
 
   void friendRequestAction(XRequest req, boolean ownedByMe)
@@ -251,8 +263,13 @@ public class RequestFragment
       change();
     }
 
-    public synchronized void change()
+    public void change()
     {
+      if (!ThreadUtil.isMainThread()) {
+        ThreadUtil.onMain(this::change);
+        return;
+      }
+      if (getView() == null || mTxtNoRequests == null) return;
       mItems.clear();
       for (List<XItem> list : mLists) {
         list.clear();
@@ -267,7 +284,7 @@ public class RequestFragment
         mItems.addAll(list);
       }
 
-      ThreadUtil.onMain(this::notifyDataSetChanged);
+      notifyDataSetChanged();
     }
 
 //    private void checkObjects(Rel sentToOf, Rel toOf)
@@ -314,7 +331,9 @@ public class RequestFragment
 
     private void splitList(Rel ids, List<XItem> fList, XItem fTitle)
     {
-      for (String id : ids.getRelatedIds()) {
+      java.util.Set<String> snapshot;
+      synchronized (ids) { snapshot = new java.util.TreeSet<>(ids.getRelatedIds()); }
+      for (String id : snapshot) {
         XRequest req = Parse.getObject(id);
         if (req == null)
           continue;

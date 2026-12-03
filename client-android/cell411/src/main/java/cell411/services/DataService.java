@@ -623,14 +623,24 @@ public class DataService
       params.put("objectId", mObject.getObjectId());
       try {
         Map<String, Object> result = ParseCloud.run(mFunction, params);
-        XLog.i(TAG, "result: " + result);
+        boolean accepted = result != null && Boolean.TRUE.equals(result.get("success"));
+        RequestCompletion.Outcome outcome = RequestCompletion.reconcile(mRequestType, accepted,
+          () -> {
+            LiveQueryService live = LiveQueryService.opt();
+            if (live != null && mRequest != null) live.getRequestWatcher().resolved(mRequest);
+          }, RelationshipRefresh::refreshNow);
+        if (outcome == RequestCompletion.Outcome.COMMITTED_REFRESH_PENDING) {
+          result.put("refreshPending", true);
+        }
         if (mCallback != null) {
-          mCallback.done(null);
+          ParseException error = accepted ? null : new ParseException(ParseException.OTHER_CAUSE,
+            "The request was not accepted by the server.");
+          ThreadUtil.onMain(() -> mCallback.done(error));
         }
         if (mJSONCallback != null) {
           JSONObject object = new JSONObject(result);
 //          System.out.println(object.toString(2));
-          mJSONCallback.done(true, object);
+          mJSONCallback.done(accepted, object);
         }
       } catch (ParseException pe) {
         String doing =

@@ -30,6 +30,7 @@ public class RequestActionHelper
   private AlertDialog mDialog;
   private AlertDialog mResultDialog;
   private boolean mRequestInFlight = false;
+  private int mGeneration;
   private XRequest mAnsweredRequest;
   private RequestType mAnsweredType;
   private final JSONCallback mCallback = new JSONCallback()
@@ -58,7 +59,11 @@ public class RequestActionHelper
         mResultDialog = builder.create();
         mResultDialog.setOnDismissListener(dialog -> mRequestInFlight = false);
       }
-      mResultDialog.setMessage(resultMessage(success, result));
+      String message = resultMessage(success, result);
+      if (success && result != null && result.optBoolean("refreshPending", false)) {
+        message += " Saved on the server, but the latest lists could not be loaded. Reopen the list to refresh; do not accept again.";
+      }
+      mResultDialog.setMessage(message);
       if (!mHost.isAdded()) {
         mRequestInFlight = false;
         return;
@@ -137,7 +142,12 @@ public class RequestActionHelper
     mDialog.show();
     mAnsweredRequest = req;
     mAnsweredType = requestType;
-    BaseApp.getDataServer().handleRequest(requestType, req, null, mCallback);
+    final int generation = ++mGeneration;
+    BaseApp.getDataServer().handleRequest(requestType, req, null, (success, result) ->
+      ThreadUtil.onMain(() -> {
+        if (generation != mGeneration || !mHost.isAdded() || mHost.getView() == null) return;
+        mCallback.done(success, result);
+      }));
   }
 
   private static String progressMessage(RequestType requestType)
@@ -252,6 +262,7 @@ public class RequestActionHelper
    */
   public void release()
   {
+    ++mGeneration;
     if (mDialog != null) {
       mDialog.dismiss();
       mDialog = null;

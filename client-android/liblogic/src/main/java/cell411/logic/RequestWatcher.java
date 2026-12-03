@@ -100,6 +100,11 @@ public class RequestWatcher
     super.removeObject(request);
   }
 
+  /** A successful Cloud response is authoritative even if LiveQuery LEAVE is delayed. */
+  public synchronized void resolved(XRequest request) {
+    if (request != null) removeObject(request);
+  }
+
   private static void ensureNamed(XUser person)
   {
     if (person == null || person.isDataAvailable("firstName")

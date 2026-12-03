@@ -17,11 +17,9 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.parse.Parse;
-import com.parse.http.ParseSyncUtils;
 import com.safearx.cell411.R;
 
 import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.TreeSet;
 
 import javax.annotation.Nonnull;
@@ -92,7 +90,17 @@ public class FriendFragment
         "I don't know why, but there is no live query service.  " +
           "I'm gonna bail.", success -> pop());
     }
+    mFriendRel.addObserver(mAdapter);
     mAdapter.change();
+    cell411.services.RelationshipRefresh.refreshInBackground(mAdapter::change);
+  }
+
+  @Override public void onDestroyView() {
+    mFriendRel.deleteObserver(mAdapter);
+    mRecycler = null;
+    mCount = null;
+    rlNoFriends = null;
+    super.onDestroyView();
   }
 
   private void showDeleteFriendDialog(final int position)
@@ -254,22 +262,21 @@ public class FriendFragment
         ThreadUtil.onMain(this);
         return;
       }
+      if (mOwner.getView() == null || mOwner.mCount == null || mOwner.rlNoFriends == null) return;
       if (mOwner.mNumItemsFormat == null) {
         mOwner.mNumItemsFormat = mOwner.getString(R.string.num_items);
       }
 
       TreeSet<XUser> objects = new TreeSet<>(XUser::nameCompare);
-      HashSet<XUser> needed = new HashSet<>();
-      for (String id : mOwner.mFriendRel.getRelatedIds()) {
+      java.util.Set<String> friendIds;
+      synchronized (mOwner.mFriendRel) { friendIds = new TreeSet<>(mOwner.mFriendRel.getRelatedIds()); }
+      for (String id : friendIds) {
         XUser user = Parse.getOrStub(id, XUser.class);
         objects.add(user);
-        if (!user.isComplete()) {
-          needed.add(user);
-        }
       }
-      if (!needed.isEmpty()) {
-        ParseSyncUtils.fetchAll(needed);
-      }
+      // The authenticated graph hydrates profiles off the UI thread. A direct
+      // _User query can be denied by CLPs and must not block list rendering.
+
       String text = Util.format(mOwner.mNumItemsFormat, objects.size());
       mOwner.mCount.setText(text);
       ArrayList<XItem> items = new ArrayList<>();
