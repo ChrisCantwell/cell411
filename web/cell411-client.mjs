@@ -245,7 +245,8 @@ export async function deleteAccount(config, session) {
   });
 }
 
-export async function sendAlert(config, session, { problemType, note, audience, latitude, longitude, imageData, alertId = crypto.randomUUID() }) {
+export async function sendAlert(config, session, { problemType, headline, note, audience, latitude, longitude, imageData, alertId = crypto.randomUUID() }) {
+  headline = normalizeAlertHeadline(headline);
   if (!PROBLEM_TYPES.includes(problemType)) throw new Error("invalid problem type");
   if (!Array.isArray(audience) || !audience.length) throw new Error("choose an audience");
   const result = await parseFetch(config, "functions/sendAlert", {
@@ -254,6 +255,7 @@ export async function sendAlert(config, session, { problemType, note, audience, 
     body: {
       alert: {
         problemType,
+        headline,
         alertId,
         note: note || undefined,
         imageData: imageData || undefined,
@@ -948,4 +950,16 @@ export async function chatUnreadState(config, session) {
 }
 export async function markChatRead(config, session, roomId, messageIds) {
   return parseFetch(config, 'functions/markChatRead', {method:'POST',sessionToken:session.sessionToken,body:{roomId,messageIds}});
+}
+
+export function alertHeadline(alert) {
+  const headline = typeof alert?.headline === 'string' ? alert.headline.replace(/[\p{Cc}\u2028\u2029]/gu, ' ').trim().slice(0,80) : '';
+  return headline || problemInfo(alert?.problemType).label;
+}
+export function normalizeAlertHeadline(value) {
+  if (value == null) return undefined;
+  if (typeof value !== 'string') throw Error('Headline must be text');
+  const headline = value.trim();
+  if (!headline || headline.length > 80 || /[\p{Cc}\u2028\u2029]/u.test(headline)) throw Error('Enter a one-line headline (1–80 characters)');
+  return headline;
 }

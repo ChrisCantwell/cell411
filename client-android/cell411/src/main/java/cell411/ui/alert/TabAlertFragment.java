@@ -267,7 +267,7 @@ public class TabAlertFragment
           issuer = "Someone";
         }
         ProblemType problemType = alert.getProblemType();
-        description = issuer + " issued a " + problemType + " alert";
+        description = alert.getDisplayTitle() + "\n" + problemType + " · " + issuer;
 
         viewHolder.txtAlert.setText(description);
         viewHolder.txtAlertTime.setText(

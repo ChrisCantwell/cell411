@@ -46,6 +46,28 @@ public class XAlert
   }
 
   @Nullable
+  public String getHeadline()
+  {
+    if (!has("headline")) return null;
+    String value = getString("headline");
+    if (value == null) return null;
+    try { return AlertHeadline.require(value); }
+    catch (IllegalArgumentException ignored) { return null; }
+  }
+
+  public void setHeadline(String headline)
+  {
+    put("headline", AlertHeadline.require(headline));
+  }
+
+  /** Never promote a potentially long/private note into a title. */
+  public String getDisplayTitle()
+  {
+    String headline = getHeadline();
+    return headline == null ? (getProblemType() == null ? "Alert" : getProblemType() + " alert") : headline;
+  }
+
+  @Nullable
   public String getNote()
   {
     return getString("note");
@@ -97,8 +119,9 @@ public class XAlert
   @Override
   public String getEntityName()
   {
-    return "Chat for " + getProblemType() + " alert from " +
-      getOwner().getName();
+    XUser owner = has("owner") ? getOwner() : null;
+    String category = getHeadline() == null || getProblemType() == null ? "" : " · " + getProblemType();
+    return getDisplayTitle() + category + (owner == null ? "" : " · " + owner.getName());
   }
 
   public ProblemType getProblemType()

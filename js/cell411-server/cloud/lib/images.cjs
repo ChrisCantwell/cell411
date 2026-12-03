@@ -146,7 +146,7 @@ async function ensureAlertImageSchema() {
     const fields = (await new Parse.Schema("Alert").get({useMasterKey: true})).fields || {};
     const schema = new Parse.Schema("Alert");
     let changed = false;
-    for (const [name, type] of [["imageData", "String"], ["imageExpiresAt", "Date"], ["imageExpired", "Boolean"]]) {
+    for (const [name, type] of [["imageData", "String"], ["imageExpiresAt", "Date"], ["imageExpired", "Boolean"], ["headline", "String"]]) {
       if (!fields[name]) { schema["add" + type](name); changed = true; }
       else if (fields[name].type !== type) throw new Error("Alert image schema mismatch");
     }
@@ -159,6 +159,7 @@ function guardAlertImage(req) {
   if (req.master) return;
   const obj = req.object;
   if (!obj.existed()) throw new Error("Use sendAlert to create alerts.");
+  if (obj.dirty("headline")) obj.set("headline", require("./alert-headline.cjs").normalizeHeadline(obj.get("headline")));
   for (const field of ["imageData", "imageExpiresAt", "imageExpired", "owner", "audience", "ACL"]) {
     if (obj.dirty(field)) throw new Error("Alert audience and image are immutable.");
   }

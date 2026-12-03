@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="alert_headline_required">Headline (required)</string>
+    <string name="alert_headline_hint">Short summary (up to 80 characters)</string>
+    <string name="alert_category_value">Category: %1$s</string>
+    <string name="alert_open_chat">Chat</string>
+</resources>

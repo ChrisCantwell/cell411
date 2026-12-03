@@ -73,6 +73,7 @@ public class AlertIssuingFragment
   private ProblemType mProblemType;
   private RecyclerView mRecyclerView;
   private EditText mEtAdditionalNote;
+  private EditText mEtHeadline;
   private TextView mTxtAlertTitle;
   private FrameLayout mMainLayout;
   private SwitchMaterial mStreamVideo;
@@ -148,18 +149,21 @@ public class AlertIssuingFragment
     mSendButton = btnSend;
     mSendStatus = findViewById(R.id.txt_send_status);
     mTxtAlertTitle = findViewById(R.id.txt_alert_title);
+    mEtHeadline = findViewById(R.id.et_alert_headline);
     mEtAdditionalNote = findViewById(R.id.et_additional_note);
     mEtAdditionalNote.setHint(R.string.enter_alert_additional_note);
     mDraftOwner = Parse.getCurrentUser() == null ? null : Parse.getCurrentUser().getObjectId();
     if (savedInstanceState == null && mDraftOwner != null) {
       SharedPreferences draft = Cell411.req().getSharedPreferences("alert-draft-" + mDraftOwner, MODE_PRIVATE);
       if (mProblemType.toString().equals(draft.getString("type", ""))) {
+        mEtHeadline.setText(draft.getString("headline", ""));
         mPhotoPath = draft.getString("photo", null);
         mAlertRequestId = draft.getString("requestId", mAlertRequestId);
         mEtAdditionalNote.setText(draft.getString("note", ""));
       }
     }
     if (savedInstanceState != null) {
+      mEtHeadline.setText(savedInstanceState.getString("alertHeadline", ""));
       mAlertRequestId = savedInstanceState.getString("alertRequestId", mAlertRequestId);
       mPhotoPath = savedInstanceState.getString("alertPhotoPath");
       mEtAdditionalNote.setText(savedInstanceState.getString("alertNote", ""));
@@ -180,13 +184,14 @@ public class AlertIssuingFragment
     mRecyclerView.setLayoutManager(new LinearLayoutManager(BaseApp.req().getCurrentActivity()));
     mStreamVideo = findViewById(R.id.switch_stream_video);
     mMainLayout.setBackgroundColor(mProblemTypeInfo.getBackgroundColor());
-    mTxtAlertTitle.setText(mProblemTypeInfo.getTitle());
+    mTxtAlertTitle.setText(getString(R.string.alert_category_value, mProblemType.toString()));
     loadData2();
   }
 
   @Override
   public void onSaveInstanceState(@Nonnull Bundle state) {
     super.onSaveInstanceState(state);
+    if (mEtHeadline != null) state.putString("alertHeadline", mEtHeadline.getText().toString());
     state.putString("alertRequestId", mAlertRequestId);
     state.putString("alertPhotoPath", mPhotoPath);
     if (mEtAdditionalNote != null) state.putString("alertNote", mEtAdditionalNote.getText().toString());
@@ -196,9 +201,10 @@ public class AlertIssuingFragment
     if (mDraftOwner == null) return;
     SharedPreferences.Editor draft = Cell411.req().getSharedPreferences("alert-draft-" + mDraftOwner, MODE_PRIVATE).edit();
     String note = mEtAdditionalNote == null ? "" : mEtAdditionalNote.getText().toString();
-    if (mDiscardPhoto || (mPhotoPath == null && note.isEmpty())) draft.clear().apply();
+    String headline = mEtHeadline == null ? "" : mEtHeadline.getText().toString();
+    if (mDiscardPhoto || (mPhotoPath == null && note.isEmpty() && headline.isEmpty())) draft.clear().apply();
     else draft.putString("type", mProblemType.toString()).putString("requestId", mAlertRequestId)
-      .putString("photo", mPhotoPath).putString("note", note).apply();
+      .putString("headline", headline).putString("photo", mPhotoPath).putString("note", note).apply();
   }
 
   private void setPhotoControls() {
@@ -259,6 +265,7 @@ public class AlertIssuingFragment
   {
     mAlertRequestId = UUID.randomUUID().toString();
     clearPhoto();
+    if (mEtHeadline != null) mEtHeadline.setText("");
     if (mEtAdditionalNote != null) {
       mEtAdditionalNote.setText("");
     }
@@ -278,6 +285,10 @@ public class AlertIssuingFragment
   private void sendAlert()
   {
     if (mSending || mPhotoPreparing) return;
+    try { AlertHeadline.require(mEtHeadline.getText().toString()); }
+    catch (IllegalArgumentException error) {
+      mEtHeadline.setError(error.getMessage()); mEtHeadline.requestFocus(); return;
+    }
     if (waitForLocation()) return;
     setSendState(true, "Sending alert…");
     try {
@@ -478,6 +489,7 @@ public class AlertIssuingFragment
       video = true;
     }
     try {
+      objAlert.put("headline", AlertHeadline.require(mEtHeadline.getText().toString()));
       objAlert.put("problemType", mProblemType.toString());
       objAlert.put("alertId", mAlertRequestId);
       Cell411 cell411 = Cell411.req();

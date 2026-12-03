@@ -75,7 +75,7 @@ test('alert expiry physically removes inline bytes and preserves an expiration m
   const fields={imageData:'jpeg',imageExpiresAt:new Date(0)};
   const row={unset:key=>delete fields[key],set:(key,v)=>fields[key]=v,async save(_,options){assert.equal(options.useMasterKey,true);saved++;}};
   class Schema {
-    async get(){return {fields:{imageData:{type:'String'},imageExpiresAt:{type:'Date'},imageExpired:{type:'Boolean'}}};}
+    async get(){return {fields:{imageData:{type:'String'},imageExpiresAt:{type:'Date'},imageExpired:{type:'Boolean'},headline:{type:'String'}}};}
   }
   class Query {
     constructor(name){assert.equal(name,'Alert');}

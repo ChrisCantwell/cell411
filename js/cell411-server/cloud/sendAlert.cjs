@@ -1,5 +1,6 @@
 // Persistence + LiveQuery; optional private still image, never external push/video.
 const images = require("./lib/images.cjs");
+const {normalizeHeadline} = require("./lib/alert-headline.cjs");
 const problemTypes = new Set(['BrokenCar', 'Bullied', 'Crime', 'General', 'PulledOver',
   'Danger', 'Fire', 'Medical', 'CopBlocking', 'Arrested', 'Hijack', 'Panic',
   'Trapped', 'CarAccident', 'NaturalDisaster', 'PhysicalAbuse']);
@@ -23,6 +24,7 @@ async function sendAlert(req) {
   if (!problemTypes.has(data.problemType)) throw new Error('invalid problemType');
   if (data.imageData != null && (typeof data.imageData !== 'string' || !data.imageData.length || data.imageData.length > Math.ceil(images.RAW_MAX_BYTES / 3) * 4))
     throw new Error('invalid alert image');
+  const headline = normalizeHeadline(data.headline);
   const inputLocation = data.location;
   if (!inputLocation ||
       (!(inputLocation instanceof Parse.GeoPoint) && inputLocation.__type !== 'GeoPoint') ||
@@ -97,7 +99,7 @@ async function sendAlert(req) {
   }
   // Resize after audience authorization, before the single atomic Alert save.
   const imageData = data.imageData == null ? null : await images.prepareAlertImage(data.imageData);
-  if (imageData) await images.ensureAlertImageSchema();
+  await images.ensureAlertImageSchema();
   const audience = [...recipients];
   const acl = new Parse.ACL();
   for (const id of audience) acl.setReadAccess(id, true);
@@ -106,6 +108,7 @@ async function sendAlert(req) {
   alert.set('objectId', objectId);
   alert.set('owner', user);
   alert.set('problemType', data.problemType);
+  if (headline !== undefined) alert.set('headline', headline);
   alert.set('location', location);
   alert.set('status', 'ACTIVE');
   alert.set('isGlobal', selectors.has('global'));

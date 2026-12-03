@@ -236,7 +236,7 @@ public class AlertFragment
           problemType = alert.getProblemType();
           ThreadUtil.onExec(alert::save);
         }
-        description = issuer + " issued a " + problemType + " alert";
+        description = alert.getDisplayTitle() + "\n" + problemType + " · " + issuer;
 
         viewHolder.txtAlert.setText(description);
         viewHolder.txtAlertTime.setText(

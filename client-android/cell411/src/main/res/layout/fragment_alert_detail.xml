@@ -70,7 +70,10 @@
                 android:layout_height="wrap_content"
                 >
 
-                <LinearLayout android:id="@+id/alert_attachment" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="8dp" android:visibility="gone">
+                <TextView android:id="@+id/alert_detail_headline" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:padding="12dp" android:textSize="20sp"
+                    android:textStyle="bold" android:textColor="@color/text_primary" />
+                <LinearLayout android:layout_below="@id/alert_detail_headline" android:id="@+id/alert_attachment" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="8dp" android:visibility="gone">
                     <ImageView android:id="@+id/alert_attachment_image" android:layout_width="match_parent" android:layout_height="220dp" android:scaleType="fitCenter" android:adjustViewBounds="true" android:contentDescription="Alert photo" android:visibility="gone" />
                     <TextView android:id="@+id/alert_attachment_status" android:layout_width="match_parent" android:layout_height="wrap_content" android:accessibilityLiveRegion="polite" />
                 </LinearLayout>
@@ -366,6 +369,9 @@
                 app:backgroundTint="@color/colorAccent"
                 app:fabSize="mini"
                 />
+
+            <Button android:id="@+id/alert_open_chat" android:layout_width="wrap_content"
+                android:layout_height="wrap_content" android:text="@string/alert_open_chat" />
 
             <com.google.android.material.floatingactionbutton.FloatingActionButton
                 android:id="@+id/fab_chat"

@@ -406,9 +406,10 @@
         <button type="button" id="create-alert" class="secondary">Create alert</button>
         <form id="alert" hidden>
           <h2>Send an alert</h2>
-          <label>Type
+          <label>Category
             <select name="problemType" id="problemType"></select>
           </label>
+          <label>Headline <input name="headline" maxlength="80" required placeholder="Short description of the situation"></label>
           <label>Note <textarea name="note" rows="2" maxlength="10000"></textarea></label>
           <label>Photo (optional) <input name="photo" type="file" accept="image/*"></label>
           <p class="muted">Only this alert's recipients can access its photo. Photos expire after seven days.</p>
@@ -608,7 +609,7 @@
   </div>
   <script type="module">
     import { editPhoto } from "./photo-editor.mjs?v=web-20261202d";
-    import { createMapView } from "./map-view.mjs?v=web-20261202d";
+    import { createMapView } from "./map-view.mjs?v=alert-headline-20261203";
     import { coverageLabel } from "./coverage.mjs?v=web-20261202d";
     import { searchAreas } from "./area-geocoder.mjs?v=web-20261202d";
     import { takePhoto } from "./camera.mjs?v=web-20261202d";
@@ -616,8 +617,8 @@
     import { keepEnabled, setKeepEnabled, keepMedia, listMedia, getMedia, deleteMedia, saveToDevice, shareMedia, storageStatus, requestPersistence, humanSize } from "./local-media.mjs?v=web-20261202d";
     import { startWhip, whipSupported } from "./whip.mjs?v=web-20261202d";
     import { enableBrowserPush, disableBrowserPush, repairBrowserPush, clearBrowserPushBinding, browserPushSupported } from "./browser-push.mjs";
-    import { chatTargetFromNotification, chatUnreadState, markChatRead } from "./cell411-client.mjs?v=chat-unread-auth-20261203";
-    import { DEFAULTS, PROBLEM_TYPES, AUDIENCE_KEYS, BLOOD_TYPES, PROFILE_FIELDS, PUBLIC_CELL_CATEGORIES, signUp, logIn, resendVerification, isEmailNotVerifiedError, listCells, listAlerts, sendAlert, subscribeAlerts, currentUser, saveUser, logOut, changePassword, deleteAccount, searchUsers, loadGraph, friendsFromGraph, friendProfileFromGraph, directChatTargetsFromGraph, requestsFromGraph, sendFriendRequest, respondToRequest, cancelFriendRequest, removeFriend, flagUser, changeCellMembers, cellMembersFromGraph, createPrivateCell, deletePrivateCell, privateCellDeletable, problemInfo, createPublicCell, updatePublicCell, deletePublicCell, searchPublicCells, joinPublicCell, leavePublicCell, cancelPublicCellJoin, publicCellsFromGraph, privateCellsFromGraph, cellRequestsFromGraph, ensureChatRoom, listChatMessages, sendChatMessage, uploadChatImage, saveProfileImage, saveCellImage, fileUrl, listCellMembers, subscribeChat } from "./cell411-client.mjs?v=chat-unread-auth-20261203";
+    import { chatTargetFromNotification, chatUnreadState, markChatRead, alertHeadline } from "./cell411-client.mjs?v=alert-headline-20261203";
+    import { DEFAULTS, PROBLEM_TYPES, AUDIENCE_KEYS, BLOOD_TYPES, PROFILE_FIELDS, PUBLIC_CELL_CATEGORIES, signUp, logIn, resendVerification, isEmailNotVerifiedError, listCells, listAlerts, sendAlert, subscribeAlerts, currentUser, saveUser, logOut, changePassword, deleteAccount, searchUsers, loadGraph, friendsFromGraph, friendProfileFromGraph, directChatTargetsFromGraph, requestsFromGraph, sendFriendRequest, respondToRequest, cancelFriendRequest, removeFriend, flagUser, changeCellMembers, cellMembersFromGraph, createPrivateCell, deletePrivateCell, privateCellDeletable, problemInfo, createPublicCell, updatePublicCell, deletePublicCell, searchPublicCells, joinPublicCell, leavePublicCell, cancelPublicCellJoin, publicCellsFromGraph, privateCellsFromGraph, cellRequestsFromGraph, ensureChatRoom, listChatMessages, sendChatMessage, uploadChatImage, saveProfileImage, saveCellImage, fileUrl, listCellMembers, subscribeChat } from "./cell411-client.mjs?v=alert-headline-20261203";
 
     const local = location.hostname === "127.0.0.1" || location.hostname === "localhost";
     const config = local
@@ -1653,6 +1654,7 @@
       try {
         const payload = {
           problemType: data.get("problemType"),
+          headline: String(data.get("headline") || ""),
           note: String(data.get("note") || ""),
           audience,
           latitude: Number(patrolForm.latitude.value),
@@ -2296,7 +2298,9 @@
       const meta = document.createElement("p");
       meta.className = "muted";
       meta.textContent = [when, alert.status].filter(Boolean).join(" · ");
-      alertDetail.append(title, meta);
+      const headline = document.createElement("h3");
+      headline.textContent = alertHeadline(alert);
+      alertDetail.append(headline, title, meta);
       if (alert.note) {
         const note = document.createElement("p");
         note.textContent = alert.note;
@@ -2337,6 +2341,20 @@
       alertDetail.append(place);
       const actions = document.createElement("div");
       actions.className = "actions";
+      const chat = document.createElement("button");
+      chat.type = "button"; chat.textContent = "Open alert chat";
+      chat.addEventListener("click", async () => {
+        const account = session, selected = openAlertId;
+        chat.disabled = true; alertStatus.textContent = "Opening alert chat…";
+        try {
+          if (!account || selected !== alert.objectId) return;
+          await openChatTarget({entityClass:"Alert",entityId:alert.objectId,label:alertHeadline(alert)});
+          if (session === account) alertStatus.textContent = "";
+        } catch (error) {
+          if (session === account) { showPanel("alerts"); alertStatus.className = "error"; alertStatus.textContent = plain(error); }
+        } finally { chat.disabled = false; }
+      });
+      actions.append(chat);
       if (!self && alert.owner?.objectId) {
         const spam = document.createElement("button");
         spam.type = "button";
@@ -2394,7 +2412,7 @@
         const when = alert.createdAt ? new Date(alert.createdAt).toLocaleString() : "";
         const who = alert.owner?.objectId === session.objectId ? "Me" : senderName(alert.owner);
         const text = document.createElement("span");
-        text.textContent = [info.label, who, alert.status, when].filter(Boolean).join(" · ");
+        text.textContent = [...new Set([alertHeadline(alert), info.label]), who, alert.status, when].filter(Boolean).join(" · ");
         button.append(swatch, text);
         button.addEventListener("click", () => {
           alertStatus.textContent = "";
@@ -2533,7 +2551,7 @@
           roomId: cell.roomId || graph.objs?.[cell.objectId]?.chatRoom?.objectId || "",
         })),
         ...alerts.map((alert) => ({
-          label: problemInfo(alert.problemType).label,
+          label: [alertHeadline(alert), senderName(alert.owner), alert.createdAt ? new Date(alert.createdAt).toLocaleString() : ""].filter(Boolean).join(" · "),
           entityClass: "Alert",
           entityId: alert.objectId,
           roomId: alert.chatRoom?.objectId || "",

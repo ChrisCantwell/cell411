@@ -8,6 +8,7 @@ function setup(options = {}) {
   class GeoPoint {
     constructor(latitude, longitude) { Object.assign(this, {latitude, longitude}); }
     milesTo(point) { return options.distance ? options.distance(this, point) : 0; }
+    kilometersTo(point) { return this.milesTo(point) * 1.609344; }
   }
   class ACL {
     constructor() { this.read = []; this.write = []; }
@@ -42,7 +43,7 @@ function setup(options = {}) {
   }
   const user = {id: 'owner', relation: () => ({query: () => new Query('friends')})};
   const Parse = {allowCustomObjectId: options.customIds !== false, GeoPoint, ACL, Query, Object: ObjectModel, Cloud: {define(name, fn) { assert.equal(name, 'sendAlert'); handler = fn; }}};
-  vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../cloud/sendAlert.cjs'), 'utf8'), {Parse, require: () => ({ ...require('../cloud/lib/images.cjs'), ensureAlertImageSchema: async () => {}, ...(options.images || {}) })});
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../cloud/sendAlert.cjs'), 'utf8'), {Parse, require: name => name.endsWith('alert-headline.cjs') ? require('../cloud/lib/alert-headline.cjs') : ({ ...require('../cloud/lib/images.cjs'), ensureAlertImageSchema: async () => {}, ...(options.images || {}) })});
   const req = {user, params: {alert: {alertId: uuid, problemType: 'Medical', location: new GeoPoint(40, -75)}, audience: ['allFriends']}};
   return {run: handler, req, user, queries, state: () => ({saves, saved}), point: (lat, lon) => new GeoPoint(lat, lon), cell(id, className, owner, members) {
     return {id, className, owner, members, relation: () => ({query: () => new Query(id)})};
@@ -215,4 +216,15 @@ test('same-UUID photo retry neither reprocesses nor overwrites the original aler
   const s = setup({existing, images:{prepareAlertImage:async () => {throw new Error('must not resize duplicate');}}});
   s.req.params.alert.imageData='anBlZw==';
   assert.equal((await s.run(s.req)).alertId,uuid); assert.equal(s.state().saves,0);
+});
+
+test('new headline is normalized and persisted separately from note; legacy missing headline stays valid',async()=>{
+ const s=setup();s.req.params.alert.headline='  Car stopped on bridge  ';s.req.params.alert.note='Longer detail';
+ await s.run(s.req);assert.equal(s.state().saved.fields.headline,'Car stopped on bridge');assert.equal(s.state().saved.fields.note,'Longer detail');
+ const legacy=setup();await legacy.run(legacy.req);assert.equal(legacy.state().saved.fields.headline,undefined);
+});
+test('rejects blank, multiline, overlong, non-text and control-character headlines before queries or saves',async()=>{
+ for(const headline of ['', '   ', 'a'.repeat(81), 'one\ntwo', 'one\rtwo', 'one\u2028two', '\u0000bad', 123]){
+  const s=setup();s.req.params.alert.headline=headline;await assert.rejects(s.run(s.req),/headline/);assert.equal(s.state().saves,0);assert.equal(s.queries.length,0);
+ }
 });

@@ -9,7 +9,7 @@ import {
   coverageLabel,
   distanceKm,
 } from "./coverage.mjs";
-import { listAlerts, listMapCells, listMapMemberCellIds, problemInfo } from "./cell411-client.mjs";
+import { listAlerts, listMapCells, listMapMemberCellIds, problemInfo, alertHeadline } from "./cell411-client.mjs";
 
 const LEGACY_METERS = LEGACY_RADIUS_MILES * 1609.344;
 const CIRCLE_SEGMENTS = 72;
@@ -392,11 +392,13 @@ export function createMapView({ container, config, getSession, callbacks = {}, g
     const info = problemInfo(alert.problemType);
     const marker = L.marker([point.latitude, point.longitude], {
       icon: alertBadge(alert),
-      title: info.label,
+      title: alertHeadline(alert),
     });
     const who = alert.owner ? [alert.owner.firstName, alert.owner.lastName].filter(Boolean).join(" ") : "";
     const when = alert.createdAt ? new Date(alert.createdAt).toLocaleString() : "";
-    marker.bindTooltip(`${who || "Someone"} · ${[info.label, when].filter(Boolean).join(" · ")}`);
+    const tooltip = document.createElement("span");
+    tooltip.textContent = `${who || "Someone"} · ${[alertHeadline(alert), info.label, when].filter(Boolean).join(" · ")}`;
+    marker.bindTooltip(tooltip);
     marker.on("click", () => {
       if (callbacks.onAlert) callbacks.onAlert(alert);
     });

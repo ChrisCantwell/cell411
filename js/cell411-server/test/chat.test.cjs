@@ -272,3 +272,13 @@ test("unfriending revokes direct-room and message ACLs; reopening requires mutua
   assert.equal(reopened.roomId, first.roomId);
   assert.deepEqual(message.acl.read.sort(), ["friend", "owner"]);
 });
+
+test('alert chat opens directly for its audience and uses headline instead of category or note',async()=>{
+ reset();
+ entity('Alert','alert-headline',{owner:'owner',audience:[{id:'friend'}],problemType:'BrokenCar',headline:'Car stopped on bridge',note:'Long detail '.repeat(100)});
+ const room=await chat.openChat(user('friend'),'Alert','alert-headline');
+ assert.equal(room.name,'Car stopped on bridge');
+ await assert.rejects(chat.openChat(user('stranger'),'Alert','alert-headline'),/not a member/);
+ reset();entity('Alert','legacy-alert',{owner:'owner',audience:[],problemType:'General'});
+ assert.equal((await chat.openChat(user('owner'),'Alert','legacy-alert')).name,'General');
+});

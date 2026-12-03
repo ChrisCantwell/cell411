@@ -48,7 +48,6 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.net.URL;
 
-import static com.safearx.cell411.Cell411.TIME_TO_LIVE_FOR_CHAT_ON_ALERTS;
 
 public class AlertDetailFragment
   extends ModelBaseFragment
@@ -144,6 +143,8 @@ public class AlertDetailFragment
     llBtnFlag.setOnClickListener(this);
     mDirectionsLabel = findViewById(R.id.lbl_directions);
     hideUnavailableActions();
+    findViewById(R.id.alert_open_chat).setOnClickListener(v -> openChat());
+    findViewById(R.id.alert_open_chat).setEnabled(false);
     txtUserName.setText("Loading alert\u2026");
     ThreadUtil.onExec(this::loadData2);
   }
@@ -233,17 +234,8 @@ public class AlertDetailFragment
       return;
     }
     XUser owner = mAlert.getOwner();
-    if (mAlert.getCreatedAt() == null || System.currentTimeMillis() >=
-      mAlert.getCreatedAt().getTime() + TIME_TO_LIVE_FOR_CHAT_ON_ALERTS)
-    {
-      fabChat.hide();
-      fabGoLive.hide();
-    } else {
-      fabChat.setVisibility(View.VISIBLE);
-      fabChat.show();
-      fabGoLive.setVisibility(View.VISIBLE);
-      fabGoLive.show();
-    }
+    findViewById(R.id.alert_open_chat).setEnabled(true);
+    ((TextView) findViewById(R.id.alert_detail_headline)).setText(mAlert.getDisplayTitle());
     llBtnFlag.setVisibility(View.VISIBLE);
     llBtnFlag.setBackgroundResource(R.drawable.bg_user_flag);
 
@@ -476,8 +468,10 @@ public class AlertDetailFragment
 
   private void openChat()
   {
-    Cell411.req().openChat(mAlert);
-    finish();
+    if (mAlert == null || mAlert.getObjectId() == null) return;
+    FragmentFactory factory = FragmentFactory.fromClass(cell411.ui.chat.ChatFragment.class);
+    factory.setObjectId(mAlert.getObjectId());
+    push(factory);
   }
 
   private void openMapForNavigation()

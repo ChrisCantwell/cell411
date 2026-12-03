@@ -59,7 +59,7 @@ async function membersOf(entity) {
 
 function roomName(entity) {
   const name = entity.className === "Alert"
-    ? (entity.get("problemType") || "Alert")
+    ? (entity.get("headline") || entity.get("problemType") || "Alert")
     : String(entity.get("name") || "Cell");
   return name.slice(0, 80);
 }
