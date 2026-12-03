@@ -224,6 +224,11 @@
     }
     .tabbar button[aria-current="true"] .glyph { background: #fff; color: var(--blue); }
     .tabbar svg { display: block; }
+    .chat-nav-icon { position: relative; }
+    .chat-unread { display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; padding: 0 4px; border-radius: 999px; background: #c62828; color: #fff; font-size: 12px; font-weight: 700; line-height: 1; box-sizing: border-box; }
+    .chat-unread[hidden] { display: none; }
+    .chat-nav-icon .chat-unread { position: absolute; right: -14px; top: -5px; border: 1px solid #fff; }
+    .unread-announcement { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
     #app { display: grid; grid-template-columns: 240px minmax(0, 1fr); grid-template-rows: var(--bar) minmax(0, 1fr) var(--tabs); }
     .topbar { grid-column: 1 / -1; }
@@ -328,7 +333,7 @@
         <button type="button" data-panel="alerts">Home / Alerts</button>
         <button type="button" data-panel="friends">Friends</button>
         <button type="button" data-panel="cells">Cells</button>
-        <button type="button" data-panel="chat">Chat</button>
+        <button type="button" data-panel="chat">Chat <span class="chat-unread" data-chat-unread hidden aria-hidden="true"></span></button>
         <button type="button" data-panel="media">Media</button>
         <!-- Go live hidden 2026-11-28 (Chris): web streaming deferred, mobile-only for now. whip.mjs + panel preserved below; remove this hidden to restore. -->
         <button type="button" data-panel="stream" hidden>Go live</button>
@@ -580,6 +585,7 @@
         <p class="muted">Copy this link to invite someone. QR tools, native ringtones, video streaming, and background GPS controls remain Android-only. Web alerts appear while this app is open. Optional incoming-chat browser notifications can be enabled in Settings.</p></div>
       </section>
     </main>
+    <span id="chat-unread-announcement" class="unread-announcement" role="status" aria-live="polite"></span>
     <nav class="tabbar" aria-label="Main">
       <button type="button" data-panel="friends" aria-current="false">
         <span class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5s-3 1.34-3 3 1.34 3 3 3zM8 11c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg></span>
@@ -594,7 +600,7 @@
         Alerts
       </button>
       <button type="button" data-panel="chat" aria-current="false">
-        <span class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg></span>
+        <span class="glyph chat-nav-icon" aria-hidden="true"><span class="chat-unread" data-chat-unread hidden></span><svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg></span>
         Chat
       </button>
     </nav>
@@ -609,8 +615,8 @@
     import { keepEnabled, setKeepEnabled, keepMedia, listMedia, getMedia, deleteMedia, saveToDevice, shareMedia, storageStatus, requestPersistence, humanSize } from "./local-media.mjs?v=web-20261202d";
     import { startWhip, whipSupported } from "./whip.mjs?v=web-20261202d";
     import { enableBrowserPush, disableBrowserPush, repairBrowserPush, clearBrowserPushBinding, browserPushSupported } from "./browser-push.mjs";
-    import { chatTargetFromNotification } from "./cell411-client.mjs?v=browser-push-20261203";
-    import { DEFAULTS, PROBLEM_TYPES, AUDIENCE_KEYS, BLOOD_TYPES, PROFILE_FIELDS, PUBLIC_CELL_CATEGORIES, signUp, logIn, resendVerification, isEmailNotVerifiedError, listCells, listAlerts, sendAlert, subscribeAlerts, currentUser, saveUser, logOut, changePassword, deleteAccount, searchUsers, loadGraph, friendsFromGraph, friendProfileFromGraph, directChatTargetsFromGraph, requestsFromGraph, sendFriendRequest, respondToRequest, cancelFriendRequest, removeFriend, flagUser, changeCellMembers, cellMembersFromGraph, createPrivateCell, deletePrivateCell, privateCellDeletable, problemInfo, createPublicCell, updatePublicCell, deletePublicCell, searchPublicCells, joinPublicCell, leavePublicCell, cancelPublicCellJoin, publicCellsFromGraph, privateCellsFromGraph, cellRequestsFromGraph, ensureChatRoom, listChatMessages, sendChatMessage, uploadChatImage, saveProfileImage, saveCellImage, fileUrl, listCellMembers, subscribeChat } from "./cell411-client.mjs?v=browser-push-20261203";
+    import { chatTargetFromNotification, chatUnreadState, markChatRead } from "./cell411-client.mjs?v=chat-unread-20261203";
+    import { DEFAULTS, PROBLEM_TYPES, AUDIENCE_KEYS, BLOOD_TYPES, PROFILE_FIELDS, PUBLIC_CELL_CATEGORIES, signUp, logIn, resendVerification, isEmailNotVerifiedError, listCells, listAlerts, sendAlert, subscribeAlerts, currentUser, saveUser, logOut, changePassword, deleteAccount, searchUsers, loadGraph, friendsFromGraph, friendProfileFromGraph, directChatTargetsFromGraph, requestsFromGraph, sendFriendRequest, respondToRequest, cancelFriendRequest, removeFriend, flagUser, changeCellMembers, cellMembersFromGraph, createPrivateCell, deletePrivateCell, privateCellDeletable, problemInfo, createPublicCell, updatePublicCell, deletePublicCell, searchPublicCells, joinPublicCell, leavePublicCell, cancelPublicCellJoin, publicCellsFromGraph, privateCellsFromGraph, cellRequestsFromGraph, ensureChatRoom, listChatMessages, sendChatMessage, uploadChatImage, saveProfileImage, saveCellImage, fileUrl, listCellMembers, subscribeChat } from "./cell411-client.mjs?v=chat-unread-20261203";
 
     const local = location.hostname === "127.0.0.1" || location.hostname === "localhost";
     const config = local
@@ -1075,6 +1081,7 @@
       }
       if (name === "map") mapView.show();
       else mapView.hide();
+      if (name === "chat") queueMicrotask(() => readVisibleChat().catch(() => {}));
     }
     for (const button of document.querySelectorAll("[data-panel]")) {
       button.addEventListener("click", () => {
@@ -1552,6 +1559,7 @@
       const leaving = session;
       saveSession(null);
       ++openChatGeneration;
+      ++unreadGeneration; closeIncomingChat(); renderUnread(0);
       try { if (browserPushSupported()) await disableBrowserPush(config, leaving); } catch { /* worker binding is cleared even offline */ }
       try { await logOut(config, leaving); } catch { /* drop the local session either way */ }
       clearInterval(chatTimer);
@@ -2409,8 +2417,41 @@
     const chatStatus = document.querySelector("#chat-status");
     let openRoomId = null;
     let closeChat = () => {};
+    let closeIncomingChat = () => {};
+    let unreadGeneration = 0;
+    let visibleChatMessages = [];
+    let lastUnreadCount = -1;
+    function renderUnread(count) {
+      for (const badge of document.querySelectorAll("[data-chat-unread]")) {
+        badge.hidden = count === 0; badge.textContent = String(count);
+      }
+      for (const button of document.querySelectorAll('[data-panel="chat"]')) {
+        button.setAttribute("aria-label", count ? `Chat, ${count} unread ${count === 1 ? "message" : "messages"}` : "Chat");
+      }
+      if (lastUnreadCount !== count) document.querySelector("#chat-unread-announcement").textContent = count ? `${count} unread chat ${count === 1 ? "message" : "messages"}` : "No unread chat messages";
+      lastUnreadCount = count;
+    }
+    async function refreshChatUnread() {
+      const account = session, generation = ++unreadGeneration;
+      if (!account) return;
+      const state = await chatUnreadState(config, account);
+      if (session !== account || generation !== unreadGeneration) return;
+      if (!Number.isSafeInteger(state?.total) || state.total < 0) throw Error("Unread count unavailable");
+      renderUnread(state.total);
+    }
+    async function readVisibleChat() {
+      const account = session, roomId = openRoomId, generation = openChatGeneration;
+      if (!account || !roomId || app.hidden || panels.chat.hidden || chatRoom.hidden
+          || document.hidden || !document.hasFocus() || !visibleChatMessages.length) return;
+      await markChatRead(config, account, roomId, visibleChatMessages.map(message => message.objectId));
+      if (session === account && generation === openChatGeneration) await refreshChatUnread();
+    }
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) { refreshChatUnread().catch(() => {}); readVisibleChat().catch(() => {}); }
+    });
+    window.addEventListener("focus", () => { refreshChatUnread().catch(() => {}); readVisibleChat().catch(() => {}); });
     document.querySelector("#chat-back").addEventListener("click", () => {
-      chatRoom.hidden = true;
+      chatRoom.hidden = true; openRoomId = null; visibleChatMessages = []; ++openChatGeneration; closeChat();
     });
 
     function renderChatMessages(messages) {
@@ -2442,8 +2483,13 @@
     }
 
     async function refreshChatMessages() {
-      if (!openRoomId) return;
-      renderChatMessages(await listChatMessages(config, session, openRoomId));
+      const account = session, roomId = openRoomId, generation = openChatGeneration;
+      if (!roomId || !account) return;
+      const messages = await listChatMessages(config, account, roomId);
+      if (session !== account || roomId !== openRoomId || generation !== openChatGeneration) return;
+      visibleChatMessages = messages;
+      renderChatMessages(messages);
+      await readVisibleChat();
     }
 
     function chatTargetLabel(cell) {
@@ -2524,7 +2570,7 @@
       if (currentChatTargetKey) chatDrafts.set(currentChatTargetKey, input.value);
       currentChatTargetKey = `${session.objectId}|${target.entityClass}|${target.entityId}`;
       input.value = chatDrafts.get(currentChatTargetKey) || "";
-      closeChat(); openRoomId = null; chatRoom.hidden = true;
+      closeChat(); openRoomId = null; visibleChatMessages = []; chatRoom.hidden = true;
       showPanel("chat");
       chatStatus.className = "muted";
       chatStatus.textContent = "Opening chat\u2026";
@@ -3024,7 +3070,15 @@
       await refreshAlerts();
       await refreshChats();
       clearInterval(chatTimer);
+      refreshChatUnread().catch(() => {});
+      closeIncomingChat();
+      const incoming = subscribeChat(config, session, null, () => {
+        refreshChatUnread().catch(() => {});
+        if (openRoomId) refreshChatMessages().catch(() => {});
+      });
+      closeIncomingChat = incoming.close; incoming.ready.catch(() => {});
       chatTimer = setInterval(() => {
+        refreshChatUnread().catch(() => {});
         refreshChats().catch((error) => {
           chatStatus.className = "error";
           chatStatus.textContent = plain(error);

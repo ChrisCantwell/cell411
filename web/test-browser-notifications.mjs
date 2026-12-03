@@ -32,6 +32,8 @@ try{
     const req=route.request(),url=new URL(req.url());
     if(url.pathname.startsWith("/parse/")){
       const path=url.pathname.slice(7);
+      if(path==='functions/chatUnreadState')return route.fulfill({json:{result:{total:0,rooms:{}}}});
+      if(path==='functions/markChatRead')return route.fulfill({json:{result:{success:true}}});
       if(path==="users/me")return route.fulfill({json:{objectId:"me",firstName:"Fixture",lastName:"Viewer",consented:true}});
       if(path==="functions/relations")return route.fulfill({json:{result:{objs:{friend:{objectId:"friend",firstName:"Friend"}},rels:{"_User:friends:_User:objectId:me":["friend"]}}}});
       if(path==="functions/webPushConfig")return route.fulfill({json:{result:{enabled:true,publicKey:"BA"}}});

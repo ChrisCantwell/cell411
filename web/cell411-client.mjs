@@ -793,12 +793,12 @@ export async function listChatMessages(config, session, roomId) {
     sessionToken: session.sessionToken,
     query: {
       where: { chatRoom: chatRoomPointer(roomId) },
-      order: "createdAt",
+      order: "-createdAt",
       limit: 100,
       include: "owner",
     },
   });
-  return (payload.results || []).map((message) => ({
+  return (payload.results || []).reverse().map((message) => ({
     objectId: message.objectId,
     text: message.text || "",
     ownerId: message.owner?.objectId || "",
@@ -870,7 +870,7 @@ export async function sendChatMessage(config, session, roomId, text, image) {
 export function subscribeChat(config, session, roomId, onEvent) {
   const socket = new WebSocket(config.liveQueryURL);
   let requestId = 1;
-  const where = { chatRoom: chatRoomPointer(roomId) };
+  const where = roomId ? { chatRoom: chatRoomPointer(roomId) } : {};
   socket.addEventListener("open", () => {
     socket.send(JSON.stringify({
       op: "connect",
@@ -940,4 +940,12 @@ export async function chatTargetFromNotification(config, session, messageId) {
   }
   if (!['Alert','PrivateCell','PublicCell'].includes(room.entityClass) || typeof room.entityId !== 'string') throw Error('That conversation is unavailable');
   return {entityClass:room.entityClass,entityId:room.entityId,roomId,label:room.name || 'Chat'};
+}
+
+export async function chatUnreadState(config, session) {
+  const response = await parseFetch(config, 'functions/chatUnreadState', {method:'POST',sessionToken:session.sessionToken,body:{}});
+  return response.result;
+}
+export async function markChatRead(config, session, roomId, messageIds) {
+  return parseFetch(config, 'functions/markChatRead', {method:'POST',sessionToken:session.sessionToken,body:{roomId,messageIds}});
 }

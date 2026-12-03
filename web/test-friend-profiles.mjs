@@ -18,6 +18,8 @@ try {
   if(url.hostname==='images.example.invalid')return route.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96"><rect width="96" height="96" fill="#2080b0"/></svg>'});
   if(url.pathname.startsWith('/parse/')) {
    const path=url.pathname.slice(7);
+      if(path==='functions/chatUnreadState')return route.fulfill({json:{result:{total:0,rooms:{}}}});
+      if(path==='functions/markChatRead')return route.fulfill({json:{result:{success:true}}});
    if(path==='users/me')return route.fulfill({json:{objectId:'me',firstName:'Fixture',lastName:'Viewer',consented:true}});
    if(path==='functions/relations')return route.fulfill({json:{result:graph()}});
    if(path==='functions/ensureChatRoom'){

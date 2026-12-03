@@ -342,6 +342,7 @@ Parse.Cloud.define("ensureChatRoom", (req) => {
 Parse.Cloud.beforeSave("ChatMsg", beforeSaveChatMsg);
 Parse.Cloud.beforeDelete("ChatMsg", rejectClientDelete("chat messages"));
 Parse.Cloud.beforeDelete("ChatRoom", rejectClientDelete("chat rooms"));
+require("./chat-unread.cjs").install();
 
 module.exports = {
   ensureChatRoomForAlert,
