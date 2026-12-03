@@ -426,6 +426,7 @@
       <section class="panel" id="panel-chat" hidden>
         <h2>Chat</h2>
         <p class="muted">A private-cell chat stays with that cell. Photos expire after seven days.</p>
+        <p id="chat-unread-error" class="error" role="status" aria-live="polite" hidden></p>
         <ul id="chats"></ul>
         <div id="chat-room" hidden>
           <h3><button id="chat-back" type="button" aria-label="Back">←</button> <span id="chat-title">Chat</span></h3>
@@ -615,8 +616,8 @@
     import { keepEnabled, setKeepEnabled, keepMedia, listMedia, getMedia, deleteMedia, saveToDevice, shareMedia, storageStatus, requestPersistence, humanSize } from "./local-media.mjs?v=web-20261202d";
     import { startWhip, whipSupported } from "./whip.mjs?v=web-20261202d";
     import { enableBrowserPush, disableBrowserPush, repairBrowserPush, clearBrowserPushBinding, browserPushSupported } from "./browser-push.mjs";
-    import { chatTargetFromNotification, chatUnreadState, markChatRead } from "./cell411-client.mjs?v=chat-unread-20261203";
-    import { DEFAULTS, PROBLEM_TYPES, AUDIENCE_KEYS, BLOOD_TYPES, PROFILE_FIELDS, PUBLIC_CELL_CATEGORIES, signUp, logIn, resendVerification, isEmailNotVerifiedError, listCells, listAlerts, sendAlert, subscribeAlerts, currentUser, saveUser, logOut, changePassword, deleteAccount, searchUsers, loadGraph, friendsFromGraph, friendProfileFromGraph, directChatTargetsFromGraph, requestsFromGraph, sendFriendRequest, respondToRequest, cancelFriendRequest, removeFriend, flagUser, changeCellMembers, cellMembersFromGraph, createPrivateCell, deletePrivateCell, privateCellDeletable, problemInfo, createPublicCell, updatePublicCell, deletePublicCell, searchPublicCells, joinPublicCell, leavePublicCell, cancelPublicCellJoin, publicCellsFromGraph, privateCellsFromGraph, cellRequestsFromGraph, ensureChatRoom, listChatMessages, sendChatMessage, uploadChatImage, saveProfileImage, saveCellImage, fileUrl, listCellMembers, subscribeChat } from "./cell411-client.mjs?v=chat-unread-20261203";
+    import { chatTargetFromNotification, chatUnreadState, markChatRead } from "./cell411-client.mjs?v=chat-unread-auth-20261203";
+    import { DEFAULTS, PROBLEM_TYPES, AUDIENCE_KEYS, BLOOD_TYPES, PROFILE_FIELDS, PUBLIC_CELL_CATEGORIES, signUp, logIn, resendVerification, isEmailNotVerifiedError, listCells, listAlerts, sendAlert, subscribeAlerts, currentUser, saveUser, logOut, changePassword, deleteAccount, searchUsers, loadGraph, friendsFromGraph, friendProfileFromGraph, directChatTargetsFromGraph, requestsFromGraph, sendFriendRequest, respondToRequest, cancelFriendRequest, removeFriend, flagUser, changeCellMembers, cellMembersFromGraph, createPrivateCell, deletePrivateCell, privateCellDeletable, problemInfo, createPublicCell, updatePublicCell, deletePublicCell, searchPublicCells, joinPublicCell, leavePublicCell, cancelPublicCellJoin, publicCellsFromGraph, privateCellsFromGraph, cellRequestsFromGraph, ensureChatRoom, listChatMessages, sendChatMessage, uploadChatImage, saveProfileImage, saveCellImage, fileUrl, listCellMembers, subscribeChat } from "./cell411-client.mjs?v=chat-unread-auth-20261203";
 
     const local = location.hostname === "127.0.0.1" || location.hostname === "localhost";
     const config = local
@@ -2434,10 +2435,24 @@
     async function refreshChatUnread() {
       const account = session, generation = ++unreadGeneration;
       if (!account) return;
-      const state = await chatUnreadState(config, account);
-      if (session !== account || generation !== unreadGeneration) return;
-      if (!Number.isSafeInteger(state?.total) || state.total < 0) throw Error("Unread count unavailable");
-      renderUnread(state.total);
+      try {
+        const state = await chatUnreadState(config, account);
+        if (session !== account || generation !== unreadGeneration) return;
+        if (!Number.isSafeInteger(state?.total) || state.total < 0) throw Error("Unread count unavailable");
+        renderUnread(state.total);
+        document.querySelector("#chat-unread-error").hidden = true;
+        for (const button of document.querySelectorAll('[data-panel="chat"]')) button.removeAttribute("title");
+      } catch (error) {
+        if (session !== account || generation !== unreadGeneration) return;
+        const warning = document.querySelector("#chat-unread-error");
+        warning.hidden = false; warning.textContent = "Unread count unavailable. Retrying automatically; open a conversation to check messages.";
+        for (const button of document.querySelectorAll('[data-panel="chat"]')) button.title = "Unread count unavailable; retrying.";
+        if (lastUnreadCount < 0) {
+          for (const badge of document.querySelectorAll("[data-chat-unread]")) { badge.hidden = false; badge.textContent = "!"; }
+          for (const button of document.querySelectorAll('[data-panel="chat"]')) button.setAttribute("aria-label", "Chat, unread count unavailable");
+        }
+        throw error;
+      }
     }
     async function readVisibleChat() {
       const account = session, roomId = openRoomId, generation = openChatGeneration;

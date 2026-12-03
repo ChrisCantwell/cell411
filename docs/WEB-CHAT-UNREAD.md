@@ -17,6 +17,11 @@ ChatReadState records are per account and room, with master-only class permissio
 and empty ACLs. chatUnreadState lists ChatRoom and counts ChatMsg using the
 caller's session (current ACL enforcement), never master authority for messages.
 The count includes accessible incoming history until that conversation is opened.
+Message/room reads use scoped loopback REST requests carrying the configured
+application/client key and caller session. The Cloud SDK initializes its JavaScript
+key to "unused" when this deployment has no JavaScript key, so non-master SDK
+queries fail authentication. Do not use master authority for message reads or
+change global SDK credentials to work around this.
 
 A displayed conversation is acknowledged only when the app, Chat panel, and
 composer are visible and the browser document has focus. Background previews,
@@ -39,20 +44,26 @@ read because older clients did not keep read positions.
 
 ## Verification and deployment
 
-- Four backend regressions cover required auth, session-ACL message queries,
+- Five backend regressions cover required auth, scoped REST credentials, session-ACL message queries,
   exact counts above 100, cursor ties/monotonicity, forged timestamp/user fields,
   and rejected unauthorized room access.
 - Rendered desktop/mobile test verifies 3 → 1 → 2 unread transitions, disabled
   browser notifications, hidden-conversation arrivals, reload persistence, and
   hiding at zero. Deployed assets are tested with isolated synthetic message
   APIs, with no real message sent.
-- The combined relevant backend/worker/policy suite passes 32 tests; existing
+- The combined relevant backend/worker/policy suite passes 33 tests; existing
   web profile, browser notification, and navigation regressions pass.
 - Backend source: cloud/lib/chat-unread.cjs, installed by chat.cjs.
 - Deploy the two backend files, restart the existing backend service, then
   deploy web/index.html and web/cell411-client.mjs. Preserve live cloud.cjs drift.
 - Source/static backups are under /var/backups/cell411-unread-20261203.
 - Test screenshots stay outside Git under /tmp/cell411-unread-proof.
+
+Unread-count failures display a warning and an initial ! badge instead of silently
+appearing as zero. A successful refresh restores the numeric badge. Browser tests
+cover failed authenticated requests and recovery. Live client requests changed
+from HTTP 400 to HTTP 200 after the credential repair; production unread data was
+inspected read-only.
 
 Brave's “Registration failed - push service error” does not disable this badge.
 Check Brave Settings for “Use Google services for push messaging” if OS push

@@ -9,7 +9,7 @@ const messages=[
  {objectId:"mine",chatRoom:{objectId:"r1"},owner:{objectId:"me"},text:"Outgoing fixture",createdAt:"2026-12-03T10:01:30Z"},
  {objectId:"three",chatRoom:{objectId:"r2"},owner:{objectId:"f2"},text:"Fixture three",createdAt:"2026-12-03T10:02:00Z"}
 ];
-const read=new Set();let messageWrites=0,markCalls=0;
+const read=new Set();let messageWrites=0,markCalls=0,countFails=true;
 try{
  const context=await browser.newContext({viewport:{width:1200,height:850}});
  await context.addInitScript(()=>{
@@ -30,6 +30,7 @@ try{
     r2:{objectId:"r2",entityClass:"_User",entityId:"f2:me",participantIds:["f2","me"]}
    },rels:{"_User:friends:_User:objectId:me":["f1","f2"],"_User:connectedTo:ChatRoom:objectId:me":["r1","r2"]}}}});
    if(path==="functions/chatUnreadState"){
+    if(countFails)return route.fulfill({status:401,json:{error:"unauthorized"}});
     const unread=messages.filter(m=>m.owner.objectId!=="me"&&!read.has(m.objectId));
     return route.fulfill({json:{result:{total:unread.length,rooms:{r1:unread.filter(m=>m.chatRoom.objectId==="r1").length,r2:unread.filter(m=>m.chatRoom.objectId==="r2").length}}}});
    }
@@ -57,6 +58,9 @@ try{
  });
  const page=await context.newPage(),errors=[];page.on("pageerror",e=>errors.push(e.message));await page.goto(base);
  const badge=page.locator('.tabbar [data-chat-unread]');
+ await page.waitForFunction(()=>document.querySelector('.tabbar [data-chat-unread]').textContent==="!");
+ assert.equal(await page.locator("#chat-unread-error").getAttribute("hidden"),null,"count failure is visible, never silently zero");
+ countFails=false;await page.evaluate(()=>window.dispatchEvent(new Event("focus")));
  await page.waitForFunction(()=>document.querySelector('.tabbar [data-chat-unread]').textContent==="3");
  assert.equal(await badge.isVisible(),true);assert.equal(markCalls,0,"previews never mark messages read");
  assert.equal(await page.locator('.tabbar [data-panel="chat"]').getAttribute("aria-label"),"Chat, 3 unread messages");
