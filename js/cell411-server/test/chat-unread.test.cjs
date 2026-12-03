@@ -47,8 +47,7 @@ test("read acknowledgement derives timestamps from authenticated message reads a
  const prior=global.Parse,user={id:"me",getSessionToken:()=>"fixture"};let denied=false,saved;
  class Query{equalTo(){return this;}async first(){return undefined;}}
  class Obj{
-  constructor(type){assert.equal(type,"ChatReadState");this.fields={};}
-  static createWithoutData(type,id){return {id,className:type};}
+  constructor(type){assert(["ChatRoom","ChatReadState"].includes(type));this.className=type;this.fields={};}
   set(key,value){if(typeof key==="string")this.fields[key]=value;else Object.assign(this.fields,key);}
   setACL(){}async save(){saved=this.fields;}
  }
@@ -58,6 +57,7 @@ test("read acknowledgement derives timestamps from authenticated message reads a
   global.Parse={Query,Object:Obj,ACL:class{}};
   const req={user,params:{roomId:"room",messageIds:["displayed"],readAt:new Date(999999),userId:"victim"}};
   await unread.markRead(req,reader);assert.equal(saved.user,user);assert.equal(saved.readAt.getTime(),100);
+  assert.equal(saved.room.className,"ChatRoom");assert.equal(saved.room.id,"room");
   denied=true;saved=null;await assert.rejects(unread.markRead(req,reader),/ACL/);assert.equal(saved,null);
  }finally{global.Parse=prior;}
 });

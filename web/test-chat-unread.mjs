@@ -9,7 +9,7 @@ const messages=[
  {objectId:"mine",chatRoom:{objectId:"r1"},owner:{objectId:"me"},text:"Outgoing fixture",createdAt:"2026-12-03T10:01:30Z"},
  {objectId:"three",chatRoom:{objectId:"r2"},owner:{objectId:"f2"},text:"Fixture three",createdAt:"2026-12-03T10:02:00Z"}
 ];
-const read=new Set();let messageWrites=0,markCalls=0,countFails=true;
+const read=new Set();let messageWrites=0,markCalls=0,countFails=true,markFails=false;
 try{
  const context=await browser.newContext({viewport:{width:1200,height:850}});
  await context.addInitScript(()=>{
@@ -35,7 +35,9 @@ try{
     return route.fulfill({json:{result:{total:unread.length,rooms:{r1:unread.filter(m=>m.chatRoom.objectId==="r1").length,r2:unread.filter(m=>m.chatRoom.objectId==="r2").length}}}});
    }
    if(path==="functions/markChatRead"){
-    markCalls++;const body=req.postDataJSON();
+    markCalls++;
+    if(markFails)return route.fulfill({status:400,json:{error:"This is not a valid Pointer"}});
+    const body=req.postDataJSON();
     for(const id of body.messageIds){assert(messages.some(m=>m.objectId===id&&m.chatRoom.objectId===body.roomId));read.add(id);}
     return route.fulfill({json:{result:{success:true}}});
    }
@@ -79,7 +81,13 @@ try{
  await page.setViewportSize({width:390,height:844});
  assert.equal(await badge.isVisible(),true);
  if(process.env.SCREENSHOT_DIR)await page.screenshot({path:process.env.SCREENSHOT_DIR+"/chat-unread-mobile.png"});
+ markFails=true;
  await chat.click();await page.locator('#chats button').filter({hasText:"Friend One"}).click();
+ await page.waitForFunction(()=>!document.querySelector("#chat-read-error").hidden);
+ assert((await page.locator("#chat-read-error").innerText()).includes("do not resend"));
+ assert(!(await page.locator("#chat-status").innerText()).includes("Pointer"));
+ assert.equal(await badge.textContent(),"2","failed acknowledgement must not clear unread state");
+ markFails=false;await page.evaluate(()=>window.dispatchEvent(new Event("focus")));
  await page.waitForFunction(()=>document.querySelector('.tabbar [data-chat-unread]').textContent==="1");
  await page.locator("#chat-back").click();
  await page.locator('#chats button').filter({hasText:"Friend Two"}).click();

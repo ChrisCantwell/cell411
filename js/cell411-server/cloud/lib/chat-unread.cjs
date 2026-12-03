@@ -95,7 +95,8 @@ async function markRead(req,reader){
      || params.messageIds.some(id=>typeof id!=="string"||!/^[A-Za-z0-9_-]{1,128}$/.test(id)))throw Error("invalid displayed messages");
  reader ||= productionReader(options.sessionToken);
  await reader.room(params.roomId);
- const room=Parse.Object.createWithoutData("ChatRoom",params.roomId);
+ const room=new Parse.Object("ChatRoom");
+ room.id=params.roomId;
  const messages=(await reader.messages(params.roomId,params.messageIds)).map(message=>({id:message.objectId,createdAt:new Date(message.createdAt)}));
  if(!messages.length)throw Error("No readable displayed messages");
  await ensureSchema();

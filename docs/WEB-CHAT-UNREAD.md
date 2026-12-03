@@ -37,7 +37,15 @@ Monotonic per-room writes ignore delayed older views. IDs at the cursor timestam
 are tracked separately, so simultaneous unseen messages remain unread. Messages
 arriving after the displayed snapshot are not cleared by that acknowledgement.
 
-Read positions persist on the server across reloads and browsers. No ChatMsg,
+Read positions persist on the server across reloads and browsers. Construct the
+Node SDK room pointer with `new Parse.Object("ChatRoom")` and assign its `id`.
+The base Node `Parse.Object.createWithoutData` accepts only one object-ID argument;
+it is not the Java two-argument class-name/ID API. Verify actual SDK pointer
+serialization as well as mocked tests when changing this path.
+
+A read-acknowledgement failure is nonfatal to loaded messages and successful
+sends. Show it separately as a read-status warning, retain the unread count, and
+retry without implying that the user should resend a persisted message. No ChatMsg,
 friendship, or request is modified by the badge; only the account's read metadata.
 Initial historical messages cannot be retrospectively classified as previously
 read because older clients did not keep read positions.
