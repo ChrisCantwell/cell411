@@ -925,3 +925,19 @@ export function cellRequestsFromGraph(graph, session) {
   // RESENT is still open (server requestIsOpen = PENDING|RESENT); anything
   // resolved is never rendered as pending (Android 03b49d9b parity).
 }
+
+/** Resolve a notification only through authenticated message and room reads. */
+export async function chatTargetFromNotification(config, session, messageId) {
+  if (typeof messageId !== 'string' || !/^[A-Za-z0-9_-]{1,128}$/.test(messageId)) throw Error('Invalid message notification');
+  const message = await parseFetch(config, 'classes/ChatMsg/' + encodeURIComponent(messageId), {sessionToken:session.sessionToken});
+  const roomId = message.chatRoom?.objectId;
+  if (!roomId) throw Error('That conversation is unavailable');
+  const room = await parseFetch(config, 'classes/ChatRoom/' + encodeURIComponent(roomId), {sessionToken:session.sessionToken});
+  if (room.entityClass === '_User') {
+    const ids = room.participantIds;
+    if (!Array.isArray(ids) || ids.length !== 2 || !ids.includes(session.objectId)) throw Error('That conversation is unavailable');
+    return {entityClass:'_User',entityId:ids.find(id=>id!==session.objectId),roomId,label:'Private conversation'};
+  }
+  if (!['Alert','PrivateCell','PublicCell'].includes(room.entityClass) || typeof room.entityId !== 'string') throw Error('That conversation is unavailable');
+  return {entityClass:room.entityClass,entityId:room.entityId,roomId,label:room.name || 'Chat'};
+}

@@ -42,7 +42,7 @@ try {
     }
     if (url.hostname === 'cell411.test') {
       const file = url.pathname === '/' ? 'index.html' : url.pathname.slice(1);
-      const contentType = file.endsWith('.mjs') ? 'text/javascript' : file.endsWith('.css') ? 'text/css' : 'text/html';
+      const contentType = /\.(mjs|js)$/.test(file) ? 'text/javascript' : file.endsWith('.css') ? 'text/css' : 'text/html';
       return route.fulfill({ contentType, body: await fs.readFile(new URL(file, import.meta.url), 'utf8') });
     }
     if (url.href.startsWith(base) && ['document', 'script', 'stylesheet'].includes(route.request().resourceType())) return route.continue();

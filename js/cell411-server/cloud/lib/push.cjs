@@ -122,7 +122,7 @@ async function send(token, data) {
   throw new Error("FCM HTTP "+response.status);
 }
 async function drain() {
-  if (draining || !fs.existsSync(KEY_PATH)) return;
+  if (draining) return;
   draining = true;
   try {
     await ensureSchema();
@@ -138,7 +138,8 @@ async function drain() {
       if (!allowed || row.get("expiresAt") < new Date()) {
         row.set("done",true); await row.save(null,master); continue;
       }
-      const devices = await new Parse.Query("PushDevice").equalTo("user",user).limit(100).find(master);
+      const devices = fs.existsSync(KEY_PATH)
+        ? await new Parse.Query("PushDevice").equalTo("user",user).limit(100).find(master) : [];
       let failed = false;
       for (const device of devices) {
         try {
@@ -147,6 +148,7 @@ async function drain() {
           if (result === "unregistered") await device.destroy(master);
         } catch (_) { failed = true; }
       }
+      if (await require("./webpush.cjs").deliver(user, object, row.get("eventId"))) failed = true;
       const attempts = (row.get("attempts")||0)+1;
       row.set({done:!failed,attempts,nextAttempt:new Date(Date.now()+Math.min(3600000,10000*2**Math.min(attempts,9)))});
       await row.save(null,master);
@@ -157,6 +159,7 @@ async function drain() {
   } finally { draining = false; }
 }
 function install() {
+  require("./webpush.cjs").install();
   Parse.Cloud.define("registerPushDevice",register);
   Parse.Cloud.define("unregisterPushDevice",unregister);
   for (const type of TYPES) Parse.Cloud.afterSave(type, async req => {

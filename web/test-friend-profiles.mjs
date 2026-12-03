@@ -33,7 +33,7 @@ try {
   }
   if(url.hostname==='cell411.test'){
    const file=url.pathname==='/'?'index.html':url.pathname.slice(1);
-   return route.fulfill({contentType:file.endsWith('.mjs')?'text/javascript':file.endsWith('.css')?'text/css':'text/html',body:await fs.readFile(new URL(file,import.meta.url))});
+   return route.fulfill({contentType:/\.(mjs|js)$/.test(file)?'text/javascript':file.endsWith('.css')?'text/css':'text/html',body:await fs.readFile(new URL(file,import.meta.url))});
   }
   if(url.href.startsWith(base)&&['document','script','stylesheet'].includes(request.resourceType()))return route.continue();
   return route.abort();
