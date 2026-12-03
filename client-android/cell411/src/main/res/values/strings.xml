@@ -545,4 +545,7 @@
     <string name="decline">Decline</string>
     <string name="no_fragment_loaded">No Fragment Loaded</string>
     <string name="local_network_retry">Nearby devices access is needed for this local server. After allowing it, tap Save or Start again. No connection has started.</string>
+    <string name="message_friend">Message</string>
+    <string name="private_conversation">Private conversation</string>
+    <string name="profile_not_shared">Not shared</string>
 </resources>

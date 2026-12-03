@@ -198,8 +198,7 @@ public class TabChatFragment
       final XChatRoom chatRoom = mItems.get(position);
       final Date lastDate = chatRoom.getUpdatedAt();
       chatRoomViewHolder.txtTime.setText(Util.formatTime(lastDate));
-      XEntity entity = chatRoom.getEntity();
-      String entityName = entity == null ? chatRoom.getName() : entity.getEntityName();
+      String entityName = chatRoom.getDisplayName();
       if (entityName == null || entityName.isEmpty())
         entityName = "Chat";
       chatRoomViewHolder.txtChatRoomName.setText(entityName);

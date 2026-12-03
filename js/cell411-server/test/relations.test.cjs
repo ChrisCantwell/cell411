@@ -1,7 +1,7 @@
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
-function load(){
+function load(listDirectChatRooms){
  let handler,queries=0;
  const seen=[];
  class Query{
@@ -12,6 +12,7 @@ function load(){
  }
  vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../cloud/relations.cjs'),'utf8'),{
   Parse:{Query,Cloud:{define(name,fn){handler=fn;}}},
+  listDirectChatRooms,
   findFully:async(query)=>{queries++;seen.push(query);return [];},console:{log(){}}
  });
  return {run:handler,count:()=>queries,seen};
@@ -35,4 +36,13 @@ test('alert membership matches an audience pointer instead of a one-id subset',a
 });
 test('relations rejects anonymous requests before any query',async()=>{
  const {run,count}=load();await assert.rejects(run({params:{}}),/logged in/);assert.equal(count(),0);
+});
+
+test('relations includes only caller-authorized direct rooms in the existing room relation',async()=>{
+ const room={id:'dm',get:()=>new Date(2000)};let caller;
+ const {run}=load(async user=>{caller=user.id;return [room];});
+ const user={id:'test-user',get:()=>new Date(1000),relation:()=>({query:()=>({})})};
+ const result=await run({user,params:{}});
+ assert.equal(caller,'test-user');assert.deepEqual(Array.from(result.rels['_User:connectedTo:ChatRoom:objectId:test-user']),['dm']);
+ assert.equal(result.objs.dm,room);
 });

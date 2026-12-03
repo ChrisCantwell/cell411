@@ -350,6 +350,40 @@ export function friendsFromGraph(graph, session) {
   return ids.map((objectId) => person(graph, objectId));
 }
 
+/** Project only profile fields viewable through the caller's current friend graph. */
+export function friendProfileFromGraph(graph, session, objectId) {
+  if (!session?.objectId || objectId === session.objectId) return null;
+  const ids = graph.rels?.[`_User:friends:_User:objectId:${session.objectId}`] || [];
+  if (!ids.includes(objectId)) return null;
+  const user = graph.objs?.[objectId] || {};
+  const avatar = fileUrl(user.avatar || user.avatarURL || user.thumbNailURL);
+  return {
+    objectId,
+    firstName: typeof user.firstName === "string" ? user.firstName : "",
+    lastName: typeof user.lastName === "string" ? user.lastName : "",
+    avatar: /^https:\/\//.test(avatar) ? avatar : "",
+  };
+}
+
+export function directChatTargetsFromGraph(graph, session) {
+  if (!session?.objectId) return [];
+  const roomIds = graph.rels?.[`_User:connectedTo:ChatRoom:objectId:${session.objectId}`] || [];
+  const targets = [], peers = new Set();
+  for (const roomId of roomIds) {
+    const room = graph.objs?.[roomId];
+    if (room?.entityClass !== "_User" || !Array.isArray(room.participantIds) || room.participantIds.length !== 2) continue;
+    const ids = [...room.participantIds].sort();
+    if (!ids.includes(session.objectId) || ids[0] === ids[1] || ids.join(":") !== room.entityId) continue;
+    const other = ids.find(id => id !== session.objectId);
+    const profile = friendProfileFromGraph(graph, session, other);
+    if (!profile || peers.has(other)) continue;
+    peers.add(other);
+    targets.push({ entityClass: "_User", entityId: other, roomId,
+      label: [profile.firstName, profile.lastName].filter(Boolean).join(" ") || "Friend" });
+  }
+  return targets;
+}
+
 export function requestsFromGraph(graph, session) {
   const outgoing = graph.rels?.[`_User:ownerOf:Request:objectId:${session.objectId}`] || [];
   const incoming = graph.rels?.[`_User:sentToOf:Request:objectId:${session.objectId}`] || [];

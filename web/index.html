@@ -182,6 +182,10 @@
     .cell-head { display: flex; align-items: center; gap: 0.5rem; }
     .cell-photo { width: 40px; height: 40px; object-fit: cover; border-radius: 20px; flex: none; }
     .cell-photo-lg { width: 96px; height: 96px; border-radius: 50%; flex: none; }
+    dialog.friend-profile { width: min(420px, calc(100vw - 2rem)); box-sizing: border-box; border: 1px solid #888; border-radius: 8px; padding: 1rem; }
+    dialog.friend-profile .actions { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: .75rem; }
+    dialog.friend-profile button { min-height: 44px; padding: .6rem 1rem; border: 1px solid #888; border-radius: 5px; cursor: pointer; }
+    dialog.friend-profile .message-friend { background: #168bd5; color: #fff; border-color: #168bd5; }
     #map-view { position: relative; height: min(72vh, 720px); border-radius: 8px; overflow: hidden; }
     .map-fab { position: absolute; z-index: 500; display: flex; align-items: center; justify-content: center; width: 2.6rem; height: 2.6rem; border: 2px solid #1a1a1a; border-radius: 50%; background: #ccc; cursor: pointer; box-shadow: 0 1px 4px #0004; }
     .map-fab svg, .map-fab img { width: 1.35rem; height: 1.35rem; display: block; }
@@ -598,7 +602,7 @@
     import { recordVideo, finishRecording, startRecorder } from "./recorder.mjs?v=web-20261202d";
     import { keepEnabled, setKeepEnabled, keepMedia, listMedia, getMedia, deleteMedia, saveToDevice, shareMedia, storageStatus, requestPersistence, humanSize } from "./local-media.mjs?v=web-20261202d";
     import { startWhip, whipSupported } from "./whip.mjs?v=web-20261202d";
-    import { DEFAULTS, PROBLEM_TYPES, AUDIENCE_KEYS, BLOOD_TYPES, PROFILE_FIELDS, PUBLIC_CELL_CATEGORIES, signUp, logIn, resendVerification, isEmailNotVerifiedError, listCells, listAlerts, sendAlert, subscribeAlerts, currentUser, saveUser, logOut, changePassword, deleteAccount, searchUsers, loadGraph, friendsFromGraph, requestsFromGraph, sendFriendRequest, respondToRequest, cancelFriendRequest, removeFriend, flagUser, changeCellMembers, cellMembersFromGraph, createPrivateCell, deletePrivateCell, privateCellDeletable, problemInfo, createPublicCell, updatePublicCell, deletePublicCell, searchPublicCells, joinPublicCell, leavePublicCell, cancelPublicCellJoin, publicCellsFromGraph, privateCellsFromGraph, cellRequestsFromGraph, ensureChatRoom, listChatMessages, sendChatMessage, uploadChatImage, saveProfileImage, saveCellImage, fileUrl, listCellMembers, subscribeChat } from "./cell411-client.mjs?v=web-20261202d";
+    import { DEFAULTS, PROBLEM_TYPES, AUDIENCE_KEYS, BLOOD_TYPES, PROFILE_FIELDS, PUBLIC_CELL_CATEGORIES, signUp, logIn, resendVerification, isEmailNotVerifiedError, listCells, listAlerts, sendAlert, subscribeAlerts, currentUser, saveUser, logOut, changePassword, deleteAccount, searchUsers, loadGraph, friendsFromGraph, friendProfileFromGraph, directChatTargetsFromGraph, requestsFromGraph, sendFriendRequest, respondToRequest, cancelFriendRequest, removeFriend, flagUser, changeCellMembers, cellMembersFromGraph, createPrivateCell, deletePrivateCell, privateCellDeletable, problemInfo, createPublicCell, updatePublicCell, deletePublicCell, searchPublicCells, joinPublicCell, leavePublicCell, cancelPublicCellJoin, publicCellsFromGraph, privateCellsFromGraph, cellRequestsFromGraph, ensureChatRoom, listChatMessages, sendChatMessage, uploadChatImage, saveProfileImage, saveCellImage, fileUrl, listCellMembers, subscribeChat } from "./cell411-client.mjs?v=friend-profiles-20261202";
 
     const local = location.hostname === "127.0.0.1" || location.hostname === "localhost";
     const config = local
@@ -1981,6 +1985,45 @@
       });
     }
 
+    async function openFriendProfile(objectId) {
+      friendStatus.className = "muted";
+      friendStatus.textContent = "Loading profile…";
+      try {
+        const graph = await loadGraph(config, session);
+        const person = friendProfileFromGraph(graph, session, objectId);
+        if (!person) throw new Error("This profile is not available in your current friends list.");
+        const dialog = document.createElement("dialog");
+        dialog.className = "friend-profile cell-profile sheet";
+        dialog.setAttribute("aria-label", `${personLabel(person)} profile`);
+        const title = document.createElement("h2"); title.textContent = personLabel(person); dialog.append(title);
+        if (person.avatar) {
+          const avatar = document.createElement("img"); avatar.className = "cell-photo cell-photo-lg";
+          avatar.src = person.avatar; avatar.alt = "Profile photo"; dialog.append(avatar);
+        }
+        const relation = document.createElement("p"); relation.textContent = "You are friends."; dialog.append(relation);
+        const privacy = document.createElement("p"); privacy.className = "muted";
+        privacy.textContent = "Private contact, medical and location details are not shown here."; dialog.append(privacy);
+        const status = document.createElement("p"); status.setAttribute("role", "status"); status.setAttribute("aria-live", "polite");
+        dialog.append(status);
+        const actions = document.createElement("div"); actions.className = "actions";
+        const message = document.createElement("button"); message.type = "button"; message.textContent = "Message"; message.className = "message-friend";
+        message.addEventListener("click", async () => {
+          message.disabled = true; status.textContent = "Opening private conversation…";
+          try {
+            await openChatTarget({ entityClass: "_User", entityId: objectId, label: personLabel(person) });
+            dialog.close();
+          } catch (error) {
+            status.textContent = plain(error); message.disabled = false;
+          }
+        });
+        const close = document.createElement("button"); close.type = "button"; close.textContent = "Close";
+        close.addEventListener("click", () => dialog.close());
+        actions.append(message, close); dialog.append(actions);
+        dialog.addEventListener("close", () => dialog.remove()); document.body.append(dialog); dialog.showModal();
+        friendStatus.textContent = "";
+      } catch (error) { friendStatus.className = "error"; friendStatus.textContent = plain(error); }
+    }
+
     async function refreshPeople() {
       const graph = await loadGraph(config, session);
       latestGraph = graph;
@@ -1995,7 +2038,10 @@
         button.type = "button";
         button.textContent = "Remove Friend";
         button.addEventListener("click", () => removeFriendAction(friend.objectId));
-        item.append(personLabel(friend), " ", button);
+        const view = document.createElement("button"); view.type = "button";
+        view.textContent = `${personLabel(friend)} — View profile`;
+        view.addEventListener("click", () => openFriendProfile(friend.objectId));
+        item.append(view, " ", button);
         friendList.append(item);
       }
       if (!friends.length) friendList.append(emptyItem("None yet."));
@@ -2394,6 +2440,7 @@
       const graph = await loadGraph(config, session);
       const alerts = await listAlerts(config, session);
       const targets = [
+        ...directChatTargetsFromGraph(graph, session),
         ...privateCellsFromGraph(graph, session).map((cell) => ({
           label: chatTargetLabel(cell),
           entityClass: "PrivateCell",
@@ -2450,15 +2497,27 @@
       }
     }
 
+    let openChatGeneration = 0;
+    let currentChatTargetKey = "";
+    const chatDrafts = new Map();
     async function openChatTarget(target) {
+      const generation = ++openChatGeneration;
+      const input = document.querySelector('#chat-send [name="text"]');
+      if (currentChatTargetKey) chatDrafts.set(currentChatTargetKey, input.value);
+      currentChatTargetKey = `${session.objectId}|${target.entityClass}|${target.entityId}`;
+      input.value = chatDrafts.get(currentChatTargetKey) || "";
+      closeChat(); openRoomId = null; chatRoom.hidden = true;
+      showPanel("chat");
       chatStatus.className = "muted";
       chatStatus.textContent = "Opening chat\u2026";
       const room = await ensureChatRoom(config, session, target.entityClass, target.entityId);
+      if (generation !== openChatGeneration) return;
       openRoomId = room.roomId;
-      chatTitle.textContent = room.name || target.label;
+      chatTitle.textContent = target.entityClass === "_User" ? target.label : (room.name || target.label);
       chatRoom.hidden = false;
       showPanel("chat");
       await refreshChatMessages();
+      if (generation !== openChatGeneration) return;
       closeChat();
       const subscription = subscribeChat(config, session, room.roomId, () => {
         refreshChatMessages().catch((error) => {
@@ -2474,6 +2533,9 @@
     document.querySelector("#chat-send").addEventListener("submit", async (event) => {
       event.preventDefault();
       const form = event.currentTarget;
+      if (!openRoomId) { chatStatus.textContent = "Open a conversation first."; return; }
+      const destinationRoomId = openRoomId;
+      const destinationDraftKey = currentChatTargetKey;
       if (chatUpload.blocked) return;
       chatUpload.setBusy(true);
       const data = new FormData(form);
@@ -2483,9 +2545,9 @@
       try {
         let image = null;
         if (photo) image = await uploadChatImage(config, session, photo);
-        await sendChatMessage(config, session, openRoomId, data.get("text"), image);
-        chatUpload.clear();
-        form.reset();
+        await sendChatMessage(config, session, destinationRoomId, data.get("text"), image);
+        chatDrafts.delete(destinationDraftKey);
+        if (openRoomId === destinationRoomId) { chatUpload.clear(); form.reset(); }
         await refreshChatMessages();
         chatStatus.textContent = "";
       } catch (error) {

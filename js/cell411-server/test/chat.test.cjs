@@ -3,6 +3,7 @@ const assert = require("node:assert/strict");
 
 const store = {};
 const friends = {};
+const blocked = {};
 let sequence = 1;
 const schemas = {};
 
@@ -16,6 +17,7 @@ class ACL {
 class Query {
   constructor(type) { this.type = type; this.filters = {}; }
   equalTo(key, value) { this.filters[key] = value; return this; }
+  containsAll(key, values) { this.filters[key] = {all: values}; return this; }
   exists(key) { this.filters[key] = {exists: true}; return this; }
   async get(id) {
     const row = (store[this.type] || {})[id];
@@ -24,19 +26,23 @@ class Query {
   }
   async each(callback) {
     let rows = Object.values(store[this.type] || {});
-    if (this.filters.objectId) rows = rows.filter((row) => row.id === this.filters.objectId);
-    if (this.filters.owner) rows = rows.filter((row) => row.get("owner")?.id === this.filters.owner.id);
-    if (Object.hasOwn(this.filters, "chatRoom")) {
-      rows = rows.filter((row) => row.get("chatRoom") === this.filters.chatRoom);
+    for (const [key, value] of Object.entries(this.filters)) {
+      rows = rows.filter((row) => {
+        const actual = key === "objectId" ? row.id : row.get(key);
+        if (value && value.exists) return Boolean(actual);
+        if (value && value.all) return Array.isArray(actual) && value.all.every(item => actual.includes(item));
+        if (key === "participantIds") throw new Error("Use explicit array membership for PostgreSQL JSON arrays");
+        if (Array.isArray(actual)) return actual.includes(value);
+        return (actual?.id || actual) === (value?.id || value);
+      });
     }
-    if (this.filters.chatRoomFilter) rows = rows.filter((row) => row.get("chatRoom"));
     for (const row of rows) await callback(row);
   }
 }
 
 class FriendQuery extends Query {
-  constructor(ownerId) { super("_User"); this.ownerId = ownerId; }
-  async count() { return friends[this.ownerId]?.has(this.filters.objectId) ? 1 : 0; }
+  constructor(ownerId, field = "friends") { super("_User"); this.ownerId = ownerId; this.field = field; }
+  async count() { return (this.field === "spamUsers" ? blocked : friends)[this.ownerId]?.has(this.filters.objectId) ? 1 : 0; }
   async each(callback) {
     for (const id of friends[this.ownerId] || []) await callback({id});
   }
@@ -74,13 +80,14 @@ class Schema {
   addFile(name) { this.fields[name] = {type: "File"}; }
   addDate(name) { this.fields[name] = {type: "Date"}; }
   addBoolean(name) { this.fields[name] = {type: "Boolean"}; }
+  addArray(name) { this.fields[name] = {type: "Array"}; }
   setCLP(clp) { this.clp = clp; }
   async get() { return {fields: schemas[this.className]?.fields || {}}; }
   async update() { schemas[this.className] = {fields: {...(schemas[this.className]?.fields || {}), ...this.fields}, clp: this.clp || schemas[this.className]?.clp}; }
 }
 
 function user(id) {
-  return {id, className: "_User", relation() { return {query: () => new FriendQuery(id)}; }};
+  return {id, className: "_User", relation(field) { return {query: () => new FriendQuery(id, field)}; }};
 }
 
 class StoredFile {
@@ -113,6 +120,7 @@ const chat = require("../cloud/lib/chat.cjs");
 function reset() {
   for (const name of ["Alert", "PrivateCell", "PublicCell", "ChatRoom", "ChatMsg"]) store[name] = {};
   for (const key of Object.keys(friends)) delete friends[key];
+  for (const key of Object.keys(blocked)) delete blocked[key];
 }
 
 function entity(className, id, fields) {
@@ -207,4 +215,60 @@ test("chat rooms follow current membership and store text or a resized photo", a
   await mutualFriends();
   await textOnly();
   await expiredAlert();
+});
+
+
+test("friend conversations reuse one private room and reject nonfriends, blocks and forged participants", async () => {
+  reset();
+  await assert.rejects(chat.openChat(null, "_User", "friend"), /not logged in/);
+  await assert.rejects(chat.openChat(user("owner"), "_User", "owner"), /invalid/);
+  await assert.rejects(chat.openChat(user("owner"), "_User", "friend"), /mutual/);
+  friends.owner = new Set(["friend"]);
+  await assert.rejects(chat.openChat(user("owner"), "_User", "friend"), /mutual/);
+  assert.equal(Object.keys(store.ChatRoom).length, 0);
+  friends.friend = new Set(["owner"]);
+  const [first, second] = await Promise.all([
+    chat.openChat(user("owner"), "_User", "friend"),
+    chat.openChat(user("friend"), "_User", "owner"),
+  ]);
+  assert.equal(first.roomId, second.roomId);
+  assert.equal(Object.keys(store.ChatRoom).length, 1);
+  const room = store.ChatRoom[first.roomId];
+  assert.deepEqual(room.acl.read.sort(), ["friend", "owner"]);
+  assert.equal(room.acl.publicRead, false);
+  assert.equal(schemas.ChatRoom.fields.participantIds.type, "Array");
+  assert.equal((await chat.listDirectRooms(user("owner"))).length, 1);
+  assert.equal((await chat.listDirectRooms(user("stranger"))).length, 0);
+  const message = new Obj("ChatMsg"); message.set("text", "fixture only"); message.set("chatRoom", room);
+  await assert.rejects(chat.beforeSaveChatMsg({user: user("stranger"), object: message}), /not a member/);
+  await chat.beforeSaveChatMsg({user: user("friend"), object: message});
+  assert.equal(message.get("owner").id, "friend");
+  assert.deepEqual(message.acl.read.sort(), ["friend", "owner"]);
+  room.set("entityId", "owner:stranger");
+  await assert.rejects(chat.beforeSaveChatMsg({user: user("friend"), object: message}), /invalid/);
+  room.set("entityId", "friend:owner");
+  blocked.friend = new Set(["owner"]);
+  await assert.rejects(chat.openChat(user("owner"), "_User", "friend"), /unblocked/);
+  await assert.rejects(chat.beforeSaveChatMsg({user: user("owner"), object: message}), /unblocked/);
+  assert.equal((await chat.listDirectRooms(user("owner"))).length, 0);
+  await chat.refreshDirectRooms(user("friend"));
+  assert.deepEqual(room.acl.read, []);
+});
+
+test("unfriending revokes direct-room and message ACLs; reopening requires mutual friendship", async () => {
+  reset(); friends.owner = new Set(["friend"]); friends.friend = new Set(["owner"]);
+  const first = await chat.openChat(user("owner"), "_User", "friend");
+  const room = store.ChatRoom[first.roomId];
+  const message = new Obj("ChatMsg"); message.set("text", "fixture history"); message.set("chatRoom", room);
+  await chat.beforeSaveChatMsg({user: user("owner"), object: message}); await message.save();
+  friends.friend.clear();
+  await chat.refreshOwnedPrivateRooms(user("owner"));
+  assert.deepEqual(room.acl.read, []); assert.deepEqual(message.acl.read, []);
+  await assert.rejects(chat.openChat(user("owner"), "_User", "friend"), /mutual/);
+  const late = new Obj("ChatMsg"); late.set("text", "no"); late.set("chatRoom", room);
+  await assert.rejects(chat.beforeSaveChatMsg({user: user("owner"), object: late}), /mutual/);
+  friends.friend.add("owner");
+  const reopened = await chat.openChat(user("friend"), "_User", "owner");
+  assert.equal(reopened.roomId, first.roomId);
+  assert.deepEqual(message.acl.read.sort(), ["friend", "owner"]);
 });

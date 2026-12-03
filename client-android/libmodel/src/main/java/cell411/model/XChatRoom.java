@@ -45,6 +45,21 @@ public class XChatRoom
     return getString("name");
   }
 
+  public String getDisplayName() {
+    if ("_User".equals(getEntityClass())) {
+      java.util.List<String> ids = getList("participantIds");
+      XUser me = XUser.getCurrentUser();
+      if (ids != null && me != null) for (String id : ids) {
+        if (!id.equals(me.getObjectId())) {
+          XUser peer = Parse.getObject(id);
+          if (peer != null) return peer.getName();
+        }
+      }
+    }
+    XEntity entity = getEntity();
+    return entity == null ? getName() : entity.getEntityName();
+  }
+
   private void setName(String name)
   {
     put("name", name);

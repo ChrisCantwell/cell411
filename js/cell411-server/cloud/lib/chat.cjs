@@ -6,6 +6,7 @@ const master = {useMasterKey: true};
 const ALERT_CHAT_MS = 86400 * 1000 * 3;
 const CLASSES = new Set(["Alert", "PrivateCell", "PublicCell"]);
 const TEXT_LIMIT = 2000;
+const directOpens = new Map();
 let schemaReady = null;
 
 function pointerId(value) {
@@ -69,6 +70,7 @@ function addField(schema, name, field) {
   else if (field.type === "File") schema.addFile(name);
   else if (field.type === "Date") schema.addDate(name);
   else if (field.type === "Boolean") schema.addBoolean(name);
+  else if (field.type === "Array") schema.addArray(name);
 }
 
 async function setupSchema() {
@@ -77,6 +79,7 @@ async function setupSchema() {
     entityId: {type: "String"},
     entityClass: {type: "String"},
     owner: {type: "Pointer", targetClass: "_User"},
+    participantIds: {type: "Array"},
   };
   const messageFields = {
     text: {type: "String"},
@@ -122,6 +125,88 @@ function ensureSchema() {
     });
   }
   return schemaReady;
+}
+
+function directPair(first, second) {
+  if (typeof first !== "string" || typeof second !== "string" || first === second
+      || !/^[A-Za-z0-9_-]{1,128}$/.test(first) || !/^[A-Za-z0-9_-]{1,128}$/.test(second)) {
+    throw new Error("invalid friend conversation");
+  }
+  return [first, second].sort();
+}
+
+function directIds(room) {
+  if (room.get("entityClass") !== "_User") return null;
+  const ids = room.get("participantIds");
+  if (!Array.isArray(ids) || ids.length !== 2) throw new Error("invalid friend conversation");
+  const pair = directPair(ids[0], ids[1]);
+  if (pair.join(":") !== room.get("entityId") || pointerId(room.get("owner")) !== pair[0]) {
+    throw new Error("invalid friend conversation");
+  }
+  return pair;
+}
+
+async function blocks(first, second) {
+  const query = Parse.User.createWithoutData(first).relation("spamUsers").query();
+  query.equalTo("objectId", second);
+  return (await query.count(master)) > 0;
+}
+
+async function directAllowed(ids) {
+  return await listsFriend(ids[0], ids[1]) && await listsFriend(ids[1], ids[0])
+    && !(await blocks(ids[0], ids[1])) && !(await blocks(ids[1], ids[0]));
+}
+
+async function openDirectChat(user, friendId) {
+  const ids = directPair(user.id, friendId);
+  if (!(await directAllowed(ids))) throw new Error("Only mutual, unblocked friends can message");
+  const key = ids.join(":");
+  if (directOpens.has(key)) return directOpens.get(key);
+  const opening = (async () => {
+    await ensureSchema();
+    const query = new Parse.Query("ChatRoom");
+    query.equalTo("entityClass", "_User"); query.equalTo("entityId", key);
+    const existing = await collect(query);
+    if (!(await directAllowed(ids))) throw new Error("Only mutual, unblocked friends can message");
+    const room = existing[0] || new Parse.Object("ChatRoom");
+    room.set("entityClass", "_User"); room.set("entityId", key);
+    room.set("participantIds", ids); room.set("owner", Parse.User.createWithoutData(ids[0]));
+    room.set("name", "Private conversation"); room.setACL(memberAcl(ids));
+    await room.save(null, master);
+    await syncMessageAcls(room, ids);
+    return {roomId: room.id, name: room.get("name")};
+  })();
+  directOpens.set(key, opening);
+  try { return await opening; }
+  finally { if (directOpens.get(key) === opening) directOpens.delete(key); }
+}
+
+async function directRoomsFor(user) {
+  if (!user || !user.id) return [];
+  await ensureSchema();
+  const query = new Parse.Query("ChatRoom");
+  query.equalTo("entityClass", "_User"); query.containsAll("participantIds", [user.id]);
+  return collect(query);
+}
+
+async function listDirectRooms(user) {
+  const visible = [];
+  for (const room of await directRoomsFor(user)) {
+    const ids = directIds(room);
+    if (ids.includes(user.id) && await directAllowed(ids)) visible.push(room);
+  }
+  return visible;
+}
+
+async function refreshDirectRooms(user) {
+  for (const room of await directRoomsFor(user)) {
+    const pair = directIds(room);
+    const opening = directOpens.get(pair.join(":"));
+    if (opening) await opening.catch(() => {});
+    const ids = await directAllowed(pair) ? pair : [];
+    room.setACL(memberAcl(ids)); await room.save(null, master);
+    await syncMessageAcls(room, ids);
+  }
 }
 
 async function parentOf(room) {
@@ -173,6 +258,7 @@ async function saveRoom(entity, ids) {
 
 async function openChat(user, entityClass, entityId) {
   if (!user || !user.id) throw new Error("caller is not logged in");
+  if (entityClass === "_User") return openDirectChat(user, entityId);
   if (!CLASSES.has(entityClass) || typeof entityId !== "string" || !entityId || entityId.length > 128) {
     throw new Error("invalid chat entity");
   }
@@ -200,6 +286,7 @@ async function refreshOwnedPrivateRooms(user) {
   query.equalTo("owner", Parse.User.createWithoutData(user.id));
   query.exists("chatRoom");
   for (const cell of await collect(query)) await refreshEntityRoom(cell);
+  await refreshDirectRooms(user);
 }
 
 function alertExpired(entity) {
@@ -222,9 +309,16 @@ async function beforeSaveChatMsg(req) {
   if (!roomId) throw new Error("chatroom is required");
   await ensureSchema();
   const room = await new Parse.Query("ChatRoom").get(roomId, master);
-  const entity = await parentOf(room);
-  if (alertExpired(entity)) throw new Error("alert chat has expired");
-  const ids = await membersOf(entity);
+  let ids;
+  if (room.get("entityClass") === "_User") {
+    ids = directIds(room);
+    if (!ids.includes(req.user.id)) throw new Error("you are not a member of this chat");
+    if (!(await directAllowed(ids))) throw new Error("Only mutual, unblocked friends can message");
+  } else {
+    const entity = await parentOf(room);
+    if (alertExpired(entity)) throw new Error("alert chat has expired");
+    ids = await membersOf(entity);
+  }
   if (!ids.includes(req.user.id)) throw new Error("you are not a member of this chat");
   if (hasImage) await images.attachChatImage(message);
   if (text) message.set("text", text);
@@ -251,6 +345,8 @@ Parse.Cloud.beforeDelete("ChatRoom", rejectClientDelete("chat rooms"));
 
 module.exports = {
   ensureChatRoomForAlert,
+  listDirectRooms,
+  refreshDirectRooms,
   ensureSchema,
   refreshEntityRoom,
   refreshOwnedPrivateRooms,

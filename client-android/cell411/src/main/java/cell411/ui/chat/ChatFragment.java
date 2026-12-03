@@ -78,7 +78,9 @@ public class ChatFragment
   ObjectEventsHandler mHandler = new ObjectEventsHandler();
   LocationChanged mLocationChanged = new LocationChanged();
   private XChatRoom mChatRoom;
-  private XEntity mEntity;
+  private ParseObject mEntity;
+  private volatile int mViewGeneration;
+  private TextView mConversationTitle;
   private RelativeLayout mEmptyMarker;
   private RecyclerView mMsgView;
   private EditText mEditText;
@@ -116,6 +118,8 @@ public class ChatFragment
                             @Nullable Bundle savedInstanceState)
   {
     super.onViewCreated(view, savedInstanceState);
+    ++mViewGeneration;
+    mConversationTitle = view.findViewById(R.id.chat_conversation_title);
     mEmptyMarker = view.findViewById(R.id.disp_empty);
     mMsgView = view.findViewById(R.id.msg_view);
     mEditText = view.findViewById(R.id.edit_text);
@@ -127,6 +131,7 @@ public class ChatFragment
     mSendLocation.setVisibility(View.GONE);
     mSendPlain.setText(R.string.dialog_btn_send);
     mSendPlain.setOnClickListener(this::onSendClicked);
+    mSendPlain.setEnabled(false); mSendImage.setEnabled(false);
     if (mEmptyMarker != null)
       mEmptyMarker.setVisibility(View.VISIBLE);
     mMsgView.setVisibility(View.INVISIBLE);
@@ -141,13 +146,15 @@ public class ChatFragment
     ParseObject object = objectId == null ? null : Parse.getObject(objectId);
     if (object instanceof XChatRoom) {
       mChatRoom = (XChatRoom) object;
-    } else if (object instanceof XEntity) {
-      mEntity = (XEntity) object;
+    } else if (object instanceof XEntity || object instanceof XUser) {
+      mEntity = object;
+      if (object instanceof XUser) mConversationTitle.setText(((XUser)object).getName());
     } else {
       showToast("That chat could not be opened.");
       return;
     }
-    ThreadUtil.onExec(this::loadData2);
+    final int generation = mViewGeneration;
+    ThreadUtil.onExec(() -> loadData2(generation));
   }
 
   @Override
@@ -165,7 +172,9 @@ public class ChatFragment
     super.getLocationService().removeObserver(mLocationChanged);
   }
 
-  public void loadData2()
+  public void loadData2() { loadData2(mViewGeneration); }
+
+  private void loadData2(int generation)
   {
     try {
       if (mChatRoom == null) {
@@ -178,30 +187,52 @@ public class ChatFragment
         Object roomId = result.get("roomId");
         if (!(roomId instanceof String) || ((String) roomId).isEmpty())
           throw new RuntimeException("The server did not open the chat.");
+        if (generation != mViewGeneration) return;
         mChatRoom = ParseObject.createWithoutData(XChatRoom.class, (String) roomId);
       }
+      mChatRoom.fetch();
+      if ("_User".equals(mChatRoom.getEntityClass())) {
+        java.util.List<String> ids = mChatRoom.getList("participantIds");
+        String me = XUser.reqCurrentUser().getObjectId();
+        String other = ids == null ? null : ids.stream().filter(id -> !me.equals(id)).findFirst().orElse(null);
+        if (other == null) throw new IllegalStateException("Invalid private conversation");
+        HashMap<String,Object> verify = new HashMap<>(); verify.put("entityClass", "_User"); verify.put("entityId", other);
+        ParseCloud.run("ensureChatRoom", verify); // Recheck friendship/block state even from a cached room row.
+      }
+      if (generation != mViewGeneration) return;
+      mLiveQueryService.getChatRoomWatcher().getRooms().add(mChatRoom.getObjectId());
+      mLiveQueryService.getChatRoomWatcher().createSubscription();
     } catch (Exception e) {
       String message = e.getMessage() == null ? "That chat could not be opened." : e.getMessage();
       ThreadUtil.onMain(() -> showToast(message));
       return;
     }
-    if (mQuery != null) {
-      mLiveQueryService.unsubscribe(mQuery);
+    if (generation != mViewGeneration) return;
+    if (mQuery != null) mLiveQueryService.unsubscribe(mQuery);
+    final ParseQuery<XChatMsg> query = XChatMsg.q();
+    final XChatRoom room = mChatRoom;
+    query.whereEqualTo("chatRoom", room); query.include("owner");
+    query.orderByAscending("createdAt"); query.setLimit(100);
+    mQuery = query;
+    mLiveQueryService.subscribe(query, event -> ThreadUtil.onMain(() -> {
+      if (generation == mViewGeneration && mQuery == query && getView() != null) mHandler.onEvents(event);
+    }));
+    if (generation != mViewGeneration) { mLiveQueryService.unsubscribe(query); return; }
+    final List<XChatMsg> loaded;
+    try { loaded = DataService.findFully(query); }
+    catch (Exception e) {
+      ThreadUtil.onMain(() -> {
+        if (generation == mViewGeneration && getView() != null) showToast("The messages could not be loaded.");
+      });
+      return;
     }
-    mQuery = XChatMsg.q();
-    mQuery.whereEqualTo("chatRoom", mChatRoom);
-    mQuery.include("owner");
-    mQuery.orderByAscending("createdAt");
-    mQuery.setLimit(100);
-    mLiveQueryService.subscribe(mQuery, mHandler);
-    mList.clear();
-    try {
-      mList.addAll(DataService.findFully(mQuery));
-    } catch (Exception e) {
-      String message = e.getMessage() == null ? "The messages could not be loaded." : e.getMessage();
-      ThreadUtil.onMain(() -> showToast(message));
-    }
-    ThreadUtil.onMain(this::loadData3);
+    ThreadUtil.onMain(() -> {
+      if (generation != mViewGeneration || mQuery != query || getView() == null) return;
+      mList.clear(); mList.addAll(loaded);
+      mConversationTitle.setText(room.getDisplayName());
+      mSendPlain.setEnabled(true); mSendImage.setEnabled(true);
+      loadData3();
+    });
   }
 
   @CallSuper
@@ -210,8 +241,18 @@ public class ChatFragment
     mMessages.run();
   }
 
+  @Override public void onDestroyView() {
+    ++mViewGeneration;
+    if (mQuery != null) { mLiveQueryService.unsubscribe(mQuery); mQuery = null; }
+    mMsgView = null; mSendPlain = null; mSendImage = null; mConversationTitle = null;
+    super.onDestroyView();
+  }
+
   public void onSendClicked(View view)
   {
+    if (mChatRoom == null || mSendPlain == null || !mSendPlain.isEnabled()) {
+      showToast("Open an authorized conversation first."); return;
+    }
     if (mMessages.getItemCount() == 0) {
       hideSoftKeyboard();
     }
@@ -533,6 +574,8 @@ public class ChatFragment
     @SuppressLint("NotifyDataSetChanged")
     public void run()
     {
+      if (!ThreadUtil.isMainThread()) { ThreadUtil.onMain(this); return; }
+      if (getView() == null || mMsgView == null) return;
       mItems.clear();
       mItems.addAll(Util.transform(mList, ChatItem::new));
       notifyDataSetChanged();
@@ -576,6 +619,7 @@ public class ChatFragment
     final String mMessage;
     final Bitmap mImage;
     final ParseGeoPoint mLocation;
+    final XChatRoom mDestination;
 
     MessageSender(String message)
     {
@@ -585,6 +629,7 @@ public class ChatFragment
     MessageSender(String message, Bitmap image, ParseGeoPoint location)
     {
       mLocation = location;
+      mDestination = mChatRoom;
       mImage = image;
       mMessage = message;
     }
@@ -605,13 +650,14 @@ public class ChatFragment
       XChatMsg msg = new XChatMsg();
       XUser currentUser = XUser.reqCurrentUser();
       msg.setOwner(currentUser);
-      msg.setChatRoom(mChatRoom);
+      if (mDestination == null) return;
+      msg.setChatRoom(mDestination);
       if (mLocation != null) {
         msg.setLocation(mLocation);
       } else if (mImage != null) {
         try {
           String fileName =
-            "chat_" + mChatRoom.getObjectId() + "_" + mMessages.getItemCount();
+            "chat_" + mDestination.getObjectId() + "_" + mMessages.getItemCount();
           ParseFile parseFile = ImageUtils.createParseFile(fileName, mImage);
           msg.setImage(parseFile);
           msg.save();

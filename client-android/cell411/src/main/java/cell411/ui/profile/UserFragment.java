@@ -61,6 +61,10 @@ public class UserFragment
   private TextView mTxtEmail;
   private ImageView mCloseImage;
   private boolean mIsFriend;
+  private android.widget.Button mMessageButton;
+  private final java.util.List<cell411.logic.rel.Rel> mObserved = new java.util.ArrayList<>();
+  private final cell411.logic.MyObserver mMembershipObserver = (source, change) ->
+      ThreadUtil.onMain(this::updateProfileActions);
 
   public UserFragment()
   {
@@ -108,24 +112,56 @@ public class UserFragment
     mTxtName.setText(text);
     mTxtCity.setText(text);
     mUser = findUser();
-    ThreadUtil.onExec(mSetupAlertCounts);
-    ThreadUtil.onExec(mSetupAddress);
+    mMessageButton = view.findViewById(R.id.btn_message_friend);
+    mMessageButton.setOnClickListener(v -> {
+      updateProfileActions();
+      if (!canMessage()) return;
+      FragmentFactory conversation = FragmentFactory.fromClass(cell411.ui.chat.ChatFragment.class);
+      conversation.setObjectId(mUser.getObjectId());
+      push(conversation);
+    });
     LiveQueryService lqs = LiveQueryService.opt();
     if (lqs != null) {
-      UserWatcher watcher = lqs.getUserWatcher();
-      mIsFriend = watcher.isFriend(mUser);
+      mObserved.add(lqs.getRelationWatcher().getFriends());
+      mObserved.add(lqs.getRelationWatcher().getBlocksMe());
+      mObserved.add(lqs.getRelationWatcher().getMyBlocks());
+      for (cell411.logic.rel.Rel relation : mObserved) relation.addObserver(mMembershipObserver);
     }
     ImageStore.req().setupImage(mUser, mImgUser);
     mTxtName.setText(mUser.getName());
+    updateProfileActions();
+    if (canMessage() || mUser.isCurrentUser()) {
+      ThreadUtil.onExec(mSetupAlertCounts);
+      ThreadUtil.onExec(mSetupAddress);
+    }
+  }
+
+  private boolean canMessage() {
+    LiveQueryService live = LiveQueryService.opt();
+    XUser me = XUser.getCurrentUser();
+    if (live == null || mUser == null || me == null) return false;
+    String id = mUser.getObjectId();
+    boolean blocked = live.getRelationWatcher().getBlocksMe().contains(id)
+        || live.getRelationWatcher().getMyBlocks().contains(id);
+    return cell411.profile.FriendProfilePolicy.canMessage(me.getObjectId(), id,
+        live.getUserWatcher().isFriend(id), blocked);
+  }
+
+  private void updateProfileActions() {
+    if (getView() == null || mUser == null || mMessageButton == null) return;
+    LiveQueryService live = LiveQueryService.opt();
+    mIsFriend = live != null && live.getUserWatcher().isFriend(mUser);
+    mMessageButton.setVisibility(canMessage() ? View.VISIBLE : View.GONE);
     if (isFriend()) {
       mAddFriendImage.setImageTintList(ColorStateList.valueOf(COLOR_PRIMARY));
       mAddFriendButton.setBackgroundResource(R.drawable.bg_un_friend);
       mAddFriendText.setText(R.string.un_friend);
       mAddFriendText.setTextColor(getColor(R.color.highlight_color));
-      String email = mUser.getEmail();
+      String email = canMessage() ? mUser.getEmail() : null;
       if (Util.isNoE(email)) {
         mTxtEmail.setVisibility(View.GONE);
       } else {
+        mTxtEmail.setVisibility(View.VISIBLE);
         mTxtEmail.setText(email);
       }
     } else {
@@ -135,6 +171,16 @@ public class UserFragment
       mAddFriendText.setTextColor(Color.WHITE);
       mTxtEmail.setVisibility(View.GONE);
     }
+    if (!canMessage() && !mUser.isCurrentUser()) {
+      mTxtCity.setText(R.string.profile_not_shared);
+      mTxtAlertsSent.setText("—"); mTxtAlertsResponded.setText("—");
+    }
+  }
+
+  @Override public void onDestroyView() {
+    for (cell411.logic.rel.Rel relation : mObserved) relation.deleteObserver(mMembershipObserver);
+    mObserved.clear(); mMessageButton = null;
+    super.onDestroyView();
   }
   private final Task<Void> mSetupAlertCounts =
     Task.forVirtual(Void.class, this,"setupAlertCounts");
@@ -142,6 +188,7 @@ public class UserFragment
     Task.forVirtual(Void.class, this,"setupAddress");
   public void setupAddress()
   {
+    if (!canMessage() && !mUser.isCurrentUser()) return;
     ParseGeoPoint location = mUser.getLocation();
     if (location == null && mUser.isCurrentUser()) {
       Cell411 app = Cell411.req();
@@ -154,9 +201,10 @@ public class UserFragment
 
   public void setupAlertCounts()
   {
+    if (!canMessage() && !mUser.isCurrentUser()) return;
     HashMap<String, Object> result;
-    String sent = "0";
-    String resp = "0";
+    String sent = "—";
+    String resp = "—";
 
     HashMap<String, Object> params = new HashMap<>();
     params.put("user", mUser.getObjectId());
@@ -172,7 +220,9 @@ public class UserFragment
 
   public void onAddressSet(XAddress address)
   {
-    mTxtCity.setText(address.cityPlus());
+    ThreadUtil.onMain(() -> {
+      if (getView() != null && (canMessage() || mUser.isCurrentUser())) mTxtCity.setText(address.cityPlus());
+    });
   }
 
   @Nonnull
@@ -265,6 +315,7 @@ public class UserFragment
     @Override
     public void run()
     {
+      if (getView() == null || (!canMessage() && !mUser.isCurrentUser())) return;
       mTxtAlertsSent.setText(mSent);
       mTxtAlertsResponded.setText(mResponded);
       if (mUser.getLocation() == null) {

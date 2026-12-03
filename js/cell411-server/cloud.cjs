@@ -12,8 +12,9 @@ images.startSweeper();
 require(__dirname+'/cloud/lib/push.cjs').install();
 require(__dirname+'/cloud/lib/verify.cjs').install(Parse);
 globalThis.ensureChatRoomForAlert = chat.ensureChatRoomForAlert;
+globalThis.listDirectChatRooms = chat.listDirectRooms;
 function friendsChanged(object) {
-  try { return typeof object.op === 'function' && Boolean(object.op('friends')); }
+  try { return typeof object.op === 'function' && Boolean(object.op('friends') || object.op('spamUsers')); }
   catch (_) { return false; }
 }
 // A client removes only its own friends relation. Mirror that onto the other user.

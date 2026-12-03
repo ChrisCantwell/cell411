@@ -27,6 +27,11 @@ async function gatherRelations(req)
   // loses request auth in server-side SDK context and is unnecessary.
   updateDate(user);
   await loadFriends();
+  if (typeof globalThis.listDirectChatRooms === "function") {
+    for (const room of await globalThis.listDirectChatRooms(user)) {
+      updateDate(room); chatRel.push(room.id); objs[room.id] = room;
+    }
+  }
   console.log("Private Cells : owner");
   await loadCells("PrivateCell","owner");
   console.log("Private Cells : members");

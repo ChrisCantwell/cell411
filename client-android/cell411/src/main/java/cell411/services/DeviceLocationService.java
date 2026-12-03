@@ -37,7 +37,7 @@ public class DeviceLocationService implements LocationService {
   };
   private synchronized void accept(Location location) {
     Location previous = fixes.get();
-    if (location != null && (previous == null || location.getElapsedRealtimeNanos() >= previous.getElapsedRealtimeNanos())) fixes.set(location);
+    if (location != null && (previous == null || location.getElapsedRealtimeNanos() > previous.getElapsedRealtimeNanos())) fixes.set(location);
   }
   /** Settings master switch ("LocationUpdate" pref in AppPrefs). */
   private boolean updatesEnabled() {
