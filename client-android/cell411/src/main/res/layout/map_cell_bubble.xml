@@ -2,6 +2,7 @@
 <!-- Cell pin speech bubble: name, coverage label, and the two actions
      Chris asked for — "+" joins, the eye opens the cell's profile. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+  xmlns:app="http://schemas.android.com/apk/res-auto"
   android:layout_width="wrap_content"
   android:layout_height="wrap_content"
   android:orientation="vertical"
@@ -46,7 +47,7 @@
       android:padding="8dp"
       android:scaleType="fitCenter"
       android:src="@drawable/ic_map_join"
-      android:tint="#2E8B74"/>
+      app:tint="#2E8B74"/>
 
     <ImageButton
       android:id="@+id/mapInfoView"
@@ -58,6 +59,6 @@
       android:padding="8dp"
       android:scaleType="fitCenter"
       android:src="@drawable/ic_map_view"
-      android:tint="#66000000"/>
+      app:tint="#66000000"/>
   </LinearLayout>
 </LinearLayout>

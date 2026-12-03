@@ -4,7 +4,7 @@ set -eu
 ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 : "${ANDROID_HOME:=${ANDROID_SDK_ROOT:-}}"
 if [ -z "$ANDROID_HOME" ] || [ ! -d "$ANDROID_HOME" ]; then
-  echo 'Set ANDROID_HOME to your Android SDK (platform 33; build-tools 30.0.3).' >&2
+  echo 'Set ANDROID_HOME to your Android SDK (platform 37.0; build-tools 36.0.0).' >&2
   exit 1
 fi
 export ANDROID_HOME

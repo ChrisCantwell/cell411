@@ -10,7 +10,7 @@ Derived from [Copblock.App / Cell411](https://gitlab.com/copblock.app/cell411), 
 
 ## Android debug build
 
-Install JDK 17 (JDK 21 has also been used locally), Android SDK platform 33, build-tools 30.0.3, and platform-tools. Dependency resolution requires internet access; use the checked-in Gradle wrapper. On Linux/macOS:
+Install JDK 17 or 21, Android SDK platform 37.0 (API 37), build-tools 36.0.0, and platform-tools. The checked-in toolchain is AGP 9.5.3 / Gradle 9.6.0; all modules compile against API 37, the app targets 37, and its minimum remains API 27. Dependency resolution requires internet access; use the checked-in Gradle wrapper. On Linux/macOS:
 
 ```sh
 export ANDROID_HOME="$HOME/Android/Sdk"
@@ -18,6 +18,8 @@ export ANDROID_HOME="$HOME/Android/Sdk"
 ```
 
 The script creates ignored legacy resource placeholders from `docs/recovery-secrets.xml` only if absent. These placeholders contain no production credentials; runtime server selection and public client identifiers are tracked in `server_settings.xml`. No private Firebase file, production keystore, master key, or database dump is required. SDK paths are local configuration, not source.
+
+For unit tests and lint, run `ANDROID_HOME="$HOME/Android/Sdk" ./scripts/build-android.sh testDebugUnitTest :cell411:lintDebug`. Device regression instructions and compatibility notes: [Android modernization](docs/ANDROID-MODERNIZATION.md).
 
 APK: `client-android/cell411/build/outputs/apk/debug/cell411-debug.apk`.
 

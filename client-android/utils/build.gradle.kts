@@ -4,7 +4,7 @@ plugins {
 
 android {
     namespace = "cell411.utils"
-    compileSdk = 33
+    compileSdk = 37
 
     defaultConfig {
         minSdk = 26
@@ -21,6 +21,9 @@ android {
                 "proguard-rules.pro"
             )
         }
+    }
+    buildFeatures {
+        buildConfig = true
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_1_8

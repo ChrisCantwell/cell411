@@ -10,7 +10,7 @@ import androidx.test.core.app.ApplicationProvider;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import cell411.ui.MainFragment;
 import cell411.ui.alert.AlertIssuingFragment;
-import cell411.ui.alert.TabMapFragment;
+import cell411.ui.alert.AlertCreateFragment;
 import cell411.ui.ip.PicPrefs;
 import cell411.ui.ip.ImagePickerContract;
 import cell411.enums.ProblemType;
@@ -44,7 +44,7 @@ public class ResumeRecoveryTest {
         FragmentFrame frame=activity.getFragmentFrame();
         while(frame.getDepth()>1) frame.pop();
         MainFragment main=(MainFragment)frame.peek();
-        main.selectFragment(TabMapFragment.class);
+        main.selectFragment(AlertCreateFragment.class);
         FragmentFactory factory=FragmentFactory.fromClass(AlertIssuingFragment.class);
         factory.setProblemType(ProblemType.General); activity.push(factory);
         AlertIssuingFragment composer=(AlertIssuingFragment)frame.peek();
@@ -68,8 +68,8 @@ public class ResumeRecoveryTest {
           Field f=AlertIssuingFragment.class.getDeclaredField("mPhotoPath");f.setAccessible(true);assertEquals(path.get(),f.get(composer));
         } catch(Exception e){throw new AssertionError(e);}
         frame.pop();
-        MainFragment main=(MainFragment)frame.peek();main.selectFragment(TabMapFragment.class);
-        TabMapFragment map=(TabMapFragment)main.getChildFragmentManager().getFragments().stream().filter(f->f instanceof TabMapFragment && f.isAdded()).findFirst().get();
+        MainFragment main=(MainFragment)frame.peek();main.selectFragment(AlertCreateFragment.class);
+        AlertCreateFragment map=(AlertCreateFragment)main.getChildFragmentManager().getFragments().stream().filter(f->f instanceof AlertCreateFragment && f.isAdded()).findFirst().get();
         map.onOpaqueAreaClicked(map.getView().findViewById(R.id.img_general),"General");
         assertEquals(2,frame.getDepth());assertTrue(frame.peek() instanceof AlertIssuingFragment);
         frame.pop();
@@ -77,8 +77,8 @@ public class ResumeRecoveryTest {
       scenario.recreate();
       scenario.onActivity(activity -> {
         FragmentFrame frame=activity.getFragmentFrame();assertEquals(1,frame.getDepth());
-        MainFragment main=(MainFragment)frame.peek();main.selectFragment(TabMapFragment.class);
-        TabMapFragment map=(TabMapFragment)main.getChildFragmentManager().getFragments().stream().filter(f->f instanceof TabMapFragment && f.isAdded()).findFirst().get();
+        MainFragment main=(MainFragment)frame.peek();main.selectFragment(AlertCreateFragment.class);
+        AlertCreateFragment map=(AlertCreateFragment)main.getChildFragmentManager().getFragments().stream().filter(f->f instanceof AlertCreateFragment && f.isAdded()).findFirst().get();
         map.onOpaqueAreaClicked(map.getView().findViewById(R.id.img_medical),"Medical");
         assertEquals(2,frame.getDepth());frame.pop();
       });

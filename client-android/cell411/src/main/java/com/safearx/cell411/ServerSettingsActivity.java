@@ -48,10 +48,12 @@ public class ServerSettingsActivity extends Activity {
     android.widget.ScrollView scroll = new android.widget.ScrollView(this);
     scroll.addView(layout);
     setContentView(scroll);
+    cell411.ui.base.SystemInsets.apply(this);
     save.setOnClickListener(v -> {
       final String endpoint;
       try { endpoint = ServerAddress.normalize(address.getText().toString()); }
       catch (IllegalArgumentException ex) { address.setError(ex.getMessage()); return; }
+      if (!cell411.compat.LocalNetworkAccess.ensure(this, endpoint)) return;
       if (endpoint.equals(ServerConfiguration.endpoint(this))) { finish(); return; }
       new AlertDialog.Builder(this).setTitle(R.string.server_change_title)
           .setMessage(getString(R.string.server_change_warning, endpoint))

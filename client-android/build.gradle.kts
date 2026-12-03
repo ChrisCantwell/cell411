@@ -7,7 +7,7 @@ buildscript {
     gradlePluginPortal();
   }
   dependencies {
-    classpath("com.android.tools.build:gradle:8.0.2")
+    classpath("com.android.tools.build:gradle:9.5.3")
   }
 }
 
@@ -19,7 +19,7 @@ tasks.register("hello") {
 
 tasks.register("install-secrets") {
   val secretsFile = file("cell411/src/main/res/values/secrets.xml")
-  val secretsTemplateFile = file("../keys/secrets.xml.empty")
+  val secretsTemplateFile = file("../docs/recovery-secrets.xml")
 
   if (!secretsFile.exists()) {
     secretsTemplateFile.copyTo(secretsFile)
@@ -38,7 +38,7 @@ fun dispProp(k: String, s: Boolean){
   }
   println(String.format("%8s :: %20s => %s",t,k,v));
 }
-task("props") {
+tasks.register("props") {
   doLast {
     dispProp("java.version",true);
     dispProp("android.enableJetifier",false);
@@ -52,22 +52,9 @@ task("props") {
 //tasks.named(":cell411:buildDependents").configure {
 //  dependsOn("install-secrets")
 //}
-tasks.register("uploadApk") {
-  dependsOn(":cell411:assembleDebug") // Change to "assembleRelease" if needed
-
-  doLast {
-    val apkFile = file("cell411/build/outputs/apk/debug/cell411-debug.apk")
-    // Adjust the file path as per your project structure
-    val remoteDirectory = "dev:/opt/nginx/html/copblock/download"
-    // Adjust the server details and remote directory path
-
-    exec {
-      commandLine(
-        "scp", apkFile.absolutePath,
-        "$remoteDirectory/cell411-debug.apk"
-      )
-    }
-
-    println("APK uploaded successfully.")
-  }
+// Explicit opt-in legacy upload task; never part of normal build/test.
+tasks.register<Exec>("uploadApk") {
+  dependsOn(":cell411:assembleDebug")
+  commandLine("scp", file("cell411/build/outputs/apk/debug/cell411-debug.apk").absolutePath,
+    "dev:/opt/nginx/html/copblock/download/cell411-debug.apk")
 }

@@ -392,9 +392,11 @@ public class AlertDetailFragment
     }
     galleryAddPic(pictureFile);
     XLog.i(TAG, "Image Saved");
-    if (mAlert.getProblemType() == ProblemType.Photo) {
-      txtLblDownloadProgress.setText(R.string.saved);
-    }
+    ThreadUtil.onMain(() -> {
+      if (isAdded() && mAlert.getProblemType() == ProblemType.Photo) {
+        txtLblDownloadProgress.setText(R.string.saved);
+      }
+    });
   }
 
   public File getPictureDir()

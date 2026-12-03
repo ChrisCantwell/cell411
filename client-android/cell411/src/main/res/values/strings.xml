@@ -544,4 +544,5 @@
     <string name="approve">Approve</string>
     <string name="decline">Decline</string>
     <string name="no_fragment_loaded">No Fragment Loaded</string>
+    <string name="local_network_retry">Nearby devices access is needed for this local server. After allowing it, tap Save or Start again. No connection has started.</string>
 </resources>

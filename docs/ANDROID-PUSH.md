@@ -137,8 +137,8 @@ LiveQuery notification intents.
 
 ## Manifest / build changes
 
-- `firebase-messaging:23.3.1` (last line compatible with compileSdk 33;
-  no Analytics dependencies added).
+- `firebase-messaging:23.3.1` retained during the API-37 uplift; no Analytics
+  dependencies added. Firebase provider migration remains a separate task.
 - `<service android:name="cell411.push.PushService" android:exported="false">`
   with the `MESSAGING_EVENT` intent filter.
 - POST_NOTIFICATIONS permission already declared; runtime gating happens in

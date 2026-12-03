@@ -26,13 +26,12 @@ Decided with Chris, 2026-11-28. Contract: `cell411-video-streaming-20261128`.
 - Android app: camera + mic -> H.264/AAC -> RTMP/RTMPS push to the
   user-chosen provider. Transport work is
   [RootEncoder](https://github.com/pedroSG94/RootEncoder) — coordinates
-  verified against the upstream README 2026-11-28:
-  `com.github.pedroSG94.RootEncoder:library:<version>` (JitPack). **Pinned at
-  2.7.2**, the newest release with no compileSdk floor (AAR metadata measured:
-  2.7.3+ require compileSdk 36, 2.8.x require 35-37) while the project stays on
-  compileSdk/targetSdk 33. RTMPS is native and MP4 record-while-streaming is
-  built in (the save-to-local setting). Its camera1/camera2 sources cover the
-  test device; required permissions: INTERNET, CAMERA, RECORD_AUDIO.
+  `com.github.pedroSG94.RootEncoder:library:2.7.2` (JitPack). The tested
+  encoder API is retained independently of the API-37 toolchain uplift;
+  newer encoder versions are not required just to raise compile/target SDK.
+  RTMPS and MP4 record-while-streaming are native. Permissions: INTERNET,
+  CAMERA, RECORD_AUDIO. Capture/broadcast stops when the Activity is hidden;
+  returning resumes preview only, never a broadcast automatically.
 - **No server path at all.** The optional watch link rides the existing alert
   fields; the web client opens the provider's player page. Browsers cannot
   RTMP-push; the phone streams, everyone watches through the provider.

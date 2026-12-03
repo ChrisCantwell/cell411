@@ -196,9 +196,7 @@ public class LiveQueryService
       mChannel.setShowBadge(false);
       nm.createNotificationChannel(mChannel);
     }
-    Class<?> type = getClass();
-
-    Intent notificationIntent = new Intent(this, type);
+    Intent notificationIntent = getPackageManager().getLaunchIntentForPackage(getPackageName());
     PendingIntent pendingIntent =
       PendingIntent.getActivity(this, 0, notificationIntent,
         PendingIntent.FLAG_IMMUTABLE);

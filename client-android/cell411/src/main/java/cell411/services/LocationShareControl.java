@@ -41,10 +41,24 @@ public class LocationShareControl
   public static void sync(Context ctx)
   {
     Context app = ctx.getApplicationContext();
-    if (shouldShare(app)) {
+    boolean locationGranted = app.checkSelfPermission(android.Manifest.permission.ACCESS_COARSE_LOCATION)
+        == android.content.pm.PackageManager.PERMISSION_GRANTED
+        || app.checkSelfPermission(android.Manifest.permission.ACCESS_FINE_LOCATION)
+        == android.content.pm.PackageManager.PERMISSION_GRANTED;
+    android.location.LocationManager locationManager = app.getSystemService(android.location.LocationManager.class);
+    boolean locationEnabled = locationManager != null
+        && androidx.core.location.LocationManagerCompat.isLocationEnabled(locationManager);
+    if (shouldShare(app) && locationGranted && locationEnabled) {
+      // Let Android determine app visibility, not the Context object's type:
+      // foreground settings/login callbacks legitimately use Application context.
       Intent intent = new Intent(app, LocationShareService.class);
       if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-        app.startForegroundService(intent);
+        try {
+          app.startForegroundService(intent);
+        } catch (IllegalStateException | SecurityException deferred) {
+          // Android 12+ background-start and Android 14+ while-in-use restrictions.
+          // Retry from a visible Activity onResume; never weaken permission checks.
+        }
       } else {
         app.startService(intent);
       }

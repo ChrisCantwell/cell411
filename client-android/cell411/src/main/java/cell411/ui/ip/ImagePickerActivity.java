@@ -97,43 +97,48 @@ public class ImagePickerActivity
 
   public void gotBitmap()
   {
-    if (mFromCamera) {
-      // The user took this photo with our app: keep a permanent local copy
-      // they can find in Media before the temp files are cleaned up. Without
-      // this the photo would vanish locally and exist only for its 7-day
-      // server retention (see docs/local-media.md).
-      try {
-        File base = getExternalFilesDir(android.os.Environment.DIRECTORY_PICTURES);
-        if (base == null) {
-          base = new File(getFilesDir(), "Pictures");
-        }
-        File dest = cell411.streaming.LocalMediaStore.newCaptureFile(base, "photo", "jpg");
-        boolean wrote = false;
-        if (mPicPrefs.mBitmap != null) {
-          try (java.io.FileOutputStream out = new java.io.FileOutputStream(dest)) {
-            wrote = mPicPrefs.mBitmap.compress(Bitmap.CompressFormat.JPEG, 92, out);
+    ThreadUtil.onExec(() -> {
+      if (mFromCamera) {
+        // The user took this photo with our app: keep a permanent local copy
+        // they can find in Media before the temp files are cleaned up. Without
+        // this the photo would vanish locally and exist only for its 7-day
+        // server retention (see docs/local-media.md).
+        try {
+          File base = getExternalFilesDir(android.os.Environment.DIRECTORY_PICTURES);
+          if (base == null) {
+            base = new File(getFilesDir(), "Pictures");
           }
-        } else if (mPicPrefs.mFile != null) {
-          cell411.streaming.LocalMediaStore.persistCopy(mPicPrefs.mFile, dest);
-          wrote = true;
+          File dest = cell411.streaming.LocalMediaStore.newCaptureFile(base, "photo", "jpg");
+          boolean wrote = false;
+          if (mPicPrefs.mBitmap != null) {
+            try (java.io.FileOutputStream out = new java.io.FileOutputStream(dest)) {
+              wrote = mPicPrefs.mBitmap.compress(Bitmap.CompressFormat.JPEG, 92, out);
+            }
+          } else if (mPicPrefs.mFile != null) {
+            cell411.streaming.LocalMediaStore.persistCopy(mPicPrefs.mFile, dest);
+            wrote = true;
+          }
+          if (wrote) {
+            android.util.Log.i("Cell411Media", "capture persisted: " + dest.getName());
+          } else {
+            //noinspection ResultOfMethodCallIgnored
+            dest.delete();
+            android.util.Log.w("Cell411Media", "persist skipped: no image data");
+          }
+        } catch (Exception e) {
+          // The local copy must never break the photo flow.
+          android.util.Log.w("Cell411Media", "persist failed: " + e.getClass().getName());
         }
-        if (wrote) {
-          android.util.Log.i("Cell411Media", "capture persisted: " + dest.getName());
-        } else {
-          //noinspection ResultOfMethodCallIgnored
-          dest.delete();
-          android.util.Log.w("Cell411Media", "persist skipped: no image data");
-        }
-      } catch (Exception e) {
-        // The local copy must never break the photo flow.
-        android.util.Log.w("Cell411Media", "persist failed: " + e.getClass().getName());
       }
-    }
-    Intent intent = new Intent();
-    int index = ImagePickerContract.checkPicPrefs(mPicPrefs);
-    intent.putExtra("index", index);
-    setResult(RESULT_OK, intent);
-    finish();
+      ThreadUtil.onMain(() -> {
+        if (isFinishing() || isDestroyed()) return;
+        Intent intent = new Intent();
+        int index = ImagePickerContract.checkPicPrefs(mPicPrefs);
+        intent.putExtra("index", index);
+        setResult(RESULT_OK, intent);
+        finish();
+      });
+    });
   }
 
   private void gcCallback(final Uri uri)
@@ -146,6 +151,12 @@ public class ImagePickerActivity
   protected void onCreate(@Nullable Bundle savedInstanceState)
   {
     super.onCreate(savedInstanceState);
+    getOnBackPressedDispatcher().addCallback(this, new androidx.activity.OnBackPressedCallback(true) {
+      @Override public void handleOnBackPressed() {
+        if (mSourceUri != null) cancelCrop();
+        else finish();
+      }
+    });
     btnPickPic = findViewById(R.id.btn_pick_pic);
     btnPickPic.setOnClickListener(this::onButtonClick);
     btnTakePic = findViewById(R.id.btn_take_pic);
@@ -319,13 +330,6 @@ public class ImagePickerActivity
     mCropPanel.setVisibility(View.GONE);
     mSourcePanel.setVisibility(View.VISIBLE);
     txtComments.setText(R.string.choosing_method);
-  }
-
-  @Override
-  public void onBackPressed()
-  {
-    if (mSourceUri != null) cancelCrop();
-    else super.onBackPressed();
   }
 
   @Override

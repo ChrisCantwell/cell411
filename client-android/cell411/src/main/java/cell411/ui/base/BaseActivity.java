@@ -51,12 +51,6 @@ public abstract class BaseActivity
     super.onSaveInstanceState(outState);
   }
 
-  @Override
-  public void onBackPressed()
-  {
-    super.onBackPressed();
-  }
-
   @SuppressWarnings("deprecation")
   @Override
   public void startActivityForResult(@Nonnull Intent intent, int requestCode,
@@ -88,7 +82,7 @@ public abstract class BaseActivity
   public boolean onOptionsItemSelected(@Nonnull MenuItem item)
   {
     if (item.getItemId() == android.R.id.home) {
-      onBackPressed();
+      getOnBackPressedDispatcher().onBackPressed();
       return false;
     }
     return super.onOptionsItemSelected(item);
@@ -142,6 +136,7 @@ public abstract class BaseActivity
   protected void onCreate(@Nullable Bundle savedInstanceState)
   {
     super.onCreate(savedInstanceState);
+    SystemInsets.apply(this);
   }
 
   @Override
@@ -153,6 +148,7 @@ public abstract class BaseActivity
   protected void onResume()
   {
     super.onResume();
+    cell411.services.LocationShareControl.sync(this);
     hideSoftKeyboard();
   }
 

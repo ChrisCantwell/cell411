@@ -21,6 +21,7 @@ public class LocationShareService
 {
   private static final String CHANNEL_ID = "location_share";
   private static final int NOTIFICATION_ID = 7111;
+  private boolean mForeground;
 
   @Override
   public void onCreate()
@@ -40,13 +41,20 @@ public class LocationShareService
       .build();
     // Always foreground first: a sticky restart can arrive after the toggle
     // was switched off, and onStartCommand stops us immediately after.
-    startForeground(NOTIFICATION_ID, notification);
+    try {
+      startForeground(NOTIFICATION_ID, notification);
+      mForeground = true;
+    } catch (SecurityException permissionChanged) {
+      // Permission/provider/while-in-use eligibility can change after sync().
+      // Stop rather than crash or keep location work alive without authorization.
+      stopSelf();
+    }
   }
 
   @Override
   public int onStartCommand(Intent intent, int flags, int startId)
   {
-    if (!LocationShareControl.shouldShare(this)) {
+    if (!mForeground || !LocationShareControl.shouldShare(this)) {
       stopForeground(true);
       stopSelf();
       return START_NOT_STICKY;

@@ -129,7 +129,7 @@ public class PhotoCropTest {
         a.findViewById(R.id.photo_cancel_crop).performClick();
         assertEquals(View.GONE, a.findViewById(R.id.photo_crop_panel).getVisibility());
         assertEquals(View.VISIBLE, a.findViewById(R.id.photo_source_panel).getVisibility());
-        a.onBackPressed();
+        a.getOnBackPressedDispatcher().onBackPressed();
       });
       assertEquals(Activity.RESULT_CANCELED, scenario.getResult().getResultCode());
     }

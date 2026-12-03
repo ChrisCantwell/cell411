@@ -89,6 +89,7 @@ public class StreamingActivity
   private StreamDestination mDest;
   private Plan mPlan;
   private boolean mReady;
+  private boolean mUiResumed;
   private File mRecordFile;
   private String mAlertObjectId;
   private volatile boolean mWatchLinkPosted;
@@ -111,6 +112,7 @@ public class StreamingActivity
   {
     super.onCreate(savedInstanceState);
     setContentView(R.layout.activity_streaming);
+    cell411.ui.base.SystemInsets.apply(this);
     mPreviewContainer = findViewById(R.id.stream_preview_container);
     mStatus = findViewById(R.id.stream_status);
     mBtnStart = findViewById(R.id.stream_btn_start);
@@ -144,6 +146,13 @@ public class StreamingActivity
     // The endpoint embeds the stream key: keep library logs off so it never
     // reaches Logcat, and never log it ourselves.
     mCamera.getStreamClient().setLogs(false);
+    mPreview.getHolder().addCallback(new android.view.SurfaceHolder.Callback() {
+      @Override public void surfaceCreated(android.view.SurfaceHolder holder) { maybeStartPreview(); }
+      @Override public void surfaceChanged(android.view.SurfaceHolder holder, int format, int width, int height) {
+        maybeStartPreview();
+      }
+      @Override public void surfaceDestroyed(android.view.SurfaceHolder holder) { stopCapture(); }
+    });
 
     mBtnStart.setOnClickListener(v -> onStartStopClicked());
     mBtnSwitch.setOnClickListener(v -> {
@@ -177,6 +186,14 @@ public class StreamingActivity
         return;
       }
     }
+    maybeStartPreview();
+  }
+
+  private void maybeStartPreview() {
+    if (!mUiResumed || mReady || mCamera == null || mPreview == null
+        || !mPreview.getHolder().getSurface().isValid()
+        || checkSelfPermission(Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED
+        || checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) return;
     prepareAndPreview();
   }
 
@@ -200,9 +217,14 @@ public class StreamingActivity
       setStatus(R.string.stream_prepare_failed);
       return;
     }
-    mCamera.startPreview();
-    mReady = true;
-    setStatus(R.string.stream_ready);
+    try {
+      mCamera.startPreview();
+      mReady = true;
+      setStatus(R.string.stream_ready);
+    } catch (Exception unavailableSurface) {
+      mReady = false;
+      setStatus(R.string.stream_camera_error);
+    }
   }
 
   private void onStartStopClicked() {
@@ -213,6 +235,7 @@ public class StreamingActivity
     }
     // rtmp(s)://host/app + "/" + key is the provider convention. The full
     // endpoint contains the key; it must never be logged (see class comment).
+    if (!cell411.compat.LocalNetworkAccess.ensure(this, mDest.ingestUrl)) return;
     String base = mDest.ingestUrl.trim();
     while (base.endsWith("/")) base = base.substring(0, base.length() - 1);
     String endpoint = base + "/" + mDest.streamKey.trim();
@@ -422,6 +445,31 @@ public class StreamingActivity
   @Override
   public void onAuthSuccess() {
     // No-op: onConnectionSuccess reports the live state.
+  }
+
+  private void stopCapture() {
+    if (mCamera != null && mReady) {
+      try {
+        stopStreamAndRecord();
+        mCamera.stopPreview();
+      } finally { mReady = false; }
+    }
+  }
+
+  @Override
+  protected void onStop() {
+    // No camera/microphone foreground service: hidden UI must release capture.
+    mUiResumed = false;
+    stopCapture();
+    super.onStop();
+  }
+
+  @Override
+  protected void onResume() {
+    super.onResume();
+    mUiResumed = true;
+    // Surface creation can follow onResume; its callback retries preview only.
+    maybeStartPreview();
   }
 
   @Override

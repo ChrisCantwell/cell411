@@ -104,12 +104,6 @@ abstract public class MainActivity
     mDebounceTime = now + mDebounceDelay;
     return false;
   }
-  @Override
-  public final void onBackPressed()
-  {
-    dispatchBackPressed();
-  }
-
   private void dispatchBackPressed()
   {
     if(debounceIgnore())
