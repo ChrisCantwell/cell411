@@ -68,6 +68,8 @@ try{
  assert.equal(await page.locator('.tabbar [data-panel="chat"]').getAttribute("aria-label"),"Chat, 3 unread messages");
  if(process.env.SCREENSHOT_DIR)await page.screenshot({path:process.env.SCREENSHOT_DIR+"/chat-unread-desktop.png"});
  const chat=page.locator('.tabbar [data-panel="chat"]');await chat.click();
+ await page.waitForFunction(()=>document.querySelector('#chats [data-room-unread="r1"]').textContent==="2");
+ assert.equal(await page.locator('#chats [data-room-unread="r2"]').innerText(),"1");
  await page.locator('#chats button').filter({hasText:"Friend One"}).click();
  await page.waitForFunction(()=>document.querySelector('.tabbar [data-chat-unread]').textContent==="1");
  await page.locator('.tabbar [data-panel="friends"]').click();

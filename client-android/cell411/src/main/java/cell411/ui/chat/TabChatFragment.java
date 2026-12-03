@@ -8,6 +8,8 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.TextView;
+import java.util.Collections;
+import java.util.Map;
 
 import androidx.annotation.CallSuper;
 import androidx.fragment.app.FragmentActivity;
@@ -45,6 +47,8 @@ public class TabChatFragment
     FragmentFactory.fromClass(NewChatFragment.class);
 
   HashSet<String> mRemoved = new HashSet<>();
+  private Map<String, Integer> mUnread = Collections.emptyMap();
+  private int mUnreadGeneration;
   private View mDispEmpty;
   private RecyclerView mRecycler;
   private Button mButton;
@@ -77,6 +81,52 @@ public class TabChatFragment
     mRecycler.setLayoutManager(new LinearLayoutManager(requireActivity()));
     mRecycler.setAdapter(mAdapter);
     getChatRoomWatcher().getRooms().addObserver(mAdapter);
+    refreshUnread();
+  }
+
+  @Override
+  public void onResume()
+  {
+    super.onResume();
+    refreshUnread();
+  }
+
+  private void refreshUnread()
+  {
+    final int generation = ++mUnreadGeneration;
+    ThreadUtil.onExec(() -> {
+      try {
+        ChatUnreadState state = ChatUnreadState.fetch();
+        ThreadUtil.onMain(() -> applyUnread(generation, state));
+      } catch (Exception ignored) {
+        ThreadUtil.onMain(() -> {
+          if (!isAdded() || generation != mUnreadGeneration) return;
+          TextView tab = getActivity() == null ? null
+            : getActivity().findViewById(R.id.txt_tab_chat_unread);
+          if (tab != null && tab.getVisibility() != View.VISIBLE) {
+            tab.setVisibility(View.VISIBLE);
+            tab.setText("!");
+          }
+        });
+      }
+    });
+  }
+
+  private void applyUnread(int generation, ChatUnreadState state)
+  {
+    if (!isAdded() || generation != mUnreadGeneration || getActivity() == null) return;
+    mUnread = state.rooms;
+    mAdapter.notifyDataSetChanged();
+    TextView tab = getActivity().findViewById(R.id.txt_tab_chat_unread);
+    if (tab == null) return;
+    if (state.total <= 0) {
+      tab.setVisibility(View.GONE);
+      tab.setText("");
+    } else {
+      tab.setVisibility(View.VISIBLE);
+      tab.setText(state.total > 99 ? "99+" : String.valueOf(state.total));
+    }
+    tab.setContentDescription(state.total + " unread");
 
     mButton = findViewById(R.id.fab_new_chat, true);
     mButton.setOnClickListener(this::onNewChatClick);
@@ -109,12 +159,14 @@ public class TabChatFragment
     // each data item is just a string in this case
     private final TextView txtChatRoomName;
     private final TextView txtTime;
+    private final TextView txtUnread;
 
     public ChatRoomViewHolder(View view)
     {
       super(view);
       txtChatRoomName = view.findViewById(R.id.txt_chat_room_name);
       txtTime = view.findViewById(R.id.txt_time);
+      txtUnread = view.findViewById(R.id.txt_room_unread);
     }
   }
 
@@ -202,6 +254,19 @@ public class TabChatFragment
       if (entityName == null || entityName.isEmpty())
         entityName = "Chat";
       chatRoomViewHolder.txtChatRoomName.setText(entityName);
+      int unread = 0;
+      Integer count = mUnread.get(chatRoom.getObjectId());
+      if (count != null && count > 0) unread = count;
+      if (chatRoomViewHolder.txtUnread != null) {
+        if (unread <= 0) {
+          chatRoomViewHolder.txtUnread.setVisibility(View.GONE);
+          chatRoomViewHolder.itemView.setContentDescription(entityName);
+        } else {
+          chatRoomViewHolder.txtUnread.setVisibility(View.VISIBLE);
+          chatRoomViewHolder.txtUnread.setText(unread > 99 ? "99+" : String.valueOf(unread));
+          chatRoomViewHolder.itemView.setContentDescription(entityName + ", " + unread + " unread");
+        }
+      }
     }
 
     @Override

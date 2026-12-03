@@ -117,6 +117,8 @@
       font-weight: 600;
     }
     #alerts li, #chats li { display: block; padding: 0; }
+    #chats > li > button { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    #chats > li > button .chat-unread { position: static; flex: none; }
     .alert-open, #chats > li > button {
       display: flex;
       align-items: center;
@@ -2441,6 +2443,17 @@
     let unreadGeneration = 0;
     let visibleChatMessages = [];
     let lastUnreadCount = -1;
+    let roomUnread = {};
+    function applyRoomBadges() {
+      for (const badge of chatList.querySelectorAll("[data-room-unread]")) {
+        const count = Number(roomUnread[badge.dataset.roomUnread] || 0);
+        const label = badge.dataset.label || "Chat";
+        badge.hidden = !(Number.isSafeInteger(count) && count > 0);
+        badge.textContent = badge.hidden ? "" : String(count);
+        const button = badge.parentElement;
+        if (button) button.setAttribute("aria-label", badge.hidden ? label : `${label}, ${count} unread`);
+      }
+    }
     function renderUnread(count) {
       for (const badge of document.querySelectorAll("[data-chat-unread]")) {
         badge.hidden = count === 0; badge.textContent = String(count);
@@ -2459,6 +2472,8 @@
         if (session !== account || generation !== unreadGeneration) return;
         if (!Number.isSafeInteger(state?.total) || state.total < 0) throw Error("Unread count unavailable");
         renderUnread(state.total);
+        roomUnread = state.rooms && typeof state.rooms === "object" ? state.rooms : {};
+        applyRoomBadges();
         document.querySelector("#chat-unread-error").hidden = true;
         for (const button of document.querySelectorAll('[data-panel="chat"]')) button.removeAttribute("title");
       } catch (error) {
@@ -2572,7 +2587,15 @@
         const item = document.createElement("li");
         const button = document.createElement("button");
         button.type = "button";
-        button.textContent = target.label;
+        const title = document.createElement("span");
+        title.textContent = target.label;
+        const unread = document.createElement("span");
+        unread.className = "chat-unread";
+        unread.hidden = true;
+        unread.dataset.roomUnread = target.roomId || "";
+        unread.dataset.label = target.label;
+        button.append(title, unread);
+        applyRoomBadges();
         button.addEventListener("click", () => {
           openChatTarget(target).catch((error) => {
             chatStatus.className = "error";
