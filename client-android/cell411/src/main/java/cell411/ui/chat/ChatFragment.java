@@ -24,6 +24,8 @@ import android.widget.TextView;
 import androidx.activity.result.ActivityResultCallback;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.annotation.CallSuper;
+import androidx.fragment.app.Fragment;
+import androidx.fragment.app.FragmentManager;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -232,7 +234,47 @@ public class ChatFragment
       mConversationTitle.setText(room.getDisplayName());
       mSendPlain.setEnabled(true); mSendImage.setEnabled(true);
       loadData3();
+      acknowledgeVisible(generation);
     });
+  }
+
+  private void acknowledgeVisible(int generation)
+  {
+    if (generation != mViewGeneration || mChatRoom == null || getView() == null) return;
+    ArrayList<String> ids = new ArrayList<>();
+    for (XChatMsg message : mList) {
+      if (message.getObjectId() != null) ids.add(message.getObjectId());
+      if (ids.size() == 100) break;
+    }
+    if (ids.isEmpty()) return;
+    final String roomId = mChatRoom.getObjectId();
+    ThreadUtil.onExec(() -> {
+      try {
+        HashMap<String, Object> params = new HashMap<>();
+        params.put("roomId", roomId);
+        params.put("messageIds", ids);
+        ParseCloud.run("markChatRead", params);
+        ThreadUtil.onMain(() -> {
+          if (generation == mViewGeneration) refreshOpenChatBadges();
+        });
+      } catch (Exception ignored) {
+        // Leave the unread badges until the next successful acknowledgement.
+      }
+    });
+  }
+
+  private void refreshOpenChatBadges()
+  {
+    if (getActivity() == null) return;
+    refreshBadges(getActivity().getSupportFragmentManager());
+  }
+
+  private void refreshBadges(FragmentManager manager)
+  {
+    for (Fragment fragment : manager.getFragments()) {
+      if (fragment instanceof TabChatFragment) ((TabChatFragment) fragment).refreshUnread();
+      if (fragment.isAdded()) refreshBadges(fragment.getChildFragmentManager());
+    }
   }
 
   @CallSuper
@@ -444,7 +486,10 @@ public class ChatFragment
         }
       }
       BaseApp.req();
-      ThreadUtil.onMain(mMessages);
+      ThreadUtil.onMain(() -> {
+        mMessages.run();
+        acknowledgeVisible(mViewGeneration);
+      });
     }
   }
 

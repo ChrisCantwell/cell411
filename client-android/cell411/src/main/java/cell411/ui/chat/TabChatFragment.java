@@ -91,7 +91,7 @@ public class TabChatFragment
     refreshUnread();
   }
 
-  private void refreshUnread()
+  public void refreshUnread()
   {
     final int generation = ++mUnreadGeneration;
     ThreadUtil.onExec(() -> {
