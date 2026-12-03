@@ -36,6 +36,15 @@ public class PushNotifier
   {
   }
 
+  public static void copyNotificationExtras(Intent source, Intent destination) {
+    if (source == null || !"ChatMsg".equals(source.getStringExtra(PushContract.KEY_CLASS_NAME))) return;
+    for (String key : new String[]{PushContract.KEY_CLASS_NAME, PushContract.KEY_OBJECT_ID,
+        PushContract.KEY_EVENT_ID, PushContract.KEY_USER_ID, PushContract.KEY_SERVER_URL}) {
+      String value = source.getStringExtra(key);
+      if (value != null) destination.putExtra(key, value);
+    }
+  }
+
   public static void notify(@Nonnull Context appContext, @Nonnull PushPayload payload)
   {
     NotificationManagerCompat manager =
@@ -59,11 +68,13 @@ public class PushNotifier
     intent.putExtra(PushContract.KEY_CLASS_NAME, payload.className);
     intent.putExtra(PushContract.KEY_OBJECT_ID, payload.objectId);
     intent.putExtra(PushContract.KEY_EVENT_ID, payload.eventId);
+    intent.putExtra(PushContract.KEY_USER_ID, payload.userId);
+    intent.putExtra(PushContract.KEY_SERVER_URL, payload.serverUrl);
     PendingIntent contentIntent = PendingIntent.getActivity(
       appContext,
       (payload.className + "#" + payload.objectId).hashCode(),
       intent,
-      PendingIntent.FLAG_IMMUTABLE);
+      PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
 
     NotificationCompat.Builder builder =
       new NotificationCompat.Builder(appContext, channelId);

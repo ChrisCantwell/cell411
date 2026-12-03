@@ -191,5 +191,15 @@ only. HTTP, other ports, other paths, and lookalike hosts remain rejected;
 regression tests cover these negative cases. User matching and authenticated
 object fetching remain mandatory. A push carries no message body or sender name.
 
-The current notification tap opens the main app; conversation-specific routing
-is not implemented by this change.
+Chat notification taps fetch the message and its room under the current session
+and open ChatFragment directly, rather than the map. Cold launch and warm
+onNewIntent delivery are handled, with notification extras preserved through
+startup/login handoff. User/server changes and failed authorization prevent
+navigation; paused/stale callbacks cannot open a conversation. PendingIntents
+update their bound account/server extras when reposted. Existing older tray
+notifications without account/server extras still require authenticated fetches.
+
+The opt-in ChatNotificationNavigationTest verifies room identity for fresh
+Activity launch, warm intent delivery, and Activity recreation using an existing
+incoming message without sending or changing any message. A real tray tap on
+the local Moto also rendered the conversation composer after FCM delivery.

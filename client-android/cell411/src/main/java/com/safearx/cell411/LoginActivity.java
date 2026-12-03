@@ -25,6 +25,7 @@ public class LoginActivity
   public static void start(Activity source)
   {
     Intent intent = new Intent(source,LoginActivity.class);
+    cell411.push.PushNotifier.copyNotificationExtras(source.getIntent(), intent);
     source.startActivity(intent);
   }
 
