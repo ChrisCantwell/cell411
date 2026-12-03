@@ -49,24 +49,66 @@ public class ImageStore
 {
   static final AtomicReference<ImageStore> smRef = new AtomicReference<>();
   static XTAG TAG = new XTAG();
-  final Data mData;
+  volatile Data mData;
+  private final IBinder mBinder = new LocalBinder();
+  private volatile boolean mDestroyed;
   CacheLoader mCacheLoader = new CacheLoader();
   static ObservableValueRW<Boolean> mReady = new ObservableValueRW<>(false);
   final private ArrayList<CreateOrMerge> mWaiting = new ArrayList<>();
   final static ArrayList<ValueObserver<? super Boolean>> mWaiters =
   new ArrayList<>();
-  public ImageStore()
+  @Override
+  public void onCreate()
   {
+    super.onCreate();
     smRef.set(this);
-    // Parse normally initializes one second after process start (ParseApp's
-    // delayed initParse). A fast bind of this service can beat that timer and
-    // Data's cache load would throw "Parse Not Initialized", crash-looping the
-    // cold start (seen once in the wild right after an install). initParse()
-    // is idempotent and synchronized, so run it now before touching the cache.
+    mReady.set(false);
+    // Parse may check the session over the network. Never initialize it on
+    // Android's service-creation thread or hold up foreground-service promotion.
+    initializeAsync();
+  }
+
+  private boolean mInitializing;
+
+  private void initializeAsync()
+  {
+    if (mInitializing || mDestroyed || isReady()) return;
+    mInitializing = true;
+    ThreadUtil.onExec(() -> {
+      try {
+        Data data = initializeCache();
+        ThreadUtil.onMain(() -> {
+          mInitializing = false;
+          if (mDestroyed) return;
+          mData = data;
+          mReady.set(true);
+          ArrayList<CreateOrMerge> waiting = new ArrayList<>(mWaiting);
+          mWaiting.clear();
+          for (CreateOrMerge op : waiting) op.run();
+        });
+      } catch (Exception error) {
+        android.util.Log.e("Cell411", "Image cache initialization failed", error);
+        ThreadUtil.onMain(() -> mInitializing = false);
+      }
+    });
+  }
+
+  Data initializeCache()
+  {
+    if (android.os.Looper.myLooper() == android.os.Looper.getMainLooper()) {
+      throw new IllegalStateException("Image cache initialization must run off main");
+    }
     Cell411.req().initParse();
-    mData = new Data();
-    addReadyObserver(null);
-    mReady.set(true);
+    return new Data();
+  }
+
+  @Override
+  public void onDestroy()
+  {
+    mDestroyed = true;
+    if (smRef.compareAndSet(this, null)) mReady.set(false);
+    mWaiting.clear();
+    super.onDestroy();
   }
 
   static public ImageStore req()
@@ -168,15 +210,15 @@ public class ImageStore
       return;
     }
     CreateOrMerge op = new CreateOrMerge(key, picObject, url, imgUser);
-    if (mData==null || mData.mImageCache == null) {
-      mWaiting.add(op);
-    } else {
-      while(!mWaiting.isEmpty()) {
-        CreateOrMerge tmp = mWaiting.remove(0);
-        tmp.run();
+    ThreadUtil.onMain(() -> {
+      if (mDestroyed) return;
+      if (!isReady()) {
+        mWaiting.add(op);
+        initializeAsync();
+      } else {
+        op.run();
       }
-      op.run();
-    }
+    });
   }
 
   @Nonnull
@@ -195,7 +237,7 @@ public class ImageStore
   @Override
   public IBinder onBind(final Intent intent)
   {
-    return mData.mBinder;
+    return mBinder;
   }
 
   public void saveImageCache()
@@ -219,7 +261,7 @@ public class ImageStore
 
   public Drawable getFailedPlaceHolder()
   {
-    return mData.mFailedPlaceHolder;
+    return mData == null ? getSharedCropper().getForDensity(R.drawable.ic_placeholder_user) : mData.mFailedPlaceHolder;
   }
 
   public int getGravatarSize()
@@ -229,7 +271,7 @@ public class ImageStore
 
   public SharedCropper getSharedCropper()
   {
-    return mData.mSharedCropper;
+    return mData == null ? SharedCropper.get() : mData.mSharedCropper;
   }
 
   public URL uploadImage(File imageFile)
@@ -262,7 +304,7 @@ public class ImageStore
 
   public Drawable getLogo()
   {
-    return mData.mLogo;
+    return mData == null ? getSharedCropper().getForDensity(BaseApp.req().getApplicationInfo().icon) : mData.mLogo;
   }
 
   public static void addReadyObserver(final ValueObserver<? super Boolean> observer)
@@ -285,14 +327,13 @@ public class ImageStore
   }
 
   public Drawable getPlaceHolder() {
-    return mData.mUserPlaceHolder;
+    return mData == null ? getSharedCropper().getForDensity(R.drawable.ic_placeholder_user) : mData.mUserPlaceHolder;
   }
 
   class Data
   {
     final private File mImageDir = ConfigDepot.getAvatarDir();
     final private File mSaveFile = new File(mImageDir, "index.json");
-    final private IBinder mBinder = new LocalBinder();
     final private Drawable mFailedPlaceHolder;
     final private Drawable mLogo;
     final private Drawable mUserPlaceHolder;
@@ -395,16 +436,8 @@ public class ImageStore
     public void run()
     {
       Reflect.announce("Short Curcuit!");
-      // Bounded: this may run on the UI thread while binding a list row,
-      // so a missing image cache must never hang the caller forever.
-      ThreadUtil.waitUntil(this, () ->
-        mData!=null && mData.mImageCache != null
-      , 1000, 3000);
-      if (mData == null || mData.mImageCache == null) {
-        android.util.Log.e("Cell411",
-          "Image cache never became available for " + mKey);
-        return;
-      }
+      // Readiness queues requests; no UI thread sleep, even on slow startup.
+      if (mDestroyed || mData == null) return;
       ImageData imageData = mData.mImageCache.get(mKey);
       System.out.println("Running for" + mKey);
       if (imageData == null) {

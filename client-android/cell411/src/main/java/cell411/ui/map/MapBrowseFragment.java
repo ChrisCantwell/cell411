@@ -119,13 +119,34 @@ public class MapBrowseFragment
    * which left the patrol ring undrawn. Every fix re-centers the ring — it
    * follows the user while patrol is on and no-ops while it's off.
    */
-  private final ValueObserver<Location> mFixObserver =
-    (newValue, oldValue) -> {
-      if (mPatrolOn && mMap != null) {
+  private ValueObserver<Location> mFixObserver;
+
+  // Called on main only. Identity rejects work queued for a destroyed/replaced view.
+  private boolean ownsMap(MapView map)
+  {
+    return map != null && mMap == map && isAdded() && getView() != null;
+  }
+
+  private void observeFixes()
+  {
+    stopObservingFixes();
+    final MapView map = mMap;
+    mFixObserver = (newValue, oldValue) -> ThreadUtil.onMain(() -> {
+      if (ownsMap(map) && isResumed() && mPatrolOn) {
         drawPatrolRing();
-        mMap.invalidate();
+        map.invalidate();
       }
-    };
+    });
+    BaseApp.req().getLocationService().addObserver(mFixObserver);
+  }
+
+  private void stopObservingFixes()
+  {
+    if (mFixObserver != null) {
+      BaseApp.req().getLocationService().removeObserver(mFixObserver);
+      mFixObserver = null;
+    }
+  }
 
   public MapBrowseFragment()
   {
@@ -187,7 +208,6 @@ public class MapBrowseFragment
     mFabPatrol.setOnClickListener(this::togglePatrol);
     mPatrolOn = XUser.reqCurrentUser().getPatrolMode();
     updatePatrolFab();
-    BaseApp.req().getLocationService().addObserver(mFixObserver);
 
     mFabRadiusMode = view.findViewById(R.id.img_map_radius_mode);
     mFabRadiusMode.setOnClickListener(this::toggleRadiusMode);
@@ -198,20 +218,37 @@ public class MapBrowseFragment
     // Alert markers live-refresh off the audience relation (same source the
     // Alerts tab observes). Registration happens here, notification below.
     mAlertsRel = LiveQueryService.req().getRelationWatcher().getAudienceAlerts();
-    mAlertsObserver = (observable, arg) -> {
-      if (mMap != null) {
-        ThreadUtil.onExec(this::loadOverlays);
+    final MapView map = mMap;
+    mAlertsObserver = (observable, arg) -> ThreadUtil.onMain(() -> {
+      if (ownsMap(map)) {
+        ThreadUtil.onExec(() -> loadOverlays(map));
       }
-    };
+    });
     mAlertsRel.addObserver(mAlertsObserver);
   }
 
   @Override
   public void onDestroyView()
   {
+    stopObservingFixes();
     if (mAlertsRel != null && mAlertsObserver != null) {
       mAlertsRel.deleteObserver(mAlertsObserver);
     }
+    mAlertsRel = null;
+    mAlertsObserver = null;
+    if (mMyLocation != null) mMyLocation.disableMyLocation();
+    if (mMap != null) {
+      InfoWindow.closeAllInfoWindowsOn(mMap);
+      mMap.onDetach();
+    }
+    mMap = null;
+    mMyLocation = null;
+    mPatrolRing = null;
+    mSelectedMarker = null;
+    mTapCloser = null;
+    mFabPatrol = null;
+    mFabRadiusMode = null;
+    mDataOverlays.clear();
     super.onDestroyView();
   }
 
@@ -234,7 +271,7 @@ public class MapBrowseFragment
     drawPatrolRing();
   }
 
-  private void loadOverlays()
+  private void loadOverlays(MapView map)
   {
     List<XPublicCell> cells = new ArrayList<>();
     List<XAlert> alerts = new ArrayList<>();
@@ -287,7 +324,9 @@ public class MapBrowseFragment
     }
     List<XPublicCell> finalCells = cells;
     List<XAlert> finalAlerts = alerts;
-    ThreadUtil.onMain(() -> drawOverlays(finalCells, finalAlerts));
+    ThreadUtil.onMain(() -> {
+      if (ownsMap(map)) drawOverlays(finalCells, finalAlerts);
+    });
   }
 
   private void drawOverlays(List<XPublicCell> cells, List<XAlert> alerts)
@@ -684,7 +723,7 @@ public class MapBrowseFragment
 
   private void redrawData()
   {
-    if (mLastCells != null) {
+    if (ownsMap(mMap) && mLastCells != null) {
       InfoWindow.closeAllInfoWindowsOn(mMap);
       drawOverlays(mLastCells, mLastAlerts);
     }
@@ -706,7 +745,7 @@ public class MapBrowseFragment
    */
   private void drawPatrolRing()
   {
-    if (mMap == null) {
+    if (!ownsMap(mMap)) {
       android.util.Log.i("Cell411", "patrolRing: no map");
       return;
     }
@@ -738,7 +777,7 @@ public class MapBrowseFragment
     ring.setPoints(circle(center, km * 1000.0, CIRCLE_SEGMENTS));
     ring.setStrokeWidth(5f);
     ring.setStrokeColor(
-      ContextCompat.getColor(requireContext(), R.color.colorAccent));
+      ContextCompat.getColor(mMap.getContext(), R.color.colorAccent));
     ring.setFillColor(Color.argb(44, 0x5c, 0xc2, 0xa1));
     // Same swallow-rule as coverage polygons: return false, show nothing,
     // let the tap closer dismiss open windows.
@@ -780,6 +819,7 @@ public class MapBrowseFragment
     super.onResume();
     if (mMap != null) {
       mMap.onResume();
+      observeFixes();
     }
     if (mMyLocation != null) {
       mMyLocation.enableMyLocation();
@@ -787,14 +827,15 @@ public class MapBrowseFragment
     // Every return to the Map tab reloads overlays, so alerts issued while
     // Chris was on another tab appear without reopening the map.
     if (mMap != null) {
-      ThreadUtil.onExec(this::loadOverlays);
+      final MapView map = mMap;
+      ThreadUtil.onExec(() -> loadOverlays(map));
     }
   }
 
   @Override
   public void onPause()
   {
-    BaseApp.req().getLocationService().removeObserver(mFixObserver);
+    stopObservingFixes();
     if (mMyLocation != null) {
       mMyLocation.disableMyLocation();
     }

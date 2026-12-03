@@ -51,10 +51,15 @@ Do not commit or share these raw files; they can contain account/device data.
 dumpsys activity lastanr misleadingly reported no stored ANR, but DropBox,
 logcat, and the currently focused ANR dialog independently establish this event.
 
-This is diagnosis, not a verified repair. A repair should bind map observers to
-view lifecycle with stale-callback/main-thread guards; initialize Parse and the
-image cache asynchronously without blocking service construction; and exercise
-idle/background return, Activity/view recreation, cold process restart, and slow
-or unavailable network. Preserve login, drafts, notification permissions, and
-location-sharing preferences. Do not suppress NetworkOnMainThreadException or
-extend foreground-service timeouts to hide the failure.
+Repair (local, not a multi-hour idle replay):
+
+- Map location and alert observers are bound to the current map view and removed
+  on pause/destroy. Detached patrol drawing returns before requireContext.
+- ImageStore no longer initializes Parse or the image cache in the service
+  constructor. Initialization runs off the main thread and the binder is available
+  immediately so a foreground-service deadline is not blocked by checkLogin.
+- Installed with adb install -r on Moto ZD222RY3JM. IdleResumeRegressionTest: 2/2.
+  Cold launch reached Cell411Activity with no FATAL, NetworkOnMainThread, detached
+  fragment, or ANR lines in the following log window.
+- Not proven: the original multi-hour idle return was not replayed. Login, drafts,
+  and location-sharing preferences were not cleared.
