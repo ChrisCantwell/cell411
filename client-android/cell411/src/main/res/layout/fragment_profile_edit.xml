@@ -1,0 +1,483 @@
+<ScrollView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    >
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="#F3F3F3"
+        android:orientation="vertical"
+        >
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="#F3F3F3"
+            android:orientation="vertical"
+            android:paddingLeft="20dp"
+            android:paddingTop="20dp"
+            android:paddingRight="20dp"
+            android:paddingBottom="20dp"
+            tools:ignore="ContentDescription"
+            >
+
+            <androidx.appcompat.widget.LinearLayoutCompat
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                >
+
+                <Button
+                    android:id="@+id/cancel"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="Cancel"
+                    tools:ignore="SpeakableTextPresentCheck"
+                    />
+
+                <Button
+                    android:id="@+id/save"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="Save &amp; Close"
+                    tools:ignore="SpeakableTextPresentCheck,SpeakableTextPresentCheck"
+                    />
+
+            </androidx.appcompat.widget.LinearLayoutCompat>
+
+        </LinearLayout>
+
+        <RelativeLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            >
+
+            <EditText
+                android:id="@+id/et_first_name"
+                android:layout_width="match_parent"
+                android:layout_height="50dp"
+                android:autofillHints="first name"
+                android:hint="@string/hint_first_name"
+                android:inputType="textCapWords"
+                android:paddingStart="35dp"
+                android:singleLine="true"
+                android:textColor="@color/text_primary"
+                android:textColorHint="#546E7A"
+                android:textSize="18sp"
+                />
+
+            <ImageView
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:layout_centerVertical="true"
+                android:layout_marginStart="5dp"
+                android:contentDescription="@string/ic_user"
+                android:src="@drawable/ic_user"
+                app:tint="@color/text_disabled_hint_icon"
+                tools:ignore="ImageContrastCheck"
+                />
+        </RelativeLayout>
+
+        <RelativeLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            >
+
+            <EditText
+                android:id="@+id/et_last_name"
+                android:layout_width="match_parent"
+                android:layout_height="50dp"
+                android:hint="@string/hint_last_name"
+                android:importantForAutofill="no"
+                android:inputType="textCapWords"
+                android:paddingStart="35dp"
+                android:singleLine="true"
+                android:textColor="@color/text_primary"
+                android:textColorHint="#546E7A"
+                android:textSize="18sp"
+                />
+
+            <ImageView
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:layout_centerVertical="true"
+                android:layout_marginStart="5dp"
+                android:src="@drawable/ic_user"
+                app:tint="@color/text_disabled_hint_icon"
+                tools:ignore="ContentDescription,ImageContrastCheck"
+                />
+        </RelativeLayout>
+
+        <RelativeLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            >
+
+            <EditText
+                android:id="@+id/et_email"
+                android:layout_width="match_parent"
+                android:layout_height="50dp"
+                android:hint="@string/hint_email"
+                android:importantForAutofill="no"
+                android:inputType="textEmailAddress"
+                android:paddingStart="35dp"
+                android:singleLine="true"
+                android:textColor="@color/text_primary"
+                android:textColorHint="#546E7A"
+                android:textSize="18sp"
+                />
+
+            <ImageView
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:layout_centerVertical="true"
+                android:layout_marginStart="5dp"
+                android:src="@drawable/ic_email"
+                app:tint="@color/text_disabled_hint_icon"
+                tools:ignore="ContentDescription,ImageContrastCheck"
+                />
+        </RelativeLayout>
+
+        <RelativeLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            >
+
+
+            <!--        <EditText-->
+            <!--          android:id="@+id/et_city"-->
+            <!--          android:layout_width="match_parent"-->
+            <!--          android:layout_height="50dp"-->
+            <!--          android:autofillHints="city"-->
+            <!--          android:hint="@string/hint_city"-->
+            <!--          android:inputType="textEmailAddress"-->
+            <!--          android:paddingStart="35dp"-->
+            <!--          android:singleLine="true"-->
+            <!--          android:textColor="@color/text_primary"-->
+            <!--          android:textColorHint="#546E7A"-->
+            <!--          android:textSize="18sp"-->
+            <!--          />-->
+
+            <ImageView
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:layout_centerVertical="true"
+                android:layout_marginStart="5dp"
+                android:src="@drawable/ic_email"
+                app:tint="@color/text_disabled_hint_icon"
+                tools:ignore="ContentDescription,ImageContrastCheck"
+                />
+        </RelativeLayout>
+
+        <cell411.ui.profile.PhoneNumberEdit
+            android:id="@+id/mobile_number"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            >
+
+            <EditText
+                android:id="@+id/et_mobile"
+                android:layout_width="match_parent"
+                android:layout_height="50dp"
+                android:autofillHints="phone"
+                android:hint="@string/hint_mobile"
+                android:inputType="number"
+                android:paddingStart="95dp"
+                android:singleLine="true"
+                android:textColor="@color/text_primary"
+                android:textColorHint="#546E7A"
+                android:textSize="18sp"
+                />
+
+            <ImageView
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:layout_centerVertical="true"
+                android:layout_marginStart="5dp"
+                android:src="@drawable/ic_phone"
+                app:tint="@color/text_disabled_hint_icon"
+                tools:ignore="ContentDescription,ImageContrastCheck"
+                />
+
+            <cell411.ui.widget.CCSpinner
+                android:id="@+id/sp_country_code"
+                android:layout_width="wrap_content"
+                android:layout_height="48dp"
+                android:layout_centerVertical="true"
+                android:layout_marginStart="35dp"
+                android:prompt="@string/country_code"
+                android:spinnerStyle="@android:style/Widget.Spinner.DropDown"
+                tools:ignore="SpeakableTextPresentCheck"
+                />
+        </cell411.ui.profile.PhoneNumberEdit>
+
+        <RelativeLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            >
+
+            <ImageView
+                android:id="@+id/img_emergency"
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:src="@drawable/ic_emergency"
+                tools:ignore="ContentDescription"
+                />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="5dp"
+                android:layout_toEndOf="@+id/img_emergency"
+                android:text="@string/emergency"
+                android:textColor="@color/text_primary"
+                android:textSize="16sp"
+                />
+        </RelativeLayout>
+
+        <RelativeLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            >
+
+            <EditText
+                android:id="@+id/et_emergency_name"
+                android:layout_width="match_parent"
+                android:layout_height="50dp"
+                android:hint="@string/hint_emergency_contact_name"
+                android:importantForAutofill="no"
+                android:inputType="textCapWords"
+                android:paddingStart="35dp"
+                android:singleLine="true"
+                android:textColor="@color/text_primary"
+                android:textColorHint="#546E7A"
+                android:textSize="18sp"
+                />
+
+            <ImageView
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:layout_centerVertical="true"
+                android:layout_marginStart="5dp"
+                android:src="@drawable/ic_user"
+                app:tint="@color/text_disabled_hint_icon"
+                tools:ignore="ContentDescription,ImageContrastCheck"
+                />
+        </RelativeLayout>
+
+        <cell411.ui.profile.PhoneNumberEdit
+            android:id="@+id/emergency_number"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            >
+
+            <EditText
+                android:layout_width="match_parent"
+                android:layout_height="50dp"
+                android:hint="@string/hint_emergency_contact_number"
+                android:importantForAutofill="no"
+                android:inputType="number"
+                android:paddingStart="95dp"
+                android:singleLine="true"
+                android:textColor="@color/text_primary"
+                android:textColorHint="#546E7A"
+                android:textSize="18sp"
+                />
+
+            <ImageView
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:layout_centerVertical="true"
+                android:layout_marginStart="5dp"
+                android:contentDescription="@string/ic_phone"
+                android:src="@drawable/ic_phone"
+                app:tint="@color/text_disabled_hint_icon"
+                tools:ignore="ImageContrastCheck"
+                />
+
+            <cell411.ui.widget.CCSpinner
+                android:layout_width="wrap_content"
+                android:layout_height="48dp"
+                android:layout_centerVertical="true"
+                android:layout_marginStart="35dp"
+                android:prompt="@string/country_code"
+                android:spinnerStyle="@android:style/Widget.Spinner.DropDown"
+                tools:ignore="SpeakableTextPresentCheck"
+                />
+        </cell411.ui.profile.PhoneNumberEdit>
+
+        <RelativeLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            >
+
+            <ImageView
+                android:id="@+id/img_blood_group"
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:src="@drawable/ic_blood_group"
+                tools:ignore="ContentDescription"
+                />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="5dp"
+                android:layout_toEndOf="@+id/img_blood_group"
+                android:text="@string/blood_group"
+                android:textColor="@color/text_primary"
+                android:textSize="16sp"
+                />
+        </RelativeLayout>
+
+        <cell411.ui.profile.BloodTypeControl
+            android:id="@+id/blood_group"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:layout_marginTop="10dp"
+            android:background="@drawable/bg_select_blood_group"
+            android:columnCount="9"
+            android:orientation="horizontal"
+            android:padding="10dp"
+            android:rowCount="1"
+            />
+
+        <RelativeLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            >
+
+            <ImageView
+                android:id="@+id/img_allergies"
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:src="@drawable/ic_allergy"
+                tools:ignore="ContentDescription"
+                />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="5dp"
+                android:layout_toEndOf="@+id/img_allergies"
+                android:text="@string/lbl_allergies"
+                android:textColor="@color/text_primary"
+                android:textSize="16sp"
+                />
+        </RelativeLayout>
+
+        <EditText
+            android:id="@+id/et_allergies"
+            android:layout_width="match_parent"
+            android:layout_height="50dp"
+            android:hint="@string/hint_allergies"
+            android:importantForAutofill="no"
+            android:inputType="textMultiLine|textCapWords"
+            android:singleLine="true"
+            android:textColor="@color/text_primary"
+            android:textColorHint="#546E7A"
+            android:textSize="18sp"
+            />
+
+        <RelativeLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            >
+
+            <ImageView
+                android:id="@+id/img_other_medical_conditions"
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:src="@drawable/ic_other_medical_conditions"
+                tools:ignore="ContentDescription"
+                />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="5dp"
+                android:layout_toEndOf="@+id/img_other_medical_conditions"
+                android:text="@string/lbl_other_medical_conditions"
+                android:textColor="@color/text_primary"
+                android:textSize="16sp"
+                />
+        </RelativeLayout>
+
+        <EditText
+            android:id="@+id/et_other_medical_conditions"
+            android:layout_width="match_parent"
+            android:layout_height="50dp"
+            android:hint="@string/hint_other_medical_conditions"
+            android:importantForAutofill="no"
+            android:inputType="textMultiLine|textCapWords"
+            android:singleLine="true"
+            android:textColor="@color/text_primary"
+            android:textColorHint="#546E7A"
+            android:textSize="18sp"
+            />
+
+
+        <!-- Location sharing: automatic upload toggle (gates the server
+             push in BaseApp.LocationObserver), its manual fallback, and
+             patrol mode (moved here from the old Map-tab wheel). -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:text="Location sharing"
+            android:textColor="@color/text_primary"
+            android:textSize="18sp"
+            android:textStyle="bold"
+            />
+
+        <com.google.android.material.switchmaterial.SwitchMaterial
+            android:id="@+id/sw_auto_location"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="Share my location automatically"
+            android:textColor="@color/text_primary"
+            android:textSize="16sp"
+            />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="When on, Cell411 updates your position on the server as you move so friends can find you."
+            android:textColor="#78909C"
+            android:textSize="14sp"
+            />
+
+        <Button
+            android:id="@+id/btn_send_location"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="Send my location now"
+            android:visibility="gone"
+            />
+
+        <com.google.android.material.switchmaterial.SwitchMaterial
+            android:id="@+id/sw_patrol_mode"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="Patrol mode"
+            android:textColor="@color/text_primary"
+            android:textSize="16sp"
+            />
+
+
+    </LinearLayout>
+</ScrollView>

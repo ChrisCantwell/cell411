@@ -1,0 +1,13 @@
+{
+  "comment": "Hand-maintained provider facts merged by generate-stream-services.mjs. Entries override same-name upstream entries or add providers missing upstream. Facts only, no secrets. Odysee ingest measured 2026-11-28 (owner-provided): rtmp://whip.odysee.live/live with the stream key appended as the stream name; H.264 main, 2.5 Mbps, 2s keyframe, AAC accepted.",
+  "services": [
+    {
+      "name": "Odysee",
+      "common": true,
+      "servers": [
+        { "name": "Default", "url": "rtmp://whip.odysee.live/live" }
+      ],
+      "supportedVideoCodecs": ["h264"]
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Monochrome status-bar icon for background push notifications:
+     filled circle outline with a center dot, pure white on transparency. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M12,4 A8,8 0 1,0 12,20 A8,8 0 1,0 12,4 Z M12,6 A6,6 0 1,1 12,18 A6,6 0 1,1 12,6 Z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M12,9.5 A2.5,2.5 0 1,0 12,14.5 A2.5,2.5 0 1,0 12,9.5 Z" />
+</vector>

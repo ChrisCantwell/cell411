@@ -1,0 +1,434 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="#CC000000"
+    >
+
+    <RelativeLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_marginStart="20dp"
+        android:layout_marginTop="50dp"
+        android:layout_marginEnd="20dp"
+        android:layout_marginBottom="40dp"
+        android:background="@drawable/bg_alert_detail"
+        >
+
+        <!--        <androidx.fragment.app.FragmentContainerView-->
+        <!--            android:id="@+id/map"-->
+        <!--            android:name="cell411.ui.base.LayoutFragment"-->
+        <!--            android:layout_width="match_parent"-->
+        <!--            android:layout_height="200dp"-->
+        <!--            android:layout_margin="5dp"-->
+        <!--            android:visibility="visible"-->
+        <!--            tools:addressListener="cell411.tabs.alerts.AlertDetailActivity"-->
+        <!--            />-->
+
+        <RelativeLayout
+            android:id="@+id/city_bar"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="5dp"
+            android:layout_marginTop="8dp"
+            android:layout_marginEnd="5dp"
+            android:background="@color/card"
+            android:padding="10dp"
+            >
+
+            <ImageView
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:layout_marginEnd="5dp"
+                android:src="@drawable/ic_pin_gray"
+                android:contentDescription="@null"
+                />
+
+            <TextView
+                android:id="@+id/txt_city"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="28dp"
+                android:text="@string/retrieving_city"
+                android:textColor="@color/text_secondary"
+                android:textSize="12sp"
+                />
+        </RelativeLayout>
+
+        <ScrollView
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:layout_below="@id/city_bar"
+            android:layout_above="@id/alert_actions"
+            >
+
+            <RelativeLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                >
+
+                <LinearLayout android:id="@+id/alert_attachment" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="8dp" android:visibility="gone">
+                    <ImageView android:id="@+id/alert_attachment_image" android:layout_width="match_parent" android:layout_height="220dp" android:scaleType="fitCenter" android:adjustViewBounds="true" android:contentDescription="Alert photo" android:visibility="gone" />
+                    <TextView android:id="@+id/alert_attachment_status" android:layout_width="match_parent" android:layout_height="wrap_content" android:accessibilityLiveRegion="polite" />
+                </LinearLayout>
+                <RelativeLayout
+                    android:id="@+id/rl_basic_alert_details"
+                    android:layout_below="@id/alert_attachment"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    >
+
+                    <View
+                        android:id="@+id/view_alert_connector"
+                        android:layout_width="2dp"
+                        android:layout_height="20dp"
+                        android:layout_marginStart="39dp"
+                        android:layout_marginTop="70dp"
+                        android:background="@color/alert_danger_dark"
+                        />
+
+                    <cell411.ui.widget.CircularImageView
+                        android:id="@+id/avatar"
+                        android:layout_width="60dp"
+                        android:layout_height="60dp"
+                        android:layout_margin="10dp"
+                        android:src="@drawable/ic_placeholder_user"
+                        app:tint="@color/text_disabled_hint_icon"
+                        />
+
+                    <ImageView
+                        android:id="@+id/img_alert_type"
+                        android:layout_width="30dp"
+                        android:layout_height="30dp"
+                        android:layout_marginEnd="-5dp"
+                        android:background="@drawable/bg_alert_medical_icon"
+                        android:padding="5dp"
+                        android:src="@drawable/alert_medical"
+                        android:visibility="gone"
+                        tools:ignore="ContentDescription"
+                        />
+
+                    <ImageView
+                        android:id="@+id/img_alert_head"
+                        android:layout_width="40dp"
+                        android:layout_height="40dp"
+                        android:layout_below="@+id/avatar"
+                        android:layout_marginStart="20dp"
+                        android:layout_marginTop="10dp"
+                        android:src="@drawable/alert_head_danger"
+                        tools:ignore="ContentDescription"
+                        />
+
+                    <RelativeLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_alignTop="@+id/avatar"
+                        android:layout_centerVertical="true"
+                        android:layout_marginStart="10dp"
+                        android:layout_toEndOf="@+id/avatar"
+                        >
+
+                        <TextView
+                            android:id="@+id/name"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="10dp"
+                            android:layout_marginEnd="10dp"
+                            android:textColor="@color/text_secondary"
+                            android:textColorLink="@color/text_primary"
+                            android:textSize="16sp"
+                            />
+
+                        <RelativeLayout
+                            android:id="@+id/rl_time_and_spam"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_below="@+id/name"
+                            android:layout_marginTop="5dp"
+                            android:orientation="horizontal"
+                            >
+
+                            <ImageView
+                                android:id="@+id/img_time"
+                                android:layout_width="10dp"
+                                android:layout_height="10dp"
+                                android:layout_centerVertical="true"
+                                android:src="@drawable/ic_clock"
+                                tools:ignore="ContentDescription"
+                                />
+
+                            <LinearLayout
+                                android:id="@+id/rl_btn_flag"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_alignParentEnd="true"
+                                android:layout_centerVertical="true"
+                                android:layout_marginTop="5dp"
+                                android:layout_marginEnd="10dp"
+                                android:background="@drawable/bg_user_flag"
+                                android:contentDescription="@string/spam"
+                                android:minHeight="24dp"
+                                android:orientation="horizontal"
+                                android:paddingEnd="8dp"
+                                >
+
+                                <ImageView
+                                    android:layout_width="10dp"
+                                    android:layout_height="10dp"
+                                    android:layout_gravity="center_vertical"
+                                    android:layout_marginStart="5dp"
+                                    android:src="@drawable/ic_flag"
+                                    tools:ignore="ContentDescription"
+                                    />
+
+                                <TextView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_gravity="center_vertical"
+                                    android:layout_marginStart="5dp"
+                                    android:gravity="center"
+                                    android:text="@string/spam"
+                                    android:textColor="@color/white"
+                                    android:textSize="12sp"
+                                    />
+                            </LinearLayout>
+
+                            <TextView
+                                android:id="@+id/txt_alert_time"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_centerVertical="true"
+                                android:layout_marginStart="5dp"
+                                android:layout_marginEnd="3dp"
+                                android:layout_toStartOf="@+id/rl_btn_flag"
+                                android:layout_toEndOf="@+id/img_time"
+                                android:gravity="center_vertical"
+                                android:text="@string/time"
+                                android:textColor="@color/text_secondary"
+                                android:textSize="12sp"
+                                />
+                        </RelativeLayout>
+
+                        <RelativeLayout
+                            android:id="@+id/rl_live"
+                            android:layout_width="45dp"
+                            android:layout_height="20dp"
+                            android:layout_below="@+id/rl_time_and_spam"
+                            android:orientation="horizontal"
+                            android:visibility="gone"
+                            >
+
+                            <TextView
+                                android:layout_width="40dp"
+                                android:layout_height="20dp"
+                                android:background="@drawable/bg_live"
+                                android:gravity="center"
+                                android:text="@string/live"
+                                android:textColor="@color/red"
+                                android:textSize="12sp"
+                                />
+
+                            <ImageView
+                                android:layout_width="12dp"
+                                android:layout_height="12dp"
+                                android:background="@drawable/live_outer_circle"
+                                android:padding="3dp"
+                                android:src="@drawable/live_inner_circle"
+                                tools:ignore="ContentDescription"
+                                />
+                        </RelativeLayout>
+                    </RelativeLayout>
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="0.5dp"
+                        android:background="@color/divider"
+                        android:visibility="gone"
+                        />
+                </RelativeLayout>
+
+                <RelativeLayout
+                    android:id="@+id/rl_additional_note"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_below="@+id/rl_basic_alert_details"
+                    android:layout_marginStart="10dp"
+                    android:layout_marginEnd="10dp"
+                    >
+
+                    <TextView
+                        android:id="@+id/txt_lbl_additional_note"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:minHeight="30dp"
+                        android:text="@string/additional_note"
+                        android:textColor="@color/text_primary"
+                        android:textSize="16sp"
+                        android:textStyle="bold"
+                        />
+
+                    <TextView
+                        android:id="@+id/txt_additional_note"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_below="@+id/txt_lbl_additional_note"
+                        android:layout_marginTop="0dp"
+                        android:gravity="center_vertical"
+                        android:minHeight="30dp"
+                        android:textColor="@color/text_secondary"
+                        android:textSize="16sp"
+                        android:textStyle="bold"
+                        />
+                </RelativeLayout>
+
+                <TextView
+                    android:id="@+id/txt_medical"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_below="@+id/rl_additional_note"
+                    android:layout_marginStart="10dp"
+                    android:layout_marginEnd="10dp"
+                    android:gravity="center_vertical"
+                    android:minHeight="30dp"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="16sp"
+                    android:textStyle="bold"
+                    />
+
+                <RelativeLayout
+                    android:id="@+id/rl_progress_container"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_below="@+id/txt_medical"
+                    android:layout_marginTop="10dp"
+                    >
+
+                    <TextView
+                        android:id="@+id/txt_lbl_download_progress"
+                        android:layout_width="wrap_content"
+                        android:layout_height="40dp"
+                        android:layout_centerHorizontal="true"
+                        android:gravity="center"
+                        android:textColor="@color/text_secondary"
+                        android:textSize="12sp"
+                        android:visibility="gone"
+                        />
+
+                </RelativeLayout>
+
+                <View
+                    android:layout_width="0dp"
+                    android:layout_height="80dp"
+                    android:layout_below="@+id/rl_progress_container"
+                    />
+            </RelativeLayout>
+        </ScrollView>
+
+        <LinearLayout
+            android:id="@+id/alert_actions"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_alignParentBottom="true"
+            android:layout_centerHorizontal="true"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingBottom="12dp"
+            >
+
+            <com.google.android.material.floatingactionbutton.FloatingActionButton
+                android:id="@+id/fab_save_or_download_or_downloaded"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_vertical"
+                android:layout_marginStart="10dp"
+                android:layout_marginEnd="10dp"
+                android:contentDescription="Save"
+                android:src="@drawable/fab_download_disabled"
+                android:visibility="gone"
+                app:backgroundTint="@color/colorAccent"
+                app:fabSize="mini"
+                />
+
+            <com.google.android.material.floatingactionbutton.FloatingActionButton
+                android:id="@+id/fab_view_or_play"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_vertical"
+                android:layout_marginStart="10dp"
+                android:layout_marginEnd="10dp"
+                android:contentDescription="View"
+                android:src="@drawable/fab_view"
+                android:visibility="gone"
+                app:backgroundTint="@color/colorAccent"
+                app:fabSize="mini"
+                />
+
+            <com.google.android.material.floatingactionbutton.FloatingActionButton
+                android:id="@+id/fab_chat"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_vertical"
+                android:layout_marginStart="10dp"
+                android:layout_marginEnd="10dp"
+                android:contentDescription="Chat"
+                android:src="@drawable/fab_start_chat"
+                android:visibility="gone"
+                app:backgroundTint="@color/colorAccent"
+                app:fabSize="mini"
+                />
+
+            <TextView
+                android:id="@+id/lbl_directions"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="8dp"
+                android:text="Directions"
+                android:textColor="@color/text_primary"
+                android:textSize="16sp"
+                />
+
+            <com.google.android.material.floatingactionbutton.FloatingActionButton
+                android:id="@+id/fab_navigate"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_vertical"
+                android:layout_marginEnd="10dp"
+                android:contentDescription="Directions"
+                android:src="@drawable/fab_navigate_wt"
+                app:backgroundTint="@color/colorAccent"
+                app:fabSize="mini"
+                />
+
+            <com.google.android.material.floatingactionbutton.FloatingActionButton
+                android:id="@+id/fab_go_live"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_vertical"
+                android:layout_marginStart="10dp"
+                android:layout_marginEnd="10dp"
+                android:contentDescription="Go live"
+                android:src="@drawable/fab_go_live"
+                android:visibility="gone"
+                app:backgroundTint="@color/colorAccent"
+                app:fabSize="mini"
+                />
+        </LinearLayout>
+    </RelativeLayout>
+
+    <ImageView
+        android:id="@+id/img_close"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:layout_alignParentTop="true"
+        android:layout_alignParentEnd="true"
+        android:layout_margin="8dp"
+        android:background="@drawable/bg_close"
+        android:contentDescription="Close"
+        android:padding="8dp"
+        android:src="@drawable/ic_close"
+        />
+</RelativeLayout>

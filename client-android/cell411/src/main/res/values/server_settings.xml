@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Public client identifiers, not a master key. Alternate servers must accept these. -->
+    <string name="server_parse_application_id" translatable="false">cell411-live</string>
+    <string name="server_parse_client_key" translatable="false">cell411-public-android-v1</string>
+    <string name="server_settings">Server settings</string>
+    <string name="server_address_label">HTTPS Parse server address</string>
+    <string name="server_address_help">Enter a hostname (uses HTTPS and /parse/) or a full HTTPS Parse URL, including its mount path. The server must support this app’s application ID and public client key.</string>
+    <string name="server_use_default">Use app.cell411.org</string>
+    <string name="server_save">Save server</string>
+    <string name="server_change_title">Change server and sign out?</string>
+    <string name="server_change_warning">New server: %1$s
+
+Changing servers removes local accounts, sessions, cached data, downloaded app files, and preferences (including consent). Server-side accounts are not deleted. Cell411 will close. Reopen it to log in to the selected server.</string>
+    <string name="server_change_confirm">Change server and close app</string>
+    <string name="server_save_failed">Could not save the server. Your current server has not changed.</string>
+</resources>

@@ -1,0 +1,10 @@
+{
+  "name": "dbdump",
+  "version": "1.0.0",
+  "main": "index.mjs",
+  "license": "MIT",
+  "dependencies": {},
+  "scripts": {
+    "dbdump": "node ./dbdump.mjs"
+  }
+}

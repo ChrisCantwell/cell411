@@ -1,0 +1,9 @@
+# CI is intentionally disabled for the initial source publication.
+# Build locally using scripts/build-android.sh; no private signing keys required.
+# Enable CI only after configuring runner availability and reviewing resource use.
+workflow:
+  rules:
+    - when: never
+source-publication:
+  script:
+    - echo 'See README.md for the verified local build procedure.'

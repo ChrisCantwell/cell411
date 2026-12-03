@@ -1,0 +1,45 @@
+# Cell411 — community revival (experimental beta)
+
+Android and web clients for community-coordinated assistance. This is experimental software, not a replacement for emergency services. Do not rely on it for guaranteed alert delivery or response. Test with coordinated, non-emergency exercises and consenting participants.
+
+## Attribution and license
+
+Derived from [Copblock.App / Cell411](https://gitlab.com/copblock.app/cell411), baseline commit `9ecde276` (2023-09-07). Original author notices and bundled third-party licenses remain applicable. Revival changes include Android recovery, server selection, OpenStreetMap maps, and a browser client.
+
+**The root LICENSE is a customized Boost license, not unmodified Boost-1.0.** It contains additional restrictions on use by organizations funded primarily through specified coercive means, explicitly including governments, law enforcement, and military contractors. Read [LICENSE](LICENSE) in full. Do not describe this repository as standard Boost-licensed or OSI-approved. Third-party components retain their own licenses.
+
+## Android debug build
+
+Install JDK 17 (JDK 21 has also been used locally), Android SDK platform 33, build-tools 30.0.3, and platform-tools. Dependency resolution requires internet access; use the checked-in Gradle wrapper. On Linux/macOS:
+
+```sh
+export ANDROID_HOME="$HOME/Android/Sdk"
+./scripts/build-android.sh
+```
+
+The script creates ignored legacy resource placeholders from `docs/recovery-secrets.xml` only if absent. These placeholders contain no production credentials; runtime server selection and public client identifiers are tracked in `server_settings.xml`. No private Firebase file, production keystore, master key, or database dump is required. SDK paths are local configuration, not source.
+
+APK: `client-android/cell411/build/outputs/apk/debug/cell411-debug.apk`.
+
+```sh
+adb devices -l
+adb -s DEVICE_SERIAL install -r client-android/cell411/build/outputs/apk/debug/cell411-debug.apk
+```
+
+Approve USB debugging on your own device when prompted. Debug builds are development-signed, not app-store releases. Do not uninstall an existing installation to bypass a signing conflict without first preserving its data.
+
+The default server is `https://app.cell411.org/parse/`; review the destination before signing in or sharing location. See [Android server settings](docs/ANDROID-SERVER-SETTINGS.md). Public application/client identifiers are not privileged server credentials. Never embed a Parse master key in a client.
+
+## Web client
+
+Live beta: https://app.cell411.org. Source is in `web/`; serve through HTTPS for browser location and media permissions. Feature scope: [WEB-FEATURE-LIST.md](docs/WEB-FEATURE-LIST.md).
+
+## Beta limitations and reporting
+
+- Push/background delivery is not guaranteed; do not assume an alert reaches a sleeping phone.
+- Location sharing exposes sensitive information: use test accounts and deliberate permissions.
+- iOS and legacy credential/data archives are excluded from this focused publication; no iOS revival build is offered.
+- Historical investigation documents describe earlier snapshots and are not current setup instructions.
+- Report reproduction steps, platform/build, expected/actual behavior, and redacted screenshots. Do not post passwords, session tokens, precise private locations, or other people's personal data.
+
+Start with signup/login, denied permissions, cell membership, map selection, and coordinated two-device alerts. A successful build or launch alone does not prove end-to-end delivery.

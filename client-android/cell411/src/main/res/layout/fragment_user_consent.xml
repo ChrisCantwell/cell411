@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="?attr/colorPrimary"
+    android:orientation="vertical"
+    android:textColor="?attr/colorOnPrimary"
+    >
+
+    <TextView
+        android:id="@+id/page_title"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="14dp"
+        android:layout_marginTop="50dp"
+        android:layout_marginEnd="14dp"
+        android:gravity="center"
+        android:text="@string/title_privacy_policy"
+        android:textSize="16sp"
+        android:textStyle="bold"
+        />
+
+    <TextView
+        android:id="@+id/description"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="14dp"
+        android:layout_marginTop="5dp"
+        android:layout_marginEnd="14dp"
+        android:gravity="center"
+        android:text="@string/description_privacy_policy"
+        android:textColor="#212121"
+        android:textSize="14sp"
+        />
+
+
+    <ImageView
+        android:layout_width="match_parent"
+        android:layout_height="60dp"
+        android:layout_marginTop="10dp"
+        android:contentDescription="@string/cell411_logo_desc"
+        android:src="@drawable/logo"
+        />
+
+    <CheckBox
+        android:id="@+id/cb_we_dont_sell_or_give_data"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_margin="10dp"
+        android:text="@string/consent_we_dont_sell_or_give_your_data"
+        android:textColor="#212121"
+        android:textSize="14sp"
+        />
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        />
+
+    <CheckBox
+        android:id="@+id/cb_can_delete_account"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_margin="10dp"
+        android:text="@string/consent_you_can_delete_your_account"
+        android:textColor="#212121"
+        android:textSize="14sp"
+        />
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        />
+
+    <CheckBox
+        android:id="@+id/cb_you_agree_to_process_data"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_margin="10dp"
+        android:text="@string/consent_you_agree_to_have_your_data_processed"
+        android:textColor="#212121"
+        android:textSize="14sp"
+        />
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        />
+
+    <CheckBox
+        android:id="@+id/cb_read_privacy_policy"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_margin="10dp"
+        android:checked="false"
+        android:clickable="true"
+        android:text="@string/consent_you_ve_read_and_agree_to_our_privacy_policy"
+        android:textColor="#000000"
+        android:textSize="16sp"
+        />
+
+    <TextView
+        android:id="@+id/txt_btn_ok"
+        android:layout_width="match_parent"
+        android:layout_height="40dp"
+        android:layout_marginStart="20dp"
+        android:layout_marginEnd="20dp"
+        android:layout_marginBottom="10dp"
+        android:background="@color/white"
+        android:gravity="center"
+        android:text="@string/dialog_btn_ok"
+        android:textColor="@color/highlight_color"
+        android:textStyle="bold"
+        android:visibility="visible"
+        />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="14dp"
+        android:layout_marginTop="5dp"
+        android:layout_marginEnd="14dp"
+        android:text="@string/consent_instruction"
+        android:textColor="#212121"
+        android:textSize="14sp"
+        />
+</LinearLayout>

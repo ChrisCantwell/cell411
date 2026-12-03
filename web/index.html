@@ -1,0 +1,2926 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cell411</title>
+  <link rel="stylesheet" href="./vendor/leaflet-1.9.4/leaflet.css?v=web-20261202d">
+  <link rel="stylesheet" href="./vendor/cropperjs-1.6.2/cropper.min.css">
+  <link rel="stylesheet" href="./photo-editor.css">
+  <style>
+    :root {
+      --blue: #2196f3;
+      --blue-dark: #1976d2;
+      --bar: 56px;
+      --tabs: 64px;
+      color-scheme: light;
+      font-family: Roboto, system-ui, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; min-height: 100dvh; background: #64b5f6; color: #212121; }
+    body:has(#app:not([hidden])) { background: #ececec; }
+    button, input, select, textarea { font: inherit; }
+    h1, h2, h3, p { margin: 0; }
+    #account, #email-verify {
+      max-width: 22rem;
+      margin: 10vh auto;
+      background: #fff;
+      border-radius: 8px;
+      padding: 1.25rem;
+    }
+    #account h1, #email-verify h1 { color: var(--blue-dark); font-size: 1.6rem; margin-bottom: 0.35rem; }
+    #email-verify .row button, #email-unverified button, #email-unverified .row { margin-top: 0.65rem; }
+    #app {
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+      max-width: 1440px;
+      margin: 0 auto;
+      background: #f7f7f7;
+      position: relative;
+    }
+    .topbar, .tabbar { background: var(--blue); color: #fff; flex: none; }
+    .topbar {
+      height: var(--bar);
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0 0.4rem 0 0.2rem;
+    }
+    .topbar h1 { font-size: 1.25rem; font-weight: 500; }
+    #who { margin-left: auto; font-size: 0.75rem; opacity: 0.9; max-width: 42%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    #open-account, #chat-back {
+      width: 44px;
+      height: 44px;
+      border: 0;
+      background: transparent;
+      color: #fff;
+      font-size: 1.4rem;
+    }
+    main { flex: 1; overflow: auto; }
+    .panel { padding: 0.75rem 0.75rem 1rem; }
+    .panel h2 { font-size: 0.8rem; letter-spacing: 0.04em; text-transform: uppercase; color: #666; margin: 0.85rem 0.15rem 0.35rem; }
+    form, .sheet {
+      background: #fff;
+      border-radius: 8px;
+      padding: 0.85rem;
+      margin: 0.35rem 0 0.7rem;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+    }
+    label { display: block; margin: 0.45rem 0; font-size: 0.85rem; color: #666; }
+    input, select, textarea {
+      width: 100%;
+      margin-top: 0.2rem;
+      padding: 0.5rem;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      background: #fff;
+      color: #212121;
+    }
+    input[type="checkbox"] { width: auto; margin: 0 0.4rem 0 0; vertical-align: middle; }
+    .row { display: flex; gap: 0.5rem; }
+    .row > * { flex: 1; }
+    button[type="submit"], #use-browser, #email-verify button, #email-unverified button {
+      width: 100%;
+      margin-top: 0.65rem;
+      padding: 0.7rem;
+      border: 0;
+      border-radius: 4px;
+      background: var(--blue);
+      color: #fff;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    #delete-account button { background: #d50000; }
+    #logout { width: 100%; margin-top: 0.65rem; padding: 0.7rem; border: 0; border-radius: 4px; background: var(--blue-dark); color: #fff; font-weight: 500; }
+    .muted { color: #757575; font-size: 0.85rem; }
+    .error { color: #d50000; font-size: 0.85rem; }
+    ul { list-style: none; margin: 0; padding: 0; background: #fff; border-radius: 8px; overflow: hidden; }
+    li {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem 0.5rem;
+      align-items: center;
+      padding: 0.75rem;
+      border-bottom: 1px solid #eee;
+    }
+    li:last-child { border-bottom: 0; }
+    li button {
+      width: auto;
+      margin: 0;
+      padding: 0.25rem 0.15rem;
+      border: 0;
+      background: transparent;
+      color: var(--blue-dark);
+      font-weight: 600;
+    }
+    #alerts li, #chats li { display: block; padding: 0; }
+    .alert-open, #chats > li > button {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      width: 100%;
+      margin: 0;
+      padding: 0.85rem 0.75rem;
+      border: 0;
+      border-radius: 0;
+      background: #fff;
+      color: #212121;
+      font-weight: 500;
+      text-align: left;
+      text-transform: none;
+      letter-spacing: 0;
+    }
+    #chats .muted { display: block; padding: 0 0.75rem 0.7rem; }
+    .swatch { width: 0.9rem; height: 0.9rem; border-radius: 50%; flex: none; }
+    .alert-detail { border-left: 0.45rem solid #8d6e63; padding-left: 0.8rem; }
+    .actions { display: flex; gap: 0.8rem; align-items: center; margin-top: 0.6rem; }
+    .actions a { color: var(--blue-dark); font-weight: 600; }
+    #chat-room {
+      position: absolute;
+      z-index: 2;
+      left: 0;
+      right: 0;
+      top: var(--bar);
+      bottom: var(--tabs);
+      display: flex;
+      flex-direction: column;
+      background: #f7f7f7;
+      padding: 0;
+    }
+    #chat-room h3 {
+      display: flex;
+      align-items: center;
+      gap: 0.25rem;
+      min-height: var(--bar);
+      margin: 0;
+      padding-right: 0.75rem;
+      background: var(--blue);
+      color: #fff;
+      font-size: 1.05rem;
+      font-weight: 500;
+    }
+    #chat-messages {
+      flex: 1;
+      overflow: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      padding: 0.75rem;
+      background: transparent;
+      border-radius: 0;
+    }
+    #chat-messages li { display: block; max-width: 80%; padding: 0.45rem 0.65rem; border: 0; border-radius: 8px; }
+    #chat-messages .mine { align-self: flex-end; background: #c3e4ff; }
+    #chat-messages .theirs { align-self: flex-start; background: #fff; }
+    #chat-messages .who { display: block; font-size: 0.75rem; color: #666; }
+    #chat-messages p { margin: 0; }
+    #chat-messages img { display: block; max-width: 220px; height: auto; margin-top: 0.35rem; }
+    #profile-avatar { width: 64px; height: 64px; object-fit: cover; border-radius: 32px; }
+    .cell-head { display: flex; align-items: center; gap: 0.5rem; }
+    .cell-photo { width: 40px; height: 40px; object-fit: cover; border-radius: 20px; flex: none; }
+    .cell-photo-lg { width: 96px; height: 96px; border-radius: 50%; flex: none; }
+    #map-view { position: relative; height: min(72vh, 720px); border-radius: 8px; overflow: hidden; }
+    .map-fab { position: absolute; z-index: 500; display: flex; align-items: center; justify-content: center; width: 2.6rem; height: 2.6rem; border: 2px solid #1a1a1a; border-radius: 50%; background: #ccc; cursor: pointer; box-shadow: 0 1px 4px #0004; }
+    .map-fab svg, .map-fab img { width: 1.35rem; height: 1.35rem; display: block; }
+    .map-fab.map-fab-on { background: #5cc2a1; color: #fff; }
+    .map-fab-br { background: #5cc2a1; } /* img_location_center_enabled: action disc, always accent (Android) */
+    .map-fab-tl { top: 0.6rem; left: 0.6rem; }
+    .map-fab-bl { bottom: 2.2rem; left: 0.6rem; }
+    .map-fab-br { bottom: 2.2rem; right: 0.6rem; }
+    .map-cell-bubble { min-width: 10rem; }
+    .map-cell-actions { display: flex; gap: 0.5rem; margin-top: 0.4rem; }
+    .map-cell-actions button { width: 2.1rem; height: 2.1rem; border: 0; border-radius: 50%; background: #e3f2fd; color: #1565c0; font-size: 1rem; cursor: pointer; }
+    .map-alert-badge { border: 0; background: transparent; }
+    .map-alert-disc { width: 40px; height: 40px; border-radius: 50%; color: #fff; font-weight: 700; font-size: 1.05rem; display: flex; align-items: center; justify-content: center; box-shadow: 0 1px 4px #0006; border: 2px solid #fffc; }
+    dialog.sheet { margin: auto; width: min(26rem, 92vw); max-height: 86vh; overflow: auto; }
+    #chat-send { margin: 0; border-radius: 0; }
+    #chat-status { padding: 0 0.75rem 0.4rem; }
+    .tabbar { height: var(--tabs); display: flex; }
+    .tabbar button {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      border: 0;
+      background: transparent;
+      color: #fff;
+      font-size: 12px;
+    }
+    .glyph {
+      width: 28px;
+      height: 28px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+    }
+    .tabbar button[aria-current="true"] .glyph { background: #fff; color: var(--blue); }
+    .tabbar svg { display: block; }
+
+    #app { display: grid; grid-template-columns: 240px minmax(0, 1fr); grid-template-rows: var(--bar) minmax(0, 1fr) var(--tabs); }
+    .topbar { grid-column: 1 / -1; }
+    main { position: relative; min-width: 0; grid-column: 2; grid-row: 2; }
+    .tabbar { grid-column: 2; grid-row: 3; }
+    #sidebar { grid-column: 1; grid-row: 2 / 4; overflow: auto; background: #fff; border-right: 1px solid #ddd; padding: 1rem 0.65rem; }
+    #sidebar nav { display: grid; gap: 0.25rem; }
+    #sidebar button, #sidebar a { display: block; width: 100%; padding: 0.7rem; border: 0; border-radius: 5px; background: transparent; color: #333; text-align: left; text-decoration: none; cursor: pointer; }
+    #sidebar [aria-current="true"], #sidebar button:hover, #sidebar a:hover { background: #e3f2fd; color: #1565c0; }
+    #sidebar hr { width: 100%; border: 0; border-top: 1px solid #ddd; }
+    #sidebar-name { display: block; padding: 0.5rem 0.7rem 1rem; overflow-wrap: anywhere; }
+    #app.sidebar-collapsed { grid-template-columns: 0 minmax(0, 1fr); }
+    #app.sidebar-collapsed #sidebar { display: none; }
+    #sidebar-backdrop { display: none; }
+    #chat-room { top: 0; bottom: 0; }
+    .panel { max-width: 960px; width: 100%; margin: 0 auto; }
+    .profile-card img { width: 112px; height: 112px; border-radius: 50%; object-fit: cover; }
+    .profile-card h3 { margin: 0.7rem 0; font-size: 1.4rem; }
+    .profile-card dl { display: grid; grid-template-columns: minmax(120px, 1fr) 2fr; gap: 0.8rem; }
+    .profile-card dt { color: #666; }
+    .profile-card dd { margin: 0; overflow-wrap: anywhere; white-space: pre-wrap; }
+    .secondary { border: 1px solid #1976d2; background: #fff; color: #1976d2; border-radius: 4px; padding: 0.65rem; cursor: pointer; }
+    :focus-visible { outline: 3px solid #ff9800; outline-offset: 2px; }
+    @media (max-width: 759px) {
+      #app, #app.sidebar-collapsed { grid-template-columns: minmax(0, 1fr); }
+      main, .tabbar { grid-column: 1; }
+      #sidebar { position: absolute; z-index: 5; top: var(--bar); bottom: 0; left: 0; width: min(280px, 85%); box-shadow: 3px 0 12px #0003; }
+      #sidebar-backdrop:not([hidden]) { display: block; position: absolute; inset: var(--bar) 0 0; z-index: 4; border: 0; background: #0006; }
+    }
+    html[data-theme="dark"] { color-scheme: dark; }
+    html[data-theme="dark"] body, html[data-theme="dark"] #app, html[data-theme="dark"] #chat-room { background: #181c22; color: #eee; }
+    html[data-theme="dark"] form, html[data-theme="dark"] .sheet, html[data-theme="dark"] ul, html[data-theme="dark"] #sidebar,
+    html[data-theme="dark"] .alert-open, html[data-theme="dark"] #chats > li > button, html[data-theme="dark"] #chat-messages .theirs { background: #252b34; color: #eee; }
+    html[data-theme="dark"] input, html[data-theme="dark"] select, html[data-theme="dark"] textarea { background: #181c22; color: #eee; }
+    html[data-theme="dark"] #sidebar button, html[data-theme="dark"] #sidebar a { color: #ddd; }
+    html[data-theme="dark"] #sidebar [aria-current="true"], html[data-theme="dark"] #sidebar button:hover, html[data-theme="dark"] #sidebar a:hover { background: #163754; color: #fff; }
+    html[data-theme="dark"] .muted, html[data-theme="dark"] label, html[data-theme="dark"] .panel h2, html[data-theme="dark"] .profile-card dt { color: #b8c3d0; }
+    html[data-theme="dark"] #chat-messages .mine { background: #163754; }
+    .capture-row { display: flex; gap: 0.5rem; margin: 0.35rem 0 0; }
+    .capture-btn { width: auto; margin: 0; padding: 0.45rem 0.6rem; border: 1px solid #1976d2; border-radius: 4px; background: #fff; color: #1976d2; font-weight: 600; }
+    .capture-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-top: 0.45rem; padding: 0.55rem 0.65rem; border: 1px solid #90caf9; border-radius: 6px; background: #e3f2fd; }
+    .save-device { width: auto; margin: 0; padding: 0.5rem 0.7rem; border: 0; border-radius: 4px; background: var(--blue); color: #fff; font-weight: 600; }
+    .media-row-text { flex: 1 1 14rem; }
+    .warning { color: #b26a00; font-size: 0.85rem; }
+    #stream-preview { width: 100%; max-height: 42vh; background: #000; border-radius: 6px; }
+    .photo-editor-stage video, .photo-editor-stage img { display: block; max-width: 100%; max-height: 60vh; margin: 0 auto; }
+    html[data-theme="dark"] .capture-bar { background: #163754; border-color: #2d5f8d; }
+    html[data-theme="dark"] .capture-btn { background: #252b34; }
+  </style>
+</head>
+<body>
+  <form id="account">
+    <h1>Cell411</h1>
+    <p class="muted">Same account as the phone.</p>
+    <label>Email <input name="email" type="email" required autocomplete="username"></label>
+    <label>Password <input name="password" type="password" required autocomplete="current-password" minlength="1"></label>
+    <div id="signup-captcha" hidden>
+      <p class="muted">Prove you are human to sign up.</p>
+      <div id="signup-recaptcha"></div>
+    </div>
+    <div class="row">
+      <button type="submit" name="action" value="login">Log in</button>
+      <button type="submit" name="action" value="signup">Sign up</button>
+    </div>
+    <div id="email-unverified" hidden>
+      <button type="button" id="email-unverified-resend">Resend confirmation email</button>
+      <p id="email-unverified-status" role="status" aria-live="polite" class="muted"></p>
+    </div>
+    <p id="account-status" role="status" aria-live="polite" class="muted"></p>
+  </form>
+  <section id="email-verify" hidden>
+    <h1>Check your email</h1>
+    <p>We sent a confirmation link to <strong id="email-verify-address"></strong>. Click it to activate your account, then log in.</p>
+    <p class="muted">It can take a minute to arrive - check your spam folder too.</p>
+    <div class="row">
+      <button type="button" id="email-verify-resend">Resend confirmation email</button>
+      <button type="button" id="email-verify-back">Back to login</button>
+    </div>
+    <p id="email-verify-status" role="status" aria-live="polite" class="muted"></p>
+  </section>
+  <script>
+    // reCAPTCHA v2 callback plumbing must exist before the async api.js runs.
+    window.__captchaApiReady = false;
+    window.onWebCaptchaLoad = function () {
+      window.__captchaApiReady = true;
+      if (window.__renderSignupCaptcha) window.__renderSignupCaptcha();
+    };
+  </script>
+  <script src="https://www.google.com/recaptcha/api.js?render=explicit&onload=onWebCaptchaLoad" async defer></script>
+  <div id="app" hidden>
+    <header class="topbar">
+      <button id="open-account" type="button" aria-label="Toggle navigation" aria-controls="sidebar" aria-expanded="true">☰</button>
+      <h1>Cell411</h1>
+      <span id="who"></span>
+    </header>
+
+    <button id="sidebar-backdrop" type="button" aria-label="Close navigation" hidden></button>
+    <aside id="sidebar" aria-label="Sidebar">
+      <strong id="sidebar-name">Cell411</strong>
+      <nav aria-label="Navigation">
+        <button type="button" data-panel="map">Map</button>
+        <button type="button" data-panel="alerts">Home / Alerts</button>
+        <button type="button" data-panel="friends">Friends</button>
+        <button type="button" data-panel="cells">Cells</button>
+        <button type="button" data-panel="chat">Chat</button>
+        <button type="button" data-panel="media">Media</button>
+        <!-- Go live hidden 2026-11-28 (Chris): web streaming deferred, mobile-only for now. whip.mjs + panel preserved below; remove this hidden to restore. -->
+        <button type="button" data-panel="stream" hidden>Go live</button>
+        <hr>
+        <button type="button" data-panel="profile">My Profile</button>
+        <button type="button" data-panel="settings">Settings</button>
+        <button type="button" data-panel="rights">Know Your Rights</button>
+        <a href="https://getcell411.com/#faq" target="_blank" rel="noopener noreferrer">FAQ &amp; Tutorials ↗</a>
+        <button type="button" data-panel="about">About / Share</button>
+        <button type="button" id="sidebar-logout">Log out</button>
+      </nav>
+    </aside>
+    <main id="main-content">
+      <section class="panel" id="panel-friends" hidden>
+        <h2>Friends</h2>
+        <form id="friend-search">
+          <label>Find a person <input name="query" required minlength="2" placeholder="first or last name"></label>
+          <button type="submit">Search</button>
+          <p id="friend-status" role="status" aria-live="polite" class="muted">A request stays pending until the other person accepts.</p>
+        </form>
+        <ul id="friend-results"></ul>
+        <h2>Requests</h2>
+        <ul id="requests"></ul>
+        <h2>Friends</h2>
+        <ul id="friends"></ul>
+      </section>
+      <section class="panel" id="panel-cells" hidden>
+        <h2>Private cells</h2>
+        <p id="cell-status" role="status" aria-live="polite" class="muted">Adding a friend puts them in your cell. You are not added to theirs.</p>
+        <form id="new-cell">
+          <label>New private cell <input name="name" required maxlength="80"></label>
+          <button type="submit">Create</button>
+        </form>
+        <ul id="cell-admin"></ul>
+        <h2>Public cells</h2>
+        <form id="new-public-cell">
+          <label>Name <input name="name" required maxlength="80"></label>
+          <label>Description <textarea name="description" rows="2" required maxlength="500"></textarea></label>
+          <label>Category
+            <select name="category" id="public-category" required></select>
+          </label>
+          <div class="row">
+            <label>Latitude <input name="latitude" type="number" step="any" required></label>
+            <label>Longitude <input name="longitude" type="number" step="any" required></label>
+          </div>
+          <label>Photo (optional) <input name="cellPhoto" type="file" accept="image/*"></label>
+          <div id="new-coverage"></div>
+          <button type="submit">Create public cell</button>
+          <p id="public-status" role="status" aria-live="polite" class="muted"></p>
+        </form>
+        <form id="public-search">
+          <label>Find a public cell <input name="query" placeholder="cell name, or leave blank for nearby"></label>
+          <label><input type="checkbox" name="nearby" checked> Near my saved location</label>
+          <button type="submit">Search</button>
+        </form>
+        <ul id="public-results"></ul>
+        <div id="sent-cell-requests" hidden>
+          <h2>Requests you sent</h2>
+          <ul id="public-requests"></ul>
+        </div>
+        <h2>Your public cells</h2>
+        <ul id="public-cells"></ul>
+      </section>
+      <section class="panel" id="panel-map" hidden>
+        <h2>Map</h2>
+        <div id="map-view"></div>
+        <p id="map-status" role="status" aria-live="polite" class="muted">Street map with cell coverage and nearby alerts. ◎ radius mode · ⛨ patrol · ⌖ recenter.</p>
+      </section>
+      <section class="panel" id="panel-alerts">
+        <button type="button" id="create-alert" class="secondary">Create alert</button>
+        <form id="alert" hidden>
+          <h2>Send an alert</h2>
+          <label>Type
+            <select name="problemType" id="problemType"></select>
+          </label>
+          <label>Note <textarea name="note" rows="2" maxlength="10000"></textarea></label>
+          <label>Photo (optional) <input name="photo" type="file" accept="image/*"></label>
+          <p class="muted">Only this alert's recipients can access its photo. Photos expire after seven days.</p>
+          <h2>Audience</h2>
+          <ul id="audience"></ul>
+          <p class="muted" id="location">Alert coordinates follow the saved location.</p>
+          <button type="submit">Send to selected audience</button>
+          <p id="send-status" role="status" aria-live="polite" class="muted"></p>
+        </form>
+        <h2>Alerts</h2>
+        <div id="alert-detail" class="alert-detail sheet" hidden></div>
+        <ul id="alerts"></ul>
+        <p id="alert-status" role="status" aria-live="polite" class="muted"></p>
+      </section>
+      <section class="panel" id="panel-chat" hidden>
+        <h2>Chat</h2>
+        <p class="muted">A private-cell chat stays with that cell. Photos expire after seven days.</p>
+        <ul id="chats"></ul>
+        <div id="chat-room" hidden>
+          <h3><button id="chat-back" type="button" aria-label="Back">←</button> <span id="chat-title">Chat</span></h3>
+          <ul id="chat-messages"></ul>
+          <form id="chat-send">
+            <label>Message <input name="text" maxlength="2000"></label>
+            <label>Photo <input name="photo" type="file" accept="image/*"></label>
+            <button type="submit">Send</button>
+          </form>
+          <p id="chat-status" role="status" aria-live="polite" class="muted"></p>
+        </div>
+      </section>
+      <section class="panel" id="panel-media" hidden>
+        <h2>Media</h2>
+        <p class="muted">Photos captured and videos recorded in this app on this device. Saving to your device is the main way to keep them. Nothing here ever uploads: Cell411 deletes nothing remotely, and alert/chat photos on the server keep their 7-day expiry.</p>
+        <div class="sheet">
+          <label><input type="checkbox" id="keep-media"> Keep in this browser (optional, off by default)</label>
+          <p class="muted">Keeping stores media in this browser's private storage, not among your files. If the browser clears site data, it is gone without warning.</p>
+          <p id="media-quota" class="muted"></p>
+          <p id="media-persist-warning" class="warning" hidden></p>
+          <button type="button" id="media-persist-request" class="capture-btn" hidden>Ask this browser to keep them</button>
+          <button type="button" id="media-record" class="secondary">Record video</button>
+        </div>
+        <ul id="media-list"></ul>
+        <p id="media-status" role="status" aria-live="polite" class="muted"></p>
+      </section>
+      <section class="panel" id="panel-stream" hidden>
+        <h2>Go live</h2>
+        <div class="sheet">
+          <p class="muted">Web go-live sends video <strong>directly from this browser to your streaming provider</strong> over WHIP. Cell411 never touches your video — no Cell411 server is in the path.</p>
+          <p class="muted">RTMP/RTMPS providers (most of the Android app's provider list) stay on the Android app: a browser cannot push RTMP, and Cell411 runs no relay by design. Odysee works here because it accepts WHIP.</p>
+        </div>
+        <form id="stream">
+          <label>Provider
+            <select name="preset" id="stream-preset">
+              <option value="odysee">Odysee (WHIP)</option>
+              <option value="custom">Custom WHIP endpoint…</option>
+            </select>
+          </label>
+          <label>WHIP endpoint <input name="endpoint" id="stream-endpoint" type="url" required placeholder="https://whip.example.com/live"></label>
+          <label>Stream key <input name="key" id="stream-key" type="password" autocomplete="off"></label>
+          <label><input type="checkbox" id="stream-remember"> Remember endpoint and key in this browser</label>
+          <p class="muted">The key goes only to your provider's WHIP endpoint — never to Cell411. This browser's storage is not hardware-encrypted like the Android app's key store, so leave Remember off on shared devices.</p>
+          <video id="stream-preview" muted playsinline hidden></video>
+          <div class="row">
+            <button type="submit" id="stream-toggle">Go live</button>
+            <button type="button" id="stream-record" class="secondary" hidden>Record</button>
+          </div>
+          <div class="row" id="stream-live-row" hidden>
+            <label>Watch link (optional) <input name="watch" id="stream-watch" type="url" placeholder="https://your-provider.tv/your-channel"></label>
+            <button type="button" id="stream-share" class="secondary">Share watch link</button>
+          </div>
+          <p id="stream-status" role="status" aria-live="polite" class="muted"></p>
+        </form>
+      </section>
+      <section class="panel" id="panel-profile" hidden aria-labelledby="profile-heading">
+        <h2 id="profile-heading">My Profile</h2>
+        <div class="sheet profile-card">
+          <img id="profile-view-avatar" alt="Profile photo" hidden>
+          <h3 id="profile-name"></h3>
+          <dl id="profile-details"></dl>
+          <button type="button" class="secondary" data-panel="account">Edit profile</button>
+        </div>
+      </section>
+      <section class="panel" id="panel-account" hidden>
+        <h2>Edit profile</h2>
+        <button type="button" class="secondary" data-panel="profile">Back to My Profile</button>
+        <form id="profile">
+          <label><input type="checkbox" name="consented"> I consent to use Cell411</label>
+          <div class="row">
+            <label>First name <input name="firstName" autocomplete="given-name"></label>
+            <label>Last name <input name="lastName" autocomplete="family-name"></label>
+          </div>
+          <label>Email <input name="email" type="email" autocomplete="email"></label>
+          <div class="row">
+            <label>Mobile <input name="mobileNumber" autocomplete="tel"></label>
+            <label>Blood type
+              <select name="bloodType" id="bloodType"></select>
+            </label>
+          </div>
+          <div class="row">
+            <label>Emergency contact <input name="emergencyContactName"></label>
+            <label>Emergency number <input name="emergencyContactNumber"></label>
+          </div>
+          <label>Allergies <input name="allergies"></label>
+          <label>Other medical conditions <input name="otherMedicalConditions"></label>
+          <img id="profile-avatar" alt="" hidden>
+          <label>Profile photo <input name="avatarFile" type="file" accept="image/*"></label>
+          <label><input type="checkbox" name="autoShare"> Automatically share my location (about every minute while this page is open)</label>
+          <button type="button" id="send-location" hidden>Send my location now</button>
+          <div class="row">
+            <button type="button" id="profile-cancel">Cancel</button>
+            <button type="submit">Save &amp; Close</button>
+          </div>
+          <p id="profile-status" role="status" aria-live="polite" class="muted">Same fields as the phone profile.</p>
+        </form>
+      </section>
+      <section class="panel" id="panel-settings" hidden>
+        <h2>Settings</h2>
+        <div class="sheet">
+          <label>Appearance <select id="appearance"><option value="system">Use device theme</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
+          <label>Distance units <select id="metric"><option value="kms">Kilometers</option><option value="miles">Miles</option></select></label>
+          <p class="muted">Appearance and units are saved in this browser. Patrol mode and profile settings use the same account as Android.</p>
+        </div>
+        <h2>Location and patrol mode</h2>
+                <form id="patrol">
+          <label><input type="checkbox" name="patrolMode"> Patrol mode</label>
+          <div class="row">
+            <label>Latitude <input name="latitude" type="number" step="any" required></label>
+            <label>Longitude <input name="longitude" type="number" step="any" required></label>
+          </div>
+          <label>Patrol radius (<span id="patrol-radius-unit">km</span>) <input name="radiusKm" type="number" min="1" max="400" step="any" required></label>
+          <div class="row">
+            <button type="button" id="use-browser">Use browser location</button>
+            <button type="submit">Save location and patrol mode</button>
+          </div>
+          <p id="patrol-status" role="status" aria-live="polite" class="muted">Global alerts reach patrol users within their patrol radius (50 miles / 80.47 km until you save your own, capped at 400 km).</p>
+        </form>
+        <h2>Password</h2>
+        <form id="password">
+          <label>New password <input name="password" type="password" required minlength="1" autocomplete="new-password"></label>
+          <button type="submit">Change password</button>
+          <p id="password-status" role="status" aria-live="polite" class="muted"></p>
+        </form>
+
+        <h2>Account</h2>
+        <form id="delete-account">
+          <button type="submit">Delete this account</button>
+          <p id="delete-status" role="status" aria-live="polite" class="muted">Same as the phone. This cannot be undone.</p>
+        </form>
+        <form>
+          <button id="logout" type="button">Log out</button>
+        </form>
+      </section>
+      <section class="panel" id="panel-rights" hidden><h2>Know Your Rights</h2><p class="muted">From the Android app. Laws vary by location; this is not legal advice.</p><div class="sheet"><h3>RECORD YOUR INTERACTION</h3><p>Cameras are your best defense against the police. If they know they are being recorded,
+      they will be less tempted to violate your rights!
+  </p></div><div class="sheet"><h3>ASK &quot;AM I BEING DETAINED?&quot; IF YOU ARE NOT, LEAVE</h3><p>If you are not being detained, just walk away. Officers must be able to articulate their
+    &quot;reasonable suspicion&quot; that a crime has been or is about to be committed in order to detain you.
+</p></div><div class="sheet"><h3>DO NOT ANSWER QUESTIONS</h3><p>You are never required to talk to police. Speaking to an officer can only be used to
+  hurt you. Only reveal your identity if you&#x27;re driving.
+    </p></div><div class="sheet"><h3>NEVER CONSENT TO SEARCHES</h3><p>If they are asking to search you, your things, your car, or home, it&#x27;s because they
+      need your consent. They won&#x27;t ask to search if they have a warrant or &quot;probable cause&quot;. If an officer searches
+      you without your permission, do not resist the search but always say you do not consent.
+  </p></div><div class="sheet"><h3>BE POLITE, BUT FIRM</h3><p>These are supposedly your servants. If you feel intimidated by the police, they are not
+    doing their job correctly. Always be polite, as police can often act irrationally if offended.
+</p></div></section>
+      <section class="panel" id="panel-about" hidden>
+        <h2>About Cell411</h2><div class="sheet"><h3>Community emergency response</h3><p>Connect with friends and cells, send alerts, and chat using the same account as the Android app.</p>
+        <p class="actions"><a href="https://getcell411.com/" target="_blank" rel="noopener noreferrer">Cell411 website ↗</a></p>
+        <label>Share the web app <input readonly value="https://app.cell411.org/" aria-label="Web app link"></label>
+        <p class="muted">Copy this link to invite someone. QR tools, native ringtones, video streaming, and background GPS controls remain Android-only. Web alerts appear while this app is open; this browser does not register for native push notifications.</p></div>
+      </section>
+    </main>
+    <nav class="tabbar" aria-label="Main">
+      <button type="button" data-panel="friends" aria-current="false">
+        <span class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5s-3 1.34-3 3 1.34 3 3 3zM8 11c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg></span>
+        Friends
+      </button>
+      <button type="button" data-panel="cells" aria-current="false">
+        <span class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg></span>
+        Cells
+      </button>
+      <button type="button" data-panel="alerts" aria-current="true">
+        <span class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M12 2 1 21h22L12 2zm1 15h-2v-2h2v2zm0-4h-2V9h2v4z"/></svg></span>
+        Alerts
+      </button>
+      <button type="button" data-panel="chat" aria-current="false">
+        <span class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg></span>
+        Chat
+      </button>
+    </nav>
+  </div>
+  <script type="module">
+    import { editPhoto } from "./photo-editor.mjs?v=web-20261202d";
+    import { createMapView } from "./map-view.mjs?v=web-20261202d";
+    import { coverageLabel } from "./coverage.mjs?v=web-20261202d";
+    import { searchAreas } from "./area-geocoder.mjs?v=web-20261202d";
+    import { takePhoto } from "./camera.mjs?v=web-20261202d";
+    import { recordVideo, finishRecording, startRecorder } from "./recorder.mjs?v=web-20261202d";
+    import { keepEnabled, setKeepEnabled, keepMedia, listMedia, getMedia, deleteMedia, saveToDevice, shareMedia, storageStatus, requestPersistence, humanSize } from "./local-media.mjs?v=web-20261202d";
+    import { startWhip, whipSupported } from "./whip.mjs?v=web-20261202d";
+    import { DEFAULTS, PROBLEM_TYPES, AUDIENCE_KEYS, BLOOD_TYPES, PROFILE_FIELDS, PUBLIC_CELL_CATEGORIES, signUp, logIn, resendVerification, isEmailNotVerifiedError, listCells, listAlerts, sendAlert, subscribeAlerts, currentUser, saveUser, logOut, changePassword, deleteAccount, searchUsers, loadGraph, friendsFromGraph, requestsFromGraph, sendFriendRequest, respondToRequest, cancelFriendRequest, removeFriend, flagUser, changeCellMembers, cellMembersFromGraph, createPrivateCell, deletePrivateCell, privateCellDeletable, problemInfo, createPublicCell, updatePublicCell, deletePublicCell, searchPublicCells, joinPublicCell, leavePublicCell, cancelPublicCellJoin, publicCellsFromGraph, privateCellsFromGraph, cellRequestsFromGraph, ensureChatRoom, listChatMessages, sendChatMessage, uploadChatImage, saveProfileImage, saveCellImage, fileUrl, listCellMembers, subscribeChat } from "./cell411-client.mjs?v=web-20261202d";
+
+    const local = location.hostname === "127.0.0.1" || location.hostname === "localhost";
+    const config = local
+      ? {
+          ...DEFAULTS,
+          serverURL: `${location.origin}/parse/`,
+          liveQueryURL: `${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/parse/`,
+        }
+      : { ...DEFAULTS };
+    const accountForm = document.querySelector("#account");
+    const accountStatus = document.querySelector("#account-status");
+    const emailVerify = document.querySelector("#email-verify");
+    const emailVerifyAddress = document.querySelector("#email-verify-address");
+    const emailVerifyStatus = document.querySelector("#email-verify-status");
+    const emailUnverified = document.querySelector("#email-unverified");
+    const emailUnverifiedStatus = document.querySelector("#email-unverified-status");
+    const app = document.querySelector("#app");
+    const audienceList = document.querySelector("#audience");
+    const friendStatus = document.querySelector("#friend-status");
+    const friendResults = document.querySelector("#friend-results");
+    const requestList = document.querySelector("#requests");
+    const friendList = document.querySelector("#friends");
+    const cellAdmin = document.querySelector("#cell-admin");
+    const cellStatus = document.querySelector("#cell-status");
+    const publicStatus = document.querySelector("#public-status");
+    const publicResults = document.querySelector("#public-results");
+    const publicCellList = document.querySelector("#public-cells");
+    const publicRequestList = document.querySelector("#public-requests");
+    const sentCellRequests = document.querySelector("#sent-cell-requests");
+    const publicForm = document.querySelector("#new-public-cell");
+    const patrolForm = document.querySelector("#patrol");
+    const patrolStatus = document.querySelector("#patrol-status");
+    const alertsList = document.querySelector("#alerts");
+    const alertDetail = document.querySelector("#alert-detail");
+    const alertStatus = document.querySelector("#alert-status");
+    let openAlertId = null;
+    const problemType = document.querySelector("#problemType");
+    const bloodType = document.querySelector("#bloodType");
+    const profileForm = document.querySelector("#profile");
+    const profileStatus = document.querySelector("#profile-status");
+    const locationLabel = document.querySelector("#location");
+
+    const panels = {
+      map: document.querySelector("#panel-map"),
+      friends: document.querySelector("#panel-friends"),
+      cells: document.querySelector("#panel-cells"),
+      alerts: document.querySelector("#panel-alerts"),
+      chat: document.querySelector("#panel-chat"),
+      media: document.querySelector("#panel-media"),
+      stream: document.querySelector("#panel-stream"),
+      account: document.querySelector("#panel-account"),
+      profile: document.querySelector("#panel-profile"),
+      settings: document.querySelector("#panel-settings"),
+      rights: document.querySelector("#panel-rights"),
+      about: document.querySelector("#panel-about"),
+    };
+    const narrow = matchMedia("(max-width: 759px)");
+    const toggle = document.querySelector("#open-account");
+    const sidebar = document.querySelector("#sidebar");
+    const backdrop = document.querySelector("#sidebar-backdrop");
+    function setSidebar(open) {
+      app.classList.toggle("sidebar-collapsed", !open);
+      sidebar.inert = !open;
+      toggle.setAttribute("aria-expanded", String(open));
+      backdrop.hidden = !open || !narrow.matches;
+    }
+    setSidebar(!narrow.matches);
+    narrow.addEventListener("change", () => setSidebar(!narrow.matches));
+    toggle.addEventListener("click", () => setSidebar(toggle.getAttribute("aria-expanded") !== "true"));
+    backdrop.addEventListener("click", () => { setSidebar(false); toggle.focus(); });
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && !document.querySelector("dialog[open]") && toggle.getAttribute("aria-expanded") === "true") {
+        setSidebar(false); toggle.focus();
+      }
+    });
+    // Keep keyboard navigation within the mobile overlay until it is closed.
+    sidebar.addEventListener("keydown", (event) => {
+      if (!narrow.matches || event.key !== "Tab") return;
+      const items = [...sidebar.querySelectorAll("button, a[href]")];
+      const first = items[0], last = items.at(-1);
+      if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+      if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+    });
+    toggle.addEventListener("keydown", (event) => {
+      if (event.key === "Tab" && !event.shiftKey && narrow.matches && toggle.getAttribute("aria-expanded") === "true") {
+        event.preventDefault(); sidebar.querySelector("button").focus();
+      }
+    });
+    // Street map (parity with Android MapBrowseFragment). Built lazily: the
+    // first show() sizes the canvas and loads overlays; hide() stops the GPS
+    // watch like the Android onPause.
+    const mapStatus = document.querySelector("#map-status");
+    const mapView = createMapView({
+      container: document.querySelector("#map-view"),
+      config,
+      getSession: () => session,
+      getUnits: () => localStorage.getItem("cell411-web-metric") || "kms",
+      getPatrolState: () => ({
+        enabled: Boolean(profile?.patrolMode),
+        radiusKm: Number(profile?.patrolRadiusKm) || 0,
+        center: profile?.location || position,
+      }),
+      callbacks: {
+        onStatus: (text) => { mapStatus.textContent = text; },
+        onTogglePatrol: async (next) => {
+          try {
+            profile = await saveUser(config, session, { patrolMode: next });
+            fillPatrolForm();
+            mapView.onPatrolChanged();
+          } catch (error) {
+            mapStatus.textContent = plain(error);
+          }
+        },
+        onJoinCell: async (cell) => {
+          try {
+            await joinPublicCell(config, session, cell.objectId);
+            mapStatus.textContent = `A request has been sent to the owner of cell ${cell.name}.`;
+            await refreshPeople();
+            mapView.reload();
+          } catch (error) {
+            mapStatus.textContent = plain(error);
+          }
+        },
+        onViewCell: (cell) => openCellProfile(cell),
+        onAlert: (alert) => { showPanel("alerts"); renderAlertDetail(alert); },
+        onMapBackground: () => { closeAlertDetail(); },
+      },
+    });
+
+    // The map bubble's 👁 opens the cell's profile (Android
+    // PublicCellMembersFragment): photo, coverage, description, members,
+    // join/leave.
+    async function openCellProfile(cell) {
+      const dialog = document.createElement("dialog");
+      dialog.className = "cell-profile sheet";
+      dialog.setAttribute("aria-label", `${cell.name || "Cell"} profile`);
+      const title = document.createElement("h2");
+      title.textContent = cell.name || cell.objectId;
+      dialog.append(title);
+      if (/^https?:\/\//.test(cell.image || "")) {
+        const photo = document.createElement("img");
+        photo.className = "cell-photo cell-photo-lg";
+        photo.src = cell.image;
+        photo.alt = "";
+        dialog.append(photo);
+      }
+      const meta = document.createElement("p");
+      meta.className = "muted";
+      meta.textContent = [categoryLabel(cell.category), coverageLabel(cell, profile?.location || position)]
+        .filter(Boolean).join(" · ");
+      dialog.append(meta);
+      const description = document.createElement("p");
+      description.textContent = cell.description || "No description.";
+      dialog.append(description);
+      const membersHeading = document.createElement("h3");
+      membersHeading.textContent = "Members";
+      dialog.append(membersHeading);
+      const members = document.createElement("ul");
+      members.append(emptyItem("Loading…"));
+      dialog.append(members);
+      const actions = document.createElement("div");
+      actions.className = "actions";
+      const owned = cell.ownerId === session.objectId || cell.owner?.objectId === session.objectId;
+      if (!owned) {
+        const inCell = Boolean(cell.membership?.has(cell.objectId));
+        const action = document.createElement("button");
+        action.type = "button";
+        action.textContent = inCell ? "Leave cell" : cell.pending ? "Request pending" : "Join cell";
+        action.disabled = Boolean(cell.pending && !inCell);
+        action.addEventListener("click", async () => {
+          action.disabled = true;
+          try {
+            if (inCell) {
+              await leavePublicCell(config, session, cell.objectId);
+              mapStatus.textContent = "Left cell.";
+            } else {
+              await joinPublicCell(config, session, cell.objectId);
+              mapStatus.textContent = `A request has been sent to the owner of cell ${cell.name}.`;
+            }
+            dialog.close();
+            await refreshPeople();
+            mapView.reload();
+          } catch (error) {
+            action.disabled = false;
+            mapStatus.textContent = plain(error);
+          }
+        });
+        actions.append(action);
+      } else {
+        const edit = document.createElement("button");
+        edit.type = "button";
+        edit.textContent = "Edit";
+        edit.addEventListener("click", () => {
+          dialog.close();
+          openCellEditDialog(cell);
+        });
+        actions.append(edit);
+      }
+      const close = document.createElement("button");
+      close.type = "button";
+      close.className = "secondary";
+      close.textContent = "Close";
+      close.addEventListener("click", () => dialog.close());
+      actions.append(close);
+      const dialogStatus = document.createElement("p");
+      dialogStatus.className = "muted";
+      const manage = (label, doneText, action) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.textContent = label;
+        button.addEventListener("click", async () => {
+          button.disabled = true;
+          try {
+            await action();
+            dialogStatus.textContent = doneText;
+            button.parentElement?.remove();
+          } catch (error) {
+            button.disabled = false;
+            dialogStatus.textContent = plain(error);
+          }
+        });
+        return button;
+      };
+      if (owned) {
+        const pending = (cellRequests || []).filter((request) => request.cellId === cell.objectId && request.sentToId === session.objectId);
+        if (pending.length) {
+          const heading = document.createElement("h3");
+          heading.textContent = "Join requests";
+          dialog.append(heading);
+          for (const request of pending) {
+            const person = latestGraph.objs?.[request.ownerId] || { objectId: request.ownerId };
+            const row = document.createElement("p");
+            row.append(`${personLabel(person)} wants to join`);
+            row.append(" ", manage("Approve", "Cell join approved.", () => respondToRequest(config, session, { type: "CellJoinApprove", objectId: request.objectId })));
+            row.append(" ", manage("Decline", "Request declined.", () => respondToRequest(config, session, { type: "CellJoinReject", objectId: request.objectId })));
+            dialog.append(row);
+          }
+        }
+      }
+      dialog.append(dialogStatus, actions);
+      dialog.addEventListener("close", () => dialog.remove());
+      document.body.append(dialog);
+      dialog.showModal();
+      listCellMembers(config, session, cell.objectId).then((people) => {
+        members.replaceChildren();
+        for (const person of people) {
+          const row = document.createElement("li");
+          row.append(personLabel(person));
+          if (owned) row.append(" ", manage("Remove", "Removed.", () => changeCellMembers(config, session, cell.objectId, { remove: [person.objectId], className: "PublicCell" })));
+          members.append(row);
+        }
+        if (!people.length) members.append(emptyItem("No members."));
+      }).catch(() => members.replaceChildren(emptyItem("Members unavailable.")));
+    }
+
+    // Edit dialog for an owned public cell (Android
+    // PublicCellCreateOrEditFragment); opened from the cell profile only.
+    function openCellEditDialog(cell) {
+      const dialog = document.createElement("dialog");
+      dialog.className = "cell-edit sheet";
+      dialog.setAttribute("aria-label", `Edit ${cell.name || "cell"}`);
+      const title = document.createElement("h2");
+      title.textContent = "Edit cell";
+      dialog.append(title);
+      const form = document.createElement("form");
+      const name = document.createElement("input");
+      name.name = "name";
+      name.value = cell.name || "";
+      name.required = true;
+      const description = document.createElement("textarea");
+      description.name = "description";
+      description.value = cell.description || "";
+      description.rows = 2;
+      description.required = true;
+      const category = document.createElement("select");
+      category.name = "category";
+      for (const [value, label] of PUBLIC_CELL_CATEGORIES) {
+        const option = new Option(label, value);
+        option.selected = value === cell.category;
+        category.append(option);
+      }
+      const photoInput = document.createElement("input");
+      photoInput.type = "file";
+      photoInput.accept = "image/*";
+      const photoLabel = document.createElement("label");
+      photoLabel.append("Photo (optional) ", photoInput);
+      const coverage = buildCoverageEditor(cell);
+      const save = document.createElement("button");
+      save.type = "submit";
+      save.textContent = "Save";
+      const close = document.createElement("button");
+      close.type = "button";
+      close.className = "secondary";
+      close.textContent = "Close";
+      close.addEventListener("click", () => dialog.close());
+      const statusLine = document.createElement("p");
+      statusLine.className = "muted";
+      form.append(name, description, category, photoLabel, coverage.node, save, close);
+      dialog.append(form, statusLine);
+      const photoUpload = bindPhotoUpload(photoInput, {
+        avatar: true,
+        title: "Edit cell photo",
+        readyText: "Photo ready. Save the cell to upload it.",
+      });
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        statusLine.className = "muted";
+        statusLine.textContent = "Saving…";
+        photoUpload.setBusy(true);
+        try {
+          const point = cell.location || profile?.location || position;
+          await updatePublicCell(config, session, cell.objectId, {
+            name: name.value,
+            description: description.value,
+            category: category.value,
+            latitude: point.latitude,
+            longitude: point.longitude,
+            coverage: coverage.collect(),
+          });
+          if (photoUpload.blob) {
+            await saveCellImage(config, session, cell.objectId, await blobBase64(photoUpload.blob));
+            photoUpload.clear();
+          }
+          await refreshPeople();
+          mapView.reload();
+          dialog.close();
+        } catch (error) {
+          statusLine.className = "error";
+          statusLine.textContent = plain(error);
+        } finally {
+          photoUpload.setBusy(false);
+        }
+      });
+      dialog.addEventListener("close", () => dialog.remove());
+      document.body.append(dialog);
+      dialog.showModal();
+    }
+
+    // Coverage controls shared by the create form and each edit form (Android
+    // PublicCellCreateOrEditFragment + AreaGeocoder): legacy 50-mile disk,
+    // explicit circle radius, or a jurisdiction boundary looked up at
+    // Nominatim (© OpenStreetMap contributors).
+    function buildCoverageEditor(cell) {
+      const wrap = document.createElement("div");
+      wrap.className = "coverage-editor";
+      const modeLabel = document.createElement("label");
+      modeLabel.append("Coverage ");
+      const mode = document.createElement("select");
+      mode.append(
+        new Option("Legacy (50 miles)", ""),
+        new Option("Circle radius", "circle"),
+        new Option("Area (jurisdiction)", "area"),
+      );
+      modeLabel.append(mode);
+      wrap.append(modeLabel);
+      const circleBox = document.createElement("div");
+      const radiusInput = document.createElement("input");
+      radiusInput.type = "number";
+      radiusInput.min = "0.1";
+      radiusInput.step = "any";
+      const radiusLabel = document.createElement("label");
+      radiusLabel.append("Radius (km) ", radiusInput);
+      circleBox.append(radiusLabel);
+      wrap.append(circleBox);
+      const areaBox = document.createElement("div");
+      const areaInput = document.createElement("input");
+      areaInput.placeholder = "Anne Arundel County, MD";
+      const areaLabel = document.createElement("label");
+      areaLabel.append("Area name ", areaInput);
+      const lookup = document.createElement("button");
+      lookup.type = "button";
+      lookup.textContent = "Look up boundary";
+      const candidates = document.createElement("select");
+      candidates.hidden = true;
+      const summary = document.createElement("p");
+      summary.className = "muted";
+      areaBox.append(areaLabel, lookup, candidates, summary);
+      wrap.append(areaBox);
+      let picked = null;
+      function sync() {
+        circleBox.hidden = mode.value !== "circle";
+        areaBox.hidden = mode.value !== "area";
+      }
+      mode.addEventListener("change", () => {
+        picked = null;
+        summary.textContent = "";
+        candidates.hidden = true;
+        sync();
+      });
+      areaInput.addEventListener("input", () => {
+        picked = null;
+        summary.textContent = "";
+        candidates.hidden = true;
+      });
+      lookup.addEventListener("click", async () => {
+        const query = areaInput.value.trim();
+        if (!query) {
+          summary.textContent = "Enter an area name first.";
+          return;
+        }
+        lookup.disabled = true;
+        summary.textContent = "Looking up…";
+        try {
+          const results = await searchAreas(query);
+          lookup.disabled = false;
+          if (!results.length) {
+            summary.textContent = "No match at OpenStreetMap.";
+            return;
+          }
+          candidates.replaceChildren();
+          results.forEach((result, index) => candidates.append(new Option(result.summary(), String(index))));
+          candidates.hidden = false;
+          picked = results[0];
+          summary.textContent = picked.summary();
+          candidates.addEventListener("change", () => {
+            picked = results[Number(candidates.value)] || results[0];
+            summary.textContent = picked.summary();
+          });
+        } catch (error) {
+          lookup.disabled = false;
+          summary.textContent = error.message || "Lookup failed.";
+        }
+      });
+      // Prefill from the saved cell.
+      mode.value = cell?.coverage === "circle" || cell?.coverage === "area" ? cell.coverage : "";
+      if (cell?.radiusMeters > 0) radiusInput.value = String(Math.round((cell.radiusMeters / 1000) * 100) / 100);
+      if (cell?.areaName) areaInput.value = cell.areaName;
+      if (cell?.coverage === "area") {
+        picked = {
+          ring: Array.isArray(cell.bounds) ? cell.bounds : null,
+          radiusMeters: Number(cell.radiusMeters) || 0,
+          summary: () => cell.areaName || "Saved area",
+        };
+        if (cell.areaName) summary.textContent = `${cell.areaName} (saved)`;
+      }
+      sync();
+      return {
+        node: wrap,
+        collect() {
+          if (mode.value === "circle") {
+            return { mode: "circle", radiusMeters: Number(radiusInput.value) * 1000 };
+          }
+          if (mode.value === "area") {
+            const bounds = picked?.ring && picked.ring.length >= 3 ? picked.ring : null;
+            return {
+              mode: "area",
+              areaName: areaInput.value.trim(),
+              bounds,
+              radiusMeters: bounds ? undefined : picked?.radiusMeters,
+            };
+          }
+          return null; // legacy: no coverage fields at all
+        },
+      };
+    }
+
+    function showPanel(name) {
+      if (!panels[name]) return;
+      for (const [key, panel] of Object.entries(panels)) panel.hidden = key !== name;
+      for (const button of document.querySelectorAll("[data-panel]")) {
+        button.setAttribute("aria-current", button.dataset.panel === name || (name === "account" && button.dataset.panel === "profile") ? "true" : "false");
+      }
+      if (name === "map") mapView.show();
+      else mapView.hide();
+    }
+    for (const button of document.querySelectorAll("[data-panel]")) {
+      button.addEventListener("click", () => {
+        showPanel(button.dataset.panel);
+        if (button.dataset.panel === "media") refreshMedia().catch(() => {});
+        if (narrow.matches) { setSidebar(false); toggle.focus(); }
+      });
+    }
+    showPanel("alerts");
+    const appearance = document.querySelector("#appearance");
+    const deviceTheme = matchMedia("(prefers-color-scheme: dark)");
+    appearance.value = localStorage.getItem("cell411-web-appearance") || "system";
+    if (!appearance.value) appearance.value = "system";
+    function applyAppearance() {
+      document.documentElement.dataset.theme = appearance.value === "system" ? (deviceTheme.matches ? "dark" : "light") : appearance.value;
+    }
+    appearance.addEventListener("change", () => { localStorage.setItem("cell411-web-appearance", appearance.value); applyAppearance(); });
+    deviceTheme.addEventListener("change", applyAppearance);
+    applyAppearance();
+    const metric = document.querySelector("#metric");
+    metric.value = localStorage.getItem("cell411-web-metric") || "kms";
+    metric.addEventListener("change", () => {
+      localStorage.setItem("cell411-web-metric", metric.value);
+      mapView.reload();
+    });
+    const createAlertButton = document.querySelector("#create-alert");
+    const alertFormEl = document.querySelector("#alert");
+    createAlertButton.addEventListener("click", () => {
+      alertFormEl.hidden = false;
+      createAlertButton.hidden = true;
+      alertFormEl.querySelector("select")?.focus();
+    });
+
+    let session = null;
+    let cells = [];
+    let friends = [];
+    let friendIds = new Set();
+    let pendingIds = new Set();
+    let searchResults = [];
+    let searchRan = false;
+    let publicCells = [];
+    let cellRequests = [];
+    let publicSearchResults = [];
+    let publicSearchRan = false;
+    let latestGraph = { objs: {}, rels: {} };
+    let profile = null;
+    let unsubscribe = () => {};
+    let position = { latitude: 42.3314, longitude: -83.0458, source: "fallback Detroit point" };
+
+    for (const type of PROBLEM_TYPES) {
+      const option = document.createElement("option");
+      option.value = type;
+      option.textContent = type;
+      if (type === "General") option.selected = true;
+      problemType.append(option);
+    }
+    for (const type of BLOOD_TYPES) bloodType.append(new Option(type, type));
+    for (const [value, label] of PUBLIC_CELL_CATEGORIES) {
+      document.querySelector("#public-category").append(new Option(label, value));
+    }
+
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition((pos) => {
+        position = { latitude: pos.coords.latitude, longitude: pos.coords.longitude, source: "this browser" };
+        showLocation();
+      }, showLocation, { enableHighAccuracy: false, timeout: 8000 });
+    } else showLocation();
+
+    function showLocation() {
+      const saved = profile?.location;
+      const where = saved ? `${saved.latitude.toFixed(5)}, ${saved.longitude.toFixed(5)}` : "not saved";
+      locationLabel.textContent = `Alert will use saved location (${where}). Browser fix (${position.source}): ${position.latitude.toFixed(5)}, ${position.longitude.toFixed(5)}.`;
+    }
+
+    const KM_PER_MI = 1.609344;
+    function radiusDisplay(km) {
+      const value = metric.value === "miles" ? km / KM_PER_MI : km;
+      return Math.round(value * 100) / 100;
+    }
+    function radiusToKm(value) {
+      return metric.value === "miles" ? value * KM_PER_MI : value;
+    }
+    function syncRadiusUnits() {
+      const miles = metric.value === "miles";
+      document.querySelector("#patrol-radius-unit").textContent = miles ? "mi" : "km";
+      patrolForm.radiusKm.min = miles ? "0.62" : "1";
+      patrolForm.radiusKm.max = miles ? "248.55" : "400";
+    }
+    let metricBefore = metric.value;
+    metric.addEventListener("change", () => {
+      const typed = Number(patrolForm.radiusKm.value);
+      const km = metricBefore === "miles" ? typed * KM_PER_MI : typed;
+      metricBefore = metric.value;
+      syncRadiusUnits();
+      if (typed > 0) patrolForm.radiusKm.value = radiusDisplay(km);
+    });
+
+    function fillPatrolForm() {
+      syncRadiusUnits();
+      patrolForm.patrolMode.checked = Boolean(profile?.patrolMode);
+      patrolForm.radiusKm.value = radiusDisplay(profile?.patrolRadiusKm || 80.4672);
+      const point = profile?.location;
+      if (point && patrolForm.latitude.value === "" && patrolForm.longitude.value === "") {
+        patrolForm.latitude.value = point.latitude;
+        patrolForm.longitude.value = point.longitude;
+      }
+      if (patrolForm.latitude.value === "") patrolForm.latitude.value = position.latitude;
+      if (patrolForm.longitude.value === "") patrolForm.longitude.value = position.longitude;
+      showLocation();
+    }
+
+    function saveSession(next) {
+      session = next;
+      if (next) localStorage.setItem("cell411-web-session", JSON.stringify(next));
+      else localStorage.removeItem("cell411-web-session");
+    }
+
+    // Signup bot check: reCAPTCHA v2 rendered on first signup attempt.
+    const RECAPTCHA_SITE_KEY = "6LfecTcuAAAAAKKj1T0FrDJMUTG5f1fA6u0U2mwc";
+    let captchaToken = "";
+    let captchaRendered = false;
+    function renderSignupCaptcha() {
+      if (captchaRendered || !window.__captchaApiReady || !window.grecaptcha) return;
+      captchaRendered = true;
+      document.querySelector("#signup-captcha").hidden = false;
+      grecaptcha.render("signup-recaptcha", {
+        sitekey: RECAPTCHA_SITE_KEY,
+        callback: (token) => { captchaToken = token; accountStatus.textContent = ""; },
+        "expired-callback": () => { captchaToken = ""; },
+        "error-callback": () => { captchaToken = ""; }
+      });
+    }
+    window.__renderSignupCaptcha = renderSignupCaptcha;
+
+    accountForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const data = new FormData(accountForm);
+      const action = event.submitter?.value || "login";
+      accountStatus.className = "muted";
+      if (action === "signup" && !captchaToken) {
+        renderSignupCaptcha();
+        accountStatus.textContent = "Complete the check below, then press Sign up again.";
+        return;
+      }
+      accountStatus.textContent = action === "signup" ? "Creating account…" : "Logging in…";
+      emailUnverified.hidden = true;
+      const email = String(data.get("email") || "").trim();
+      const password = data.get("password");
+      try {
+        if (action === "signup") {
+          await signUp(config, { email, password, captchaToken });
+          signupEmail = email;
+          emailVerifyAddress.textContent = email;
+          emailVerifyStatus.textContent = "";
+          emailVerifyStatus.className = "muted";
+          accountStatus.textContent = "";
+          accountForm.hidden = true;
+          emailVerify.hidden = false;
+          return;
+        }
+        const next = await logIn(config, { email, password });
+        saveSession(next);
+        accountStatus.textContent = "";
+        await showApp();
+      } catch (error) {
+        accountStatus.className = "error";
+        if (isEmailNotVerifiedError(error)) {
+          accountStatus.textContent = "Your email is not confirmed yet. Check your inbox (and spam folder) for the confirmation link.";
+          emailUnverified.hidden = false;
+        } else {
+          emailUnverified.hidden = true;
+          accountStatus.textContent = error.message;
+        }
+      }
+    });
+
+    // Email confirmation UX: after signup the account is unusable until the
+    // user activates it via the emailed link, and an unverified login gets a
+    // resend affordance. The cloud function always "succeeds" (it is
+    // rate-limited server-side); its message text is shown to the user.
+    let signupEmail = "";
+    async function resendConfirmation(email, status) {
+      status.className = "muted";
+      status.textContent = "Sending…";
+      try {
+        const result = await resendVerification(config, email);
+        status.textContent = result.message || "Confirmation email sent.";
+      } catch (error) {
+        status.className = "error";
+        status.textContent = error.message;
+      }
+    }
+    document.querySelector("#email-verify-resend").addEventListener("click", () => {
+      resendConfirmation(signupEmail, emailVerifyStatus);
+    });
+    document.querySelector("#email-verify-back").addEventListener("click", () => {
+      emailVerify.hidden = true;
+      accountForm.hidden = false;
+      accountStatus.textContent = "";
+      accountForm.password.value = "";
+      accountForm.email.focus();
+    });
+    document.querySelector("#email-unverified-resend").addEventListener("click", () => {
+      resendConfirmation(String(accountForm.email.value || "").trim(), emailUnverifiedStatus);
+    });
+
+    function showAvatar(url) {
+      const avatar = document.querySelector("#profile-avatar");
+      if (typeof url === "string" && /^https?:\/\//.test(url)) {
+        avatar.src = url;
+        avatar.hidden = false;
+      } else {
+        avatar.hidden = true;
+        avatar.removeAttribute("src");
+      }
+    }
+
+    let profileBaseline = "";
+    function shareEnabled() {
+      return localStorage.getItem("cell411-web-autoShare") !== "off";
+    }
+    function profileSnapshot() {
+      return JSON.stringify([profileForm.consented.checked, PROFILE_FIELDS.map((key) => profileForm[key].value), profileForm.autoShare.checked]);
+    }
+    function updateShareControls() {
+      document.querySelector("#send-location").hidden = profileForm.autoShare.checked;
+    }
+
+    function fillProfileForm() {
+      profileForm.consented.checked = Boolean(profile?.consented);
+      for (const key of PROFILE_FIELDS) {
+        profileForm[key].value = profile?.[key] || (key === "bloodType" ? "?" : "");
+      }
+      profileForm.autoShare.checked = shareEnabled();
+      updateShareControls();
+      showAvatar(fileUrl(profile?.avatar));
+      renderProfile();
+      profileBaseline = profileSnapshot();
+    }
+
+    profileForm.autoShare.addEventListener("change", () => {
+      localStorage.setItem("cell411-web-autoShare", profileForm.autoShare.checked ? "on" : "off");
+      updateShareControls();
+    });
+    document.querySelector("#send-location").addEventListener("click", () => {
+      const status = document.querySelector("#profile-status");
+      if (!navigator.geolocation) return;
+      status.className = "muted";
+      status.textContent = "Getting this browser's location…";
+      navigator.geolocation.getCurrentPosition(async (pos) => {
+        try {
+          profile = await saveUser(config, session, { latitude: pos.coords.latitude, longitude: pos.coords.longitude });
+          position = { latitude: pos.coords.latitude, longitude: pos.coords.longitude, source: "this browser" };
+          fillPatrolForm();
+          status.textContent = "Location sent.";
+        } catch (error) {
+          status.className = "error";
+          status.textContent = error.message;
+        }
+      }, () => {
+        status.className = "error";
+        status.textContent = "Location unavailable — allow location access and try again.";
+      }, { enableHighAccuracy: true, timeout: 10000 });
+    });
+    document.querySelector("#profile-cancel").addEventListener("click", () => {
+      if (profileSnapshot() !== profileBaseline && !confirm("Leave without saving this profile?")) return;
+      fillProfileForm();
+      showPanel("profile");
+    });
+    // Auto location share: Android's LocationShareControl foreground service
+    // (~60s cadence). The web analogue runs only while this page is open and
+    // the toggle (Location.autoShare's twin) is on.
+    setInterval(() => {
+      if (!session || !shareEnabled() || document.hidden || !navigator.geolocation) return;
+      navigator.geolocation.getCurrentPosition(async (pos) => {
+        try {
+          profile = await saveUser(config, session, { latitude: pos.coords.latitude, longitude: pos.coords.longitude });
+          position = { latitude: pos.coords.latitude, longitude: pos.coords.longitude, source: "this browser" };
+        } catch { /* transient; the next tick retries */ }
+      }, () => {}, { enableHighAccuracy: false, timeout: 10000, maximumAge: 30000 });
+    }, 60000);
+
+    function renderProfile() {
+      const name = [profile?.firstName, profile?.lastName].filter(Boolean).join(" ") || "My Profile";
+      document.querySelector("#profile-name").textContent = name;
+      document.querySelector("#sidebar-name").textContent = name;
+      const avatar = document.querySelector("#profile-view-avatar");
+      const url = fileUrl(profile?.avatar);
+      avatar.hidden = !(typeof url === "string" && /^https?:\/\//.test(url));
+      if (!avatar.hidden) avatar.src = url;
+      else avatar.removeAttribute("src");
+      const details = document.querySelector("#profile-details");
+      details.replaceChildren();
+      const labels = { email: "Email", mobileNumber: "Mobile", bloodType: "Blood type", emergencyContactName: "Emergency contact", emergencyContactNumber: "Emergency number", allergies: "Allergies", otherMedicalConditions: "Other medical conditions" };
+      for (const [key, label] of Object.entries(labels)) {
+        const dt = document.createElement("dt"), dd = document.createElement("dd");
+        dt.textContent = label;
+        dd.textContent = profile?.[key] && profile[key] !== "?" ? profile[key] : "Not provided";
+        details.append(dt, dd);
+      }
+    }
+
+    // Only an explicitly accepted, bounded editor output may reach an upload API.
+    function bindPhotoUpload(input, { avatar = false, title = "", readyText = "" } = {}) {
+      const form = input.form;
+      const preview = document.createElement("img");
+      preview.className = "upload-draft"; preview.alt = "Selected photo preview"; preview.hidden = true;
+      const status = document.createElement("p");
+      status.className = "muted"; status.setAttribute("role", "status");
+      status.setAttribute("aria-live", "polite");
+      const remove = document.createElement("button");
+      remove.type = "button"; remove.className = "secondary";
+      remove.textContent = "Remove selected photo"; remove.hidden = true;
+      const captureInput = document.createElement("input");
+      captureInput.type = "file";
+      captureInput.accept = "image/*";
+      captureInput.setAttribute("capture", "environment");
+      captureInput.hidden = true;
+      captureInput.setAttribute("aria-hidden", "true");
+      const takeButton = document.createElement("button");
+      takeButton.type = "button"; takeButton.className = "capture-btn";
+      takeButton.textContent = "Take photo";
+      const deviceButton = document.createElement("button");
+      deviceButton.type = "button"; deviceButton.className = "capture-btn";
+      deviceButton.textContent = "Device camera";
+      const captureRow = document.createElement("div");
+      captureRow.className = "capture-row";
+      captureRow.append(takeButton, deviceButton, captureInput);
+      const captureNote = document.createElement("span");
+      captureNote.className = "muted";
+      const captureSave = document.createElement("button");
+      captureSave.type = "button"; captureSave.className = "save-device";
+      captureSave.textContent = "Save capture to your device";
+      const captureDismiss = document.createElement("button");
+      captureDismiss.type = "button"; captureDismiss.className = "capture-btn";
+      captureDismiss.textContent = "Dismiss";
+      const captureBar = document.createElement("div");
+      captureBar.className = "capture-bar"; captureBar.hidden = true;
+      captureBar.append(captureSave, captureDismiss, captureNote);
+      input.closest("label").after(captureRow, preview, status, remove, captureBar);
+      let blob = null, url = null, editing = false, busy = false, captureFile = null;
+      function updateControls() {
+        const off = editing || busy;
+        input.disabled = off;
+        remove.disabled = off;
+        takeButton.disabled = off;
+        deviceButton.disabled = off;
+        captureInput.disabled = off;
+        for (const button of form.querySelectorAll('button[type="submit"]')) button.disabled = off;
+      }
+      function clear() {
+        blob = null; input.value = "";
+        if (url) URL.revokeObjectURL(url);
+        url = null; preview.removeAttribute("src"); preview.hidden = true; remove.hidden = true;
+        status.textContent = "";
+      }
+      remove.addEventListener("click", clear);
+      function clearCapture() {
+        captureFile = null;
+        captureBar.hidden = true;
+        captureSave.disabled = false;
+        captureSave.textContent = "Save capture to your device";
+        captureNote.textContent = "";
+      }
+      // Local-media duty for camera captures (docs/web-media.md): never silent.
+      // With the opt-in keep toggle on, the raw capture is kept in this browser;
+      // otherwise an explicit Save to your device stays available until dismissed.
+      function showCaptureBar(file) {
+        captureFile = file;
+        captureBar.hidden = false;
+        captureSave.disabled = false;
+        captureSave.textContent = "Save capture to your device";
+        if (keepEnabled()) {
+          captureNote.textContent = "Keeping this capture in this browser…";
+          keepMedia({ kind: "photo", name: captureName(file), type: file.type || "image/jpeg", blob: file })
+            .then(() => {
+              captureNote.textContent = "Capture kept in this browser — see the Media screen.";
+              refreshMediaSoon();
+            })
+            .catch((error) => { captureNote.textContent = error.message; });
+        } else {
+          captureNote.textContent = "This capture is not stored in this browser. Save it to your device to keep it.";
+        }
+      }
+      captureSave.addEventListener("click", async () => {
+        if (!captureFile) return;
+        captureSave.disabled = true;
+        try {
+          const how = await saveToDevice(captureFile, captureName(captureFile));
+          if (how === "canceled") { captureSave.disabled = false; return; }
+          captureSave.textContent = "Capture saved to your device";
+          captureNote.textContent = keepEnabled()
+            ? "Saved to your device, and kept in this browser."
+            : "Saved to your device.";
+        } catch (error) {
+          captureSave.disabled = false;
+          captureNote.textContent = error.message || "Could not save the capture.";
+        }
+      });
+      captureDismiss.addEventListener("click", clearCapture);
+      async function useFile(file, { camera = false } = {}) {
+        if (!file || editing || busy) return;
+        clear();
+        if (!camera) clearCapture();
+        editing = true; updateControls();
+        if (camera) showCaptureBar(file);
+        status.className = "muted"; status.textContent = "Editing photo…";
+        try {
+          const edited = await editPhoto(file, { avatar, title });
+          if (edited) {
+            blob = edited; url = URL.createObjectURL(blob);
+            preview.src = url; preview.hidden = false; remove.hidden = false;
+            status.textContent = readyText || (avatar ? "Photo ready. Save profile to upload it." : "Photo ready. Send to upload it.");
+          } else status.textContent = "Photo selection canceled. Nothing uploaded.";
+        } catch (error) {
+          status.className = "error"; status.textContent = error.message;
+        } finally { editing = false; updateControls(); if (input.isConnected) input.focus(); }
+      }
+      input.addEventListener("change", async () => {
+        const file = input.files[0];
+        if (!file || editing || busy) return;
+        await useFile(file);
+      });
+      takeButton.addEventListener("click", async () => {
+        if (editing || busy) return;
+        takeButton.disabled = true;
+        try {
+          const file = await takePhoto();
+          if (file) await useFile(file, { camera: true });
+        } catch (error) {
+          status.className = "error"; status.textContent = error.message;
+        } finally { updateControls(); }
+      });
+      deviceButton.addEventListener("click", () => { if (!editing && !busy) captureInput.click(); });
+      captureInput.addEventListener("change", () => {
+        const file = captureInput.files[0];
+        captureInput.value = "";
+        if (file) useFile(file, { camera: true });
+      });
+      return { get blob() { return blob; }, get blocked() { return editing || busy; }, clear, reset() { clear(); clearCapture(); }, setBusy(value) { busy = value; updateControls(); } };
+    }
+    const profileUpload = bindPhotoUpload(profileForm.avatarFile, { avatar: true });
+    const chatUpload = bindPhotoUpload(document.querySelector('#chat-send input[name="photo"]'));
+    const alertUpload = bindPhotoUpload(document.querySelector('#alert input[name="photo"]'));
+    const cellPhotoUpload = bindPhotoUpload(publicForm.cellPhoto, {
+      avatar: true,
+      title: "Edit cell photo",
+      readyText: "Photo ready. Create the cell to upload it.",
+    });
+    const newCoverage = buildCoverageEditor(null);
+    document.querySelector("#new-coverage").append(newCoverage.node);
+    function captureName(file) {
+      const known = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/heic": "heic", "image/heif": "heif" };
+      return `photo-${Date.now()}.${known[file.type] || "jpg"}`;
+    }
+    let pendingAlert = null;
+
+    function blobBase64(blob) {
+      return blob.arrayBuffer().then((buffer) => {
+        let binary = "";
+        for (const byte of new Uint8Array(buffer)) binary += String.fromCharCode(byte);
+        return btoa(binary);
+      });
+    }
+
+    document.querySelector("#sidebar-logout").addEventListener("click", () => document.querySelector("#logout").click());
+    document.querySelector("#logout").addEventListener("click", async () => {
+      try { await logOut(config, session); } catch { /* drop the local session either way */ }
+      clearInterval(chatTimer);
+      unsubscribe();
+      saveSession(null);
+      profileUpload.reset(); chatUpload.reset(); alertUpload.reset(); pendingAlert = null;
+      if (whipSession || liveStream) stopLive().catch(() => {});
+      closeChat();
+      chatRoom.hidden = true;
+      showPanel("alerts");
+      setSidebar(!narrow.matches);
+      app.hidden = true;
+      emailVerify.hidden = true;
+      emailUnverified.hidden = true;
+      accountForm.hidden = false;
+    });
+
+    profileForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      if (profileUpload.blocked) return;
+      profileUpload.setBusy(true);
+      profileStatus.className = "muted";
+      profileStatus.textContent = "Saving…";
+      const data = Object.fromEntries(PROFILE_FIELDS.map((key) => [key, profileForm[key].value]));
+      const photo = profileUpload.blob;
+      try {
+        profile = await saveUser(config, session, { consented: profileForm.consented.checked, profile: data });
+        if (photo) {
+          profile = { ...profile, avatar: await saveProfileImage(config, session, await blobBase64(photo)) };
+          profileUpload.clear();
+        }
+        session = { ...session, email: profile.email || session.email };
+        saveSession(session);
+        document.querySelector("#who").textContent = session.email || session.username;
+        fillProfileForm();
+        profileStatus.textContent = profile.consented ? "Profile saved." : "Profile saved. Consent is still off.";
+        showPanel("profile"); // Save & Close: leave the editor like Android
+      } catch (error) {
+        profileStatus.className = "error";
+        profileStatus.textContent = error.message;
+      } finally { profileUpload.setBusy(false); }
+    });
+
+    document.querySelector("#password").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const form = event.currentTarget;
+      const status = document.querySelector("#password-status");
+      status.className = "muted";
+      status.textContent = "Changing password…";
+      try {
+        await changePassword(config, session, new FormData(form).get("password"));
+        form.reset();
+        status.textContent = "Password changed. Use it the next time you log in.";
+      } catch (error) {
+        status.className = "error";
+        status.textContent = error.message;
+      }
+    });
+
+    document.querySelector("#delete-account").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const status = document.querySelector("#delete-status");
+      if (!confirm("Delete this Cell411 account? This cannot be undone.")) return;
+      status.className = "muted";
+      status.textContent = "Deleting…";
+      try {
+        await deleteAccount(config, session);
+        clearInterval(chatTimer);
+        unsubscribe();
+        saveSession(null);
+        app.hidden = true;
+        emailVerify.hidden = true;
+        emailUnverified.hidden = true;
+        accountForm.hidden = false;
+        accountStatus.textContent = "Account deleted.";
+      } catch (error) {
+        status.className = "error";
+        status.textContent = error.message;
+      }
+    });
+
+    document.querySelector("#alert").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      if (alertUpload.blocked) return;
+      alertUpload.setBusy(true);
+      const status = document.querySelector("#send-status");
+      const data = new FormData(event.currentTarget);
+      const audience = [...audienceList.querySelectorAll("input:checked")].map((input) => input.value);
+      status.className = "muted";
+      status.textContent = "Sending…";
+      try {
+        const payload = {
+          problemType: data.get("problemType"),
+          note: String(data.get("note") || ""),
+          audience,
+          latitude: Number(patrolForm.latitude.value),
+          longitude: Number(patrolForm.longitude.value),
+          imageData: alertUpload.blob ? await blobBase64(alertUpload.blob) : undefined,
+        };
+        const signature = JSON.stringify(payload);
+        if (!pendingAlert || pendingAlert.signature !== signature) pendingAlert = { signature, alertId: crypto.randomUUID() };
+        const result = await sendAlert(config, session, { ...payload, alertId: pendingAlert.alertId });
+        pendingAlert = null; alertUpload.clear();
+        status.textContent = `Sent ${result.alertId} to ${result.count} recipient(s).`;
+        await refreshAlerts();
+        await refreshChats();
+      } catch (error) {
+        status.className = "error";
+        status.textContent = error.message;
+      } finally { alertUpload.setBusy(false); }
+    });
+
+    function audienceItem(value, text, checked) {
+      const item = document.createElement("li");
+      const label = document.createElement("label");
+      const input = document.createElement("input");
+      input.type = "checkbox";
+      input.value = value;
+      input.checked = checked;
+      label.append(input, document.createTextNode(` ${text}`));
+      item.append(label);
+      return item;
+    }
+
+    let audienceReady = false;
+    function renderAudience() {
+      const previous = audienceReady
+        ? new Set([...audienceList.querySelectorAll("input:checked")].map((input) => input.value))
+        : new Set(["global"]);
+      audienceList.replaceChildren();
+      for (const [value, text] of AUDIENCE_KEYS) audienceList.append(audienceItem(value, text, previous.has(value)));
+      for (const cell of cells) audienceList.append(audienceItem(cell.objectId, cell.name || cell.objectId, previous.has(cell.objectId)));
+      for (const cell of publicCells) audienceList.append(audienceItem(cell.objectId, `${cell.name || cell.objectId} (public)`, previous.has(cell.objectId)));
+      audienceReady = true;
+    }
+
+    document.querySelector("#use-browser").addEventListener("click", () => {
+      if (!navigator.geolocation) {
+        patrolStatus.textContent = "This browser has no location.";
+        return;
+      }
+      navigator.geolocation.getCurrentPosition((pos) => {
+        position = { latitude: pos.coords.latitude, longitude: pos.coords.longitude, source: "this browser" };
+        patrolForm.latitude.value = position.latitude;
+        patrolForm.longitude.value = position.longitude;
+        showLocation();
+      }, () => {
+        patrolStatus.className = "error";
+        patrolStatus.textContent = "Browser location was denied. Enter coordinates manually.";
+      });
+    });
+
+    patrolForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      patrolStatus.className = "muted";
+      patrolStatus.textContent = "Saving…";
+      try {
+        profile = await saveUser(config, session, {
+          patrolMode: patrolForm.patrolMode.checked,
+          patrolRadiusKm: radiusToKm(Number(patrolForm.radiusKm.value)),
+          latitude: Number(patrolForm.latitude.value),
+          longitude: Number(patrolForm.longitude.value),
+        });
+        position = { latitude: profile.location.latitude, longitude: profile.location.longitude, source: "saved" };
+        fillPatrolForm();
+        patrolStatus.textContent = profile.patrolMode ? "Patrol mode on. Nearby global alerts can reach this account." : "Patrol mode off. This account will not receive global alerts.";
+      } catch (error) {
+        patrolStatus.className = "error";
+        patrolStatus.textContent = error.message;
+      }
+    });
+
+    function personLabel(user) {
+      const name = [user.firstName, user.lastName].filter(Boolean).join(" ");
+      return name || user.objectId;
+    }
+
+    function emptyItem(text) {
+      return Object.assign(document.createElement("li"), { textContent: text });
+    }
+
+    function ownsCell(cell) {
+      return cell.owner?.objectId === session.objectId;
+    }
+
+    async function reloadCells(message) {
+      cells = await listCells(config, session);
+      await refreshPeople();
+      renderAudience();
+      if (message) cellStatus.textContent = message;
+    }
+
+    document.querySelector("#new-cell").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const form = event.currentTarget;
+      const name = new FormData(form).get("name");
+      cellStatus.className = "muted";
+      cellStatus.textContent = "Creating…";
+      try {
+        await createPrivateCell(config, session, name, cells);
+        form.reset();
+        await reloadCells("Cell created.");
+      } catch (error) {
+        cellStatus.className = "error";
+        cellStatus.textContent = error.message;
+      }
+    });
+
+    function renderCells(graph) {
+      cellAdmin.replaceChildren();
+      for (const cell of cells) {
+        const item = document.createElement("li");
+        const title = document.createElement("strong");
+        title.textContent = cell.name || cell.objectId;
+        const owned = ownsCell(cell);
+        const members = cellMembersFromGraph(graph, cell.objectId);
+        const memberIds = new Set(members.map((person) => person.objectId));
+        item.append(title);
+        if (!owned) {
+          const memberList = document.createElement("ul");
+          for (const person of members) memberList.append(emptyItem(personLabel(person)));
+          if (!members.length) memberList.append(emptyItem("No members."));
+          item.append(memberList);
+          cellAdmin.append(item);
+          continue;
+        }
+        if (privateCellDeletable(cell)) {
+          const removeCell = document.createElement("button");
+          removeCell.type = "button";
+          removeCell.textContent = "Delete";
+          removeCell.addEventListener("click", async () => {
+            if (!confirm(`Delete ${cell.name || "this cell"}?`)) return;
+            cellStatus.className = "muted";
+            cellStatus.textContent = "Deleting…";
+            try {
+              await deletePrivateCell(config, session, cell);
+              await reloadCells("Cell deleted.");
+            } catch (error) {
+              cellStatus.className = "error";
+              cellStatus.textContent = error.message;
+            }
+          });
+          item.append(" ", removeCell);
+        }
+        const add = document.createElement("select");
+        add.append(new Option("Add a friend", ""));
+        for (const friend of friends) {
+          if (!memberIds.has(friend.objectId)) add.append(new Option(personLabel(friend), friend.objectId));
+        }
+        const addButton = document.createElement("button");
+        addButton.type = "button";
+        addButton.textContent = "Add";
+        addButton.addEventListener("click", async () => {
+          if (!add.value) return;
+          cellStatus.className = "muted";
+          cellStatus.textContent = "Adding…";
+          try {
+            await changeCellMembers(config, session, cell.objectId, { add: [add.value] });
+            await refreshPeople();
+            cellStatus.textContent = "Added. They were not asked again.";
+          } catch (error) {
+            cellStatus.className = "error";
+            cellStatus.textContent = error.message;
+          }
+        });
+        const memberList = document.createElement("ul");
+        for (const person of members) {
+          const row = document.createElement("li");
+          const remove = document.createElement("button");
+          remove.type = "button";
+          remove.textContent = "Remove";
+          remove.addEventListener("click", async () => {
+            cellStatus.className = "muted";
+            cellStatus.textContent = "Removing…";
+            try {
+              await changeCellMembers(config, session, cell.objectId, { remove: [person.objectId] });
+              await refreshPeople();
+              cellStatus.textContent = "Removed.";
+            } catch (error) {
+              cellStatus.className = "error";
+              cellStatus.textContent = error.message;
+            }
+          });
+          row.append(personLabel(person), " ", remove);
+          memberList.append(row);
+        }
+        if (!members.length) memberList.append(emptyItem("No members."));
+        item.append(" ", add, addButton, memberList);
+        cellAdmin.append(item);
+      }
+    }
+
+    function categoryLabel(value) {
+      return PUBLIC_CELL_CATEGORIES.find(([key]) => key === value)?.[1] || value || "Uncategorized";
+    }
+
+    function fillPublicLocation() {
+      const point = profile?.location || position;
+      if (publicForm.latitude.value === "") publicForm.latitude.value = point.latitude;
+      if (publicForm.longitude.value === "") publicForm.longitude.value = point.longitude;
+    }
+
+    function viewProfileButton(cell) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.textContent = "View profile";
+      button.addEventListener("click", () => openCellProfile(cell));
+      return button;
+    }
+
+    function publicAction(label, action) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.textContent = label;
+      button.addEventListener("click", async () => {
+        publicStatus.className = "muted";
+        publicStatus.textContent = "Saving…";
+        try {
+          const result = await action();
+          if (result === false) {
+            publicStatus.textContent = "";
+            return;
+          }
+          await refreshPeople();
+        } catch (error) {
+          publicStatus.className = "error";
+          publicStatus.textContent = plain(error);
+        }
+      });
+      return button;
+    }
+
+    function renderPublicSearch() {
+      if (!publicSearchRan) return;
+      publicResults.replaceChildren();
+      const pendingCellIds = new Set(cellRequests.filter((request) => request.ownerId === session.objectId).map((request) => request.cellId));
+      const joinedIds = new Set(publicCells.filter((cell) => cell.joined).map((cell) => cell.objectId));
+      for (const cell of publicSearchResults) {
+        const item = document.createElement("li");
+        const head = document.createElement("div");
+        head.className = "cell-head";
+        if (/^https?:\/\//.test(cell.image || "")) {
+          const photo = document.createElement("img");
+          photo.className = "cell-photo";
+          photo.src = cell.image;
+          photo.alt = "";
+          head.append(photo);
+        }
+        head.append(document.createTextNode(`${cell.name} · ${categoryLabel(cell.category)}`));
+        item.append(head);
+        item.append(" ", viewProfileButton({ ...cell, membership: joinedIds, pending: pendingCellIds.has(cell.objectId) }));
+        if (joinedIds.has(cell.objectId)) {
+          item.append(" ", publicAction("Leave", async () => {
+            await leavePublicCell(config, session, cell.objectId);
+            publicStatus.textContent = "Left cell.";
+          }));
+        } else if (pendingCellIds.has(cell.objectId)) {
+          item.append(" · request pending");
+          const request = cellRequests.find((entry) => entry.cellId === cell.objectId && entry.ownerId === session.objectId);
+          if (request) item.append(" ", cancelJoinButton(request));
+        } else {
+          item.append(" ", publicAction("Join", async () => {
+            await joinPublicCell(config, session, cell.objectId);
+            publicStatus.textContent = `A request has been sent to the owner of cell ${cell.name}.`;
+          }));
+        }
+        publicResults.append(item);
+      }
+      if (!publicSearchResults.length) publicResults.append(emptyItem("No match."));
+    }
+
+    function renderPublicCells() {
+      publicCellList.replaceChildren();
+      const requests = cellRequests;
+      const joinedIds = new Set(publicCells.filter((cell) => cell.joined).map((cell) => cell.objectId));
+      for (const cell of publicCells) {
+        const item = document.createElement("li");
+        const title = document.createElement("strong");
+        title.textContent = `${cell.name || cell.objectId} · ${categoryLabel(cell.category)}`;
+        const head = document.createElement("div");
+        head.className = "cell-head";
+        if (/^https?:\/\//.test(cell.image || "")) {
+          const photo = document.createElement("img");
+          photo.className = "cell-photo";
+          photo.src = cell.image;
+          photo.alt = "";
+          head.append(photo);
+        }
+        head.append(title);
+        item.append(head);
+        const covLine = document.createElement("div");
+        covLine.className = "muted";
+        covLine.textContent = coverageLabel(cell, profile?.location || position);
+        if (covLine.textContent) item.append(covLine);
+        const members = cellMembersFromGraph(latestGraph, cell.objectId, "PublicCell");
+        if (cell.owned) {
+          // Android shows owned cells as compact rows; editing lives in the
+          // cell profile so the list cannot invite mistaken edits.
+          item.append(" ", viewProfileButton({ ...cell, membership: joinedIds }));
+          item.append(" ", publicAction("Delete", async () => {
+            if (!confirm(`Delete ${cell.name || "this cell"}?`)) return false;
+            await deletePublicCell(config, session, cell.objectId);
+            publicStatus.textContent = "Cell deleted.";
+          }));
+        } else {
+          item.append(" ", viewProfileButton({ ...cell, membership: joinedIds }));
+          item.append(" ", publicAction("Leave", async () => {
+            await leavePublicCell(config, session, cell.objectId);
+            publicStatus.textContent = "Left cell.";
+          }));
+          const memberList = document.createElement("ul");
+          for (const person of members) memberList.append(emptyItem(personLabel(person)));
+          if (!members.length) memberList.append(emptyItem("No members."));
+          item.append(memberList);
+        }
+        publicCellList.append(item);
+      }
+      if (!publicCellList.children.length) publicCellList.append(emptyItem("None yet."));
+      const outgoing = requests.filter((request) => request.ownerId === session.objectId && !publicCells.some((cell) => cell.objectId === request.cellId));
+      sentCellRequests.hidden = outgoing.length === 0;
+      publicRequestList.replaceChildren();
+      for (const request of outgoing) {
+        const item = document.createElement("li");
+        const raw = latestGraph.objs?.[request.cellId] || {};
+        const cell = { ...raw, objectId: request.cellId, name: publicCellName(request.cellId), image: fileUrl(raw.image), pending: true };
+        if (/^https?:\/\//.test(cell.image)) {
+          const photo = document.createElement("img");
+          photo.className = "cell-photo";
+          photo.src = cell.image;
+          photo.alt = "";
+          item.append(photo, " ");
+        }
+        item.append(`${cell.name} · waiting for the owner`);
+        item.append(" ", viewProfileButton(cell));
+        item.append(" ", cancelJoinButton(request));
+        publicRequestList.append(item);
+      }
+    }
+
+    function publicCellName(cellId) {
+      const cell = latestGraph.objs?.[cellId];
+      const known = publicSearchResults.find((item) => item.objectId === cellId);
+      return known?.name || cell?.name || "Public cell";
+    }
+
+    function cancelJoinButton(request) {
+      return publicAction("Cancel", async () => {
+        await cancelPublicCellJoin(config, session, request.objectId);
+        publicStatus.textContent = "Request canceled.";
+      });
+    }
+
+    async function refreshPeople() {
+      const graph = await loadGraph(config, session);
+      latestGraph = graph;
+      publicCells = publicCellsFromGraph(graph, session);
+      cellRequests = cellRequestsFromGraph(graph, session);
+      friends = friendsFromGraph(graph, session);
+      friendIds = new Set(friends.map((friend) => friend.objectId));
+      friendList.replaceChildren();
+      for (const friend of friends) {
+        const item = document.createElement("li");
+        const button = document.createElement("button");
+        button.type = "button";
+        button.textContent = "Remove Friend";
+        button.addEventListener("click", () => removeFriendAction(friend.objectId));
+        item.append(personLabel(friend), " ", button);
+        friendList.append(item);
+      }
+      if (!friends.length) friendList.append(emptyItem("None yet."));
+      requestList.replaceChildren();
+      for (const request of requestsFromGraph(graph, session)) {
+        const incoming = request.sentToId === session.objectId;
+        const otherId = incoming ? request.ownerId : request.sentToId;
+        const item = document.createElement("li");
+        item.append(`${incoming ? "From" : "To"} ${personLabel(graph.objs?.[otherId] || { objectId: otherId })}`);
+        const button = document.createElement("button");
+        button.type = "button";
+        button.textContent = incoming ? "Accept" : "Cancel";
+        button.addEventListener("click", async () => {
+          friendStatus.className = "muted";
+          friendStatus.textContent = "Saving…";
+          try {
+            if (incoming) await respondToRequest(config, session, { type: "FriendApprove", objectId: request.objectId });
+            else await cancelFriendRequest(config, session, request.objectId);
+            await refreshPeople();
+            friendStatus.textContent = incoming ? "Friend added." : "Request canceled.";
+          } catch (error) {
+            friendStatus.className = "error";
+            friendStatus.textContent = error.message;
+          }
+        });
+        item.append(" ", button);
+        if (incoming) {
+          const reject = document.createElement("button");
+          reject.type = "button";
+          reject.textContent = "Decline";
+          reject.addEventListener("click", async () => {
+            try {
+              await respondToRequest(config, session, { type: "FriendReject", objectId: request.objectId });
+              await refreshPeople();
+              friendStatus.textContent = "Request declined.";
+            } catch (error) {
+              friendStatus.className = "error";
+              friendStatus.textContent = error.message;
+            }
+          });
+          item.append(" ", reject);
+        }
+        requestList.append(item);
+      }
+      if (!requestList.children.length) requestList.append(emptyItem("No pending requests."));
+      pendingIds = new Set(requestsFromGraph(graph, session).map((request) => (
+        request.sentToId === session.objectId ? request.ownerId : request.sentToId
+      )));
+      renderCells(graph);
+      renderSearchResults();
+      renderPublicCells();
+      renderPublicSearch();
+      renderAudience();
+    }
+
+    async function removeFriendAction(objectId) {
+      if (!confirm("Remove this friend?")) return;
+      friendStatus.className = "muted";
+      friendStatus.textContent = "Removing…";
+      try {
+        await removeFriend(config, session, objectId);
+        await refreshPeople();
+        friendStatus.textContent = "Friend removed.";
+      } catch (error) {
+        friendStatus.className = "error";
+        friendStatus.textContent = error.message;
+      }
+    }
+
+    function renderSearchResults() {
+      if (!searchRan) return;
+      friendResults.replaceChildren();
+      for (const user of searchResults) {
+        const item = document.createElement("li");
+        if (pendingIds.has(user.objectId) && !friendIds.has(user.objectId)) {
+          item.textContent = `${personLabel(user)} · request pending`;
+          friendResults.append(item);
+          continue;
+        }
+        const button = document.createElement("button");
+        button.type = "button";
+        const isFriend = friendIds.has(user.objectId);
+        button.textContent = isFriend ? "Remove Friend" : "Add Friend";
+        button.addEventListener("click", async () => {
+          if (isFriend) {
+            await removeFriendAction(user.objectId);
+            return;
+          }
+          friendStatus.className = "muted";
+          friendStatus.textContent = "Sending…";
+          try {
+            await sendFriendRequest(config, session, user.objectId);
+            await refreshPeople();
+            friendStatus.textContent = "Request sent.";
+          } catch (error) {
+            friendStatus.className = "error";
+            friendStatus.textContent = error.message;
+          }
+        });
+        item.append(personLabel(user), " ", button);
+        friendResults.append(item);
+      }
+      if (!searchResults.length) friendResults.append(emptyItem("No match. The other person needs a first or last name saved."));
+    }
+
+    document.querySelector("#friend-search").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      friendStatus.className = "muted";
+      friendStatus.textContent = "Searching…";
+      try {
+        searchRan = true;
+        searchResults = await searchUsers(config, session, new FormData(event.currentTarget).get("query"));
+        renderSearchResults();
+        friendStatus.textContent = `${searchResults.length} match(es).`;
+      } catch (error) {
+        friendStatus.className = "error";
+        friendStatus.textContent = error.message;
+      }
+    });
+
+    publicForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      if (cellPhotoUpload.blocked) return;
+      const data = new FormData(publicForm);
+      publicStatus.className = "muted";
+      publicStatus.textContent = "Creating…";
+      cellPhotoUpload.setBusy(true);
+      try {
+        const created = await createPublicCell(config, session, {
+          name: data.get("name"),
+          description: data.get("description"),
+          category: data.get("category"),
+          latitude: data.get("latitude"),
+          longitude: data.get("longitude"),
+          coverage: newCoverage.collect(),
+        });
+        let photoError = null;
+        if (cellPhotoUpload.blob) {
+          try {
+            await saveCellImage(config, session, created.objectId, await blobBase64(cellPhotoUpload.blob));
+          } catch (error) {
+            photoError = error;
+          }
+        }
+        const latitude = publicForm.latitude.value;
+        const longitude = publicForm.longitude.value;
+        publicForm.reset();
+        publicForm.latitude.value = latitude;
+        publicForm.longitude.value = longitude;
+        cellPhotoUpload.clear();
+        await refreshPeople();
+        if (photoError) {
+          publicStatus.className = "error";
+          publicStatus.textContent = `Cell saved, but the photo failed: ${plain(photoError)}`;
+        } else {
+          publicStatus.textContent = "Cell saved.";
+        }
+      } catch (error) {
+        publicStatus.className = "error";
+        publicStatus.textContent = plain(error);
+      } finally {
+        cellPhotoUpload.setBusy(false);
+      }
+    });
+
+    document.querySelector("#public-search").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const data = new FormData(event.currentTarget);
+      publicStatus.className = "muted";
+      publicStatus.textContent = "Searching…";
+      try {
+        const nearby = data.get("nearby") != null;
+        const point = profile?.location || position;
+        if (nearby && (point?.latitude == null || point?.longitude == null)) {
+          throw new Error("A current location is required");
+        }
+        publicSearchRan = true;
+        publicSearchResults = await searchPublicCells(config, session, {
+          text: data.get("query"),
+          latitude: nearby ? point.latitude : undefined,
+          longitude: nearby ? point.longitude : undefined,
+          miles: nearby ? 100 : undefined,
+        });
+        renderPublicSearch();
+        publicStatus.textContent = `${publicSearchResults.length} match(es).`;
+      } catch (error) {
+        publicStatus.className = "error";
+        publicStatus.textContent = plain(error);
+      }
+    });
+
+    function plain(error) {
+      const message = String(error?.message || "");
+      if (!message || message.includes("{") || message.includes("[")) return "That did not work. Please try again.";
+      return message;
+    }
+
+    function senderName(user) {
+      const name = [user?.firstName, user?.lastName].filter(Boolean).join(" ");
+      return name || "Someone";
+    }
+
+    function closeAlertDetail() {
+      openAlertId = null;
+      alertDetail.hidden = true;
+      alertDetail.replaceChildren();
+      alertsList.hidden = false;
+    }
+
+    function renderAlertDetail(alert) {
+      openAlertId = alert.objectId;
+      alertsList.hidden = true;
+      alertDetail.hidden = false;
+      alertDetail.replaceChildren();
+      const info = problemInfo(alert.problemType);
+      alertDetail.style.borderLeftColor = info.color;
+      const self = alert.owner?.objectId === session.objectId;
+      const title = document.createElement("p");
+      title.textContent = alert.forwardedBy
+        ? `${self ? "I" : senderName(alert.owner)} issued a ${info.label} alert, forwarded by ${senderName(alert.forwardedBy)}.`
+        : self
+          ? `I issued a ${info.label} 411 alert.`
+          : `${senderName(alert.owner)} issued a ${info.label} alert.`;
+      const when = alert.createdAt ? new Date(alert.createdAt).toLocaleString() : "";
+      const meta = document.createElement("p");
+      meta.className = "muted";
+      meta.textContent = [when, alert.status].filter(Boolean).join(" · ");
+      alertDetail.append(title, meta);
+      if (alert.note) {
+        const note = document.createElement("p");
+        note.textContent = alert.note;
+        alertDetail.append(note);
+      }
+      const expiration = alert.imageExpiresAt?.iso || alert.imageExpiresAt;
+      if (alert.imageExpired || (expiration && Date.parse(expiration) <= Date.now())) {
+        const expired = document.createElement("p"); expired.className = "muted";
+        expired.textContent = "Image expired"; alertDetail.append(expired);
+      } else if (typeof alert.imageData === "string" && alert.imageData.length <= 700000 && /^\/9j\/[A-Za-z0-9+/=]+$/.test(alert.imageData)) {
+        const image = document.createElement("img"); image.alt = "Alert photo";
+        image.src = "data:image/jpeg;base64," + alert.imageData;
+        image.style.cssText = "display:block;max-width:100%;max-height:70vh;object-fit:contain;margin-top:0.75rem";
+        alertDetail.append(image);
+      }
+      if (alert.problemType === "Medical" && alert.owner) {
+        const lines = [];
+        if (alert.owner.bloodType) lines.push(`Blood type: ${alert.owner.bloodType}`);
+        if (alert.owner.allergies) lines.push(`Allergies: ${alert.owner.allergies}`);
+        if (alert.owner.otherMedicalConditions) lines.push(`Other medical conditions: ${alert.owner.otherMedicalConditions}`);
+        if (lines.length) {
+          const medical = document.createElement("p");
+          medical.style.whiteSpace = "pre-line";
+          medical.textContent = lines.join("\n");
+          alertDetail.append(medical);
+        }
+      }
+      if (alert.problemType === "Photo" || alert.problemType === "Video") {
+        const media = document.createElement("p");
+        media.className = "muted";
+        media.textContent = "Photo and video actions are not available.";
+        alertDetail.append(media);
+      }
+      const point = alert.location;
+      const hasPoint = Number.isFinite(point?.latitude) && Number.isFinite(point?.longitude);
+      const place = document.createElement("p");
+      place.textContent = alert.address || (hasPoint ? `${point.latitude.toFixed(5)}, ${point.longitude.toFixed(5)}` : "Location unavailable");
+      alertDetail.append(place);
+      const actions = document.createElement("div");
+      actions.className = "actions";
+      if (!self && alert.owner?.objectId) {
+        const spam = document.createElement("button");
+        spam.type = "button";
+        spam.textContent = "Spam";
+        spam.addEventListener("click", async () => {
+          const name = senderName(alert.owner);
+          if (!confirm(`Are you sure you want to flag ${name} as a spammer?`)) return;
+          spam.disabled = true;
+          alertStatus.className = "muted";
+          alertStatus.textContent = "Flagging…";
+          try {
+            await flagUser(config, session, alert.owner.objectId);
+            alertStatus.textContent = "Blocked successfully.";
+          } catch (error) {
+            alertStatus.className = "error";
+            alertStatus.textContent = plain(error);
+          } finally {
+            spam.disabled = false;
+          }
+        });
+        actions.append(spam);
+      }
+      if (hasPoint) {
+        const directions = document.createElement("a");
+        directions.href = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${point.latitude},${point.longitude}`)}`;
+        directions.target = "_blank";
+        directions.rel = "noopener noreferrer";
+        directions.textContent = "Directions";
+        actions.append(directions);
+      }
+      const close = document.createElement("button");
+      close.type = "button";
+      close.textContent = "Close";
+      close.addEventListener("click", closeAlertDetail);
+      actions.append(close);
+      alertDetail.append(actions);
+    }
+
+    function renderAlerts(alerts) {
+      if (openAlertId) {
+        const current = alerts.find((alert) => alert.objectId === openAlertId);
+        if (current) renderAlertDetail(current);
+        else closeAlertDetail();
+      }
+      alertsList.replaceChildren();
+      for (const alert of alerts) {
+        const item = document.createElement("li");
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "alert-open";
+        const swatch = document.createElement("span");
+        swatch.className = "swatch";
+        const info = problemInfo(alert.problemType);
+        swatch.style.background = info.color;
+        const when = alert.createdAt ? new Date(alert.createdAt).toLocaleString() : "";
+        const who = alert.owner?.objectId === session.objectId ? "Me" : senderName(alert.owner);
+        const text = document.createElement("span");
+        text.textContent = [info.label, who, alert.status, when].filter(Boolean).join(" · ");
+        button.append(swatch, text);
+        button.addEventListener("click", () => {
+          alertStatus.textContent = "";
+          alertStatus.className = "muted";
+          renderAlertDetail(alert);
+        });
+        item.append(button);
+        alertsList.append(item);
+      }
+      if (!alerts.length) alertsList.append(emptyItem("None yet."));
+    }
+
+    async function refreshAlerts() {
+      renderAlerts(await listAlerts(config, session));
+    }
+
+    const chatList = document.querySelector("#chats");
+    const chatRoom = document.querySelector("#chat-room");
+    const chatTitle = document.querySelector("#chat-title");
+    const chatMessages = document.querySelector("#chat-messages");
+    const chatStatus = document.querySelector("#chat-status");
+    let openRoomId = null;
+    let closeChat = () => {};
+    document.querySelector("#chat-back").addEventListener("click", () => {
+      chatRoom.hidden = true;
+    });
+
+    function renderChatMessages(messages) {
+      chatMessages.replaceChildren();
+      for (const message of messages) {
+        const item = document.createElement("li");
+        const mine = message.ownerId === session.objectId;
+        item.className = mine ? "mine" : "theirs";
+        const who = document.createElement("span");
+        who.className = "who";
+        who.textContent = mine ? "You" : (message.ownerName || "Member");
+        const body = document.createElement("p");
+        body.textContent = message.text;
+        item.append(who);
+        if (message.text) item.append(body);
+        if (message.imageURL && /^https?:\/\//.test(message.imageURL)) {
+          const img = document.createElement("img");
+          img.src = message.imageURL;
+          img.alt = "Photo";
+          item.append(img);
+        } else if (message.imageExpired) {
+          const expired = document.createElement("p");
+          expired.textContent = "Image expired";
+          item.append(expired);
+        }
+        chatMessages.append(item);
+      }
+      if (!messages.length) chatMessages.append(emptyItem("No messages yet."));
+    }
+
+    async function refreshChatMessages() {
+      if (!openRoomId) return;
+      renderChatMessages(await listChatMessages(config, session, openRoomId));
+    }
+
+    function chatTargetLabel(cell) {
+      if (cell.owned) return cell.name || "Private cell";
+      const who = cell.ownerName || "Someone";
+      return `${who}'s ${cell.name || "cell"}`;
+    }
+
+    let chatTimer = 0;
+
+    async function refreshChats() {
+      const graph = await loadGraph(config, session);
+      const alerts = await listAlerts(config, session);
+      const targets = [
+        ...privateCellsFromGraph(graph, session).map((cell) => ({
+          label: chatTargetLabel(cell),
+          entityClass: "PrivateCell",
+          entityId: cell.objectId,
+          roomId: cell.roomId,
+        })),
+        ...publicCellsFromGraph(graph, session).map((cell) => ({
+          label: cell.name || "Public cell",
+          entityClass: "PublicCell",
+          entityId: cell.objectId,
+          roomId: cell.roomId || graph.objs?.[cell.objectId]?.chatRoom?.objectId || "",
+        })),
+        ...alerts.map((alert) => ({
+          label: problemInfo(alert.problemType).label,
+          entityClass: "Alert",
+          entityId: alert.objectId,
+          roomId: alert.chatRoom?.objectId || "",
+        })),
+      ];
+      chatList.replaceChildren();
+      const rows = targets.map((target) => {
+        const item = document.createElement("li");
+        const button = document.createElement("button");
+        button.type = "button";
+        button.textContent = target.label;
+        button.addEventListener("click", () => {
+          openChatTarget(target).catch((error) => {
+            chatStatus.className = "error";
+            chatStatus.textContent = plain(error);
+          });
+        });
+        const preview = document.createElement("div");
+        preview.className = "muted";
+        item.append(button, preview);
+        chatList.append(item);
+        return preview;
+      });
+      if (!targets.length) chatList.append(emptyItem("None yet."));
+      await Promise.all(targets.map(async (target, index) => {
+        if (!target.roomId) return;
+        try {
+          const messages = await listChatMessages(config, session, target.roomId);
+          const last = messages.at(-1);
+          if (!last) return;
+          const who = last.ownerId === session.objectId ? "You" : (last.ownerName || "Member");
+          rows[index].textContent = `${who}: ${last.text}`;
+        } catch { /* the room may not be readable yet */ }
+      }));
+      if (openRoomId) {
+        refreshChatMessages().catch((error) => {
+          chatStatus.className = "error";
+          chatStatus.textContent = plain(error);
+        });
+      }
+    }
+
+    async function openChatTarget(target) {
+      chatStatus.className = "muted";
+      chatStatus.textContent = "Opening chat\u2026";
+      const room = await ensureChatRoom(config, session, target.entityClass, target.entityId);
+      openRoomId = room.roomId;
+      chatTitle.textContent = room.name || target.label;
+      chatRoom.hidden = false;
+      showPanel("chat");
+      await refreshChatMessages();
+      closeChat();
+      const subscription = subscribeChat(config, session, room.roomId, () => {
+        refreshChatMessages().catch((error) => {
+          chatStatus.className = "error";
+          chatStatus.textContent = plain(error);
+        });
+      });
+      closeChat = subscription.close;
+      subscription.ready.catch(() => {});
+      chatStatus.textContent = "";
+    }
+
+    document.querySelector("#chat-send").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const form = event.currentTarget;
+      if (chatUpload.blocked) return;
+      chatUpload.setBusy(true);
+      const data = new FormData(form);
+      const photo = chatUpload.blob;
+      chatStatus.className = "muted";
+      chatStatus.textContent = "Sending\u2026";
+      try {
+        let image = null;
+        if (photo) image = await uploadChatImage(config, session, photo);
+        await sendChatMessage(config, session, openRoomId, data.get("text"), image);
+        chatUpload.clear();
+        form.reset();
+        await refreshChatMessages();
+        chatStatus.textContent = "";
+      } catch (error) {
+        chatStatus.className = "error";
+        chatStatus.textContent = plain(error);
+      } finally { chatUpload.setBusy(false); }
+    });
+
+    // ---- Local media screen (docs/web-media.md, docs/local-media.md) ----
+    const mediaPanel = document.querySelector("#panel-media");
+    const keepMediaToggle = document.querySelector("#keep-media");
+    const mediaQuota = document.querySelector("#media-quota");
+    const mediaPersistWarning = document.querySelector("#media-persist-warning");
+    const mediaPersistRequest = document.querySelector("#media-persist-request");
+    const mediaRecordButton = document.querySelector("#media-record");
+    const mediaList = document.querySelector("#media-list");
+    const mediaStatus = document.querySelector("#media-status");
+
+    keepMediaToggle.checked = keepEnabled();
+    keepMediaToggle.addEventListener("change", async () => {
+      setKeepEnabled(keepMediaToggle.checked);
+      mediaStatus.className = "muted";
+      if (keepMediaToggle.checked) {
+        mediaStatus.textContent = "New photos and recordings will be kept in this browser.";
+        const granted = await requestPersistence();
+        mediaStatus.textContent = granted
+          ? "New photos and recordings will be kept in this browser, and this browser promised to keep them."
+          : "New photos and recordings will be kept in this browser. This browser did not promise to keep them — save copies to your device.";
+      } else {
+        mediaStatus.textContent = "New media will not be kept in this browser — save to your device instead. Items already kept stay until you delete them.";
+      }
+      refreshMedia();
+    });
+
+    function renderMedia(items) {
+      mediaList.replaceChildren();
+      for (const item of items) {
+        const row = document.createElement("li");
+        const text = document.createElement("span");
+        text.className = "media-row-text";
+        text.textContent = `${item.kind === "video" ? "Video" : "Photo"} · ${item.name} · ${new Date(item.created).toLocaleString()} · ${humanSize(item.bytes)}`;
+        const view = document.createElement("button");
+        view.type = "button"; view.textContent = "View";
+        view.addEventListener("click", () => viewMedia(item));
+        const save = document.createElement("button");
+        save.type = "button"; save.textContent = "Save to your device";
+        save.addEventListener("click", () => saveMedia(item));
+        const share = document.createElement("button");
+        share.type = "button"; share.textContent = "Share";
+        share.addEventListener("click", () => shareMediaItem(item));
+        const remove = document.createElement("button");
+        remove.type = "button"; remove.textContent = "Delete";
+        remove.addEventListener("click", () => deleteMediaItem(item));
+        row.append(text, view, save, share, remove);
+        mediaList.append(row);
+      }
+      if (!items.length) mediaList.append(emptyItem("Nothing kept in this browser yet. Camera captures and recordings can be kept here, or saved straight to your device."));
+    }
+
+    async function refreshMedia() {
+      try {
+        const items = await listMedia();
+        renderMedia(items);
+        const status = await storageStatus();
+        const total = items.reduce((sum, item) => sum + item.bytes, 0);
+        const kept = `Kept in this browser: ${items.length} item(s), ${humanSize(total)}.`;
+        mediaQuota.textContent = status.supported && status.quota
+          ? `${kept} Storage used: ${humanSize(status.usage)} of about ${humanSize(status.quota)}.`
+          : `${kept} This browser does not report a storage limit.`;
+        const warn = (items.length > 0 || keepEnabled()) && status.persisted === false;
+        mediaPersistWarning.hidden = !warn;
+        mediaPersistRequest.hidden = !warn || !status.canRequest;
+        if (warn) mediaPersistWarning.textContent = "Your browser has not promised to keep these files. It may delete them under storage pressure — save copies to your device.";
+      } catch (error) {
+        mediaStatus.className = "error";
+        mediaStatus.textContent = error.message;
+      }
+    }
+    function refreshMediaSoon() {
+      setTimeout(() => { if (!mediaPanel.hidden) refreshMedia().catch(() => {}); }, 50);
+    }
+    // The Media list re-reads whenever the screen regains focus.
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible" && !app.hidden && !mediaPanel.hidden) refreshMedia().catch(() => {});
+    });
+    window.addEventListener("focus", () => {
+      if (!app.hidden && !mediaPanel.hidden) refreshMedia().catch(() => {});
+    });
+
+    async function viewMedia(item) {
+      try {
+        const record = await getMedia(item.id);
+        if (!record) { refreshMedia(); return; }
+        const url = URL.createObjectURL(record.blob);
+        const dialog = document.createElement("dialog");
+        dialog.className = "photo-editor";
+        const title = document.createElement("h2");
+        title.textContent = item.name;
+        const stage = document.createElement("div");
+        stage.className = "photo-editor-stage";
+        if (item.kind === "video") {
+          const videoEl = document.createElement("video");
+          videoEl.controls = true; videoEl.playsInline = true; videoEl.src = url;
+          stage.append(videoEl);
+        } else {
+          const image = document.createElement("img");
+          image.alt = item.name; image.src = url;
+          stage.append(image);
+        }
+        const actions = document.createElement("div");
+        actions.className = "photo-editor-actions";
+        const close = document.createElement("button");
+        close.type = "button"; close.textContent = "Close";
+        actions.append(close);
+        dialog.append(title, stage, actions);
+        const done = () => { URL.revokeObjectURL(url); dialog.close(); dialog.remove(); };
+        close.addEventListener("click", done);
+        dialog.addEventListener("cancel", (event) => { event.preventDefault(); done(); });
+        document.body.append(dialog);
+        dialog.showModal();
+        close.focus({ preventScroll: true });
+      } catch (error) {
+        mediaStatus.className = "error";
+        mediaStatus.textContent = error.message;
+      }
+    }
+    async function saveMedia(item) {
+      try {
+        const record = await getMedia(item.id);
+        if (!record) { refreshMedia(); return; }
+        const how = await saveToDevice(record.blob, record.name);
+        if (how === "canceled") return;
+        mediaStatus.className = "muted";
+        mediaStatus.textContent = "Saved to your device.";
+      } catch (error) {
+        mediaStatus.className = "error";
+        mediaStatus.textContent = error.message;
+      }
+    }
+    async function shareMediaItem(item) {
+      try {
+        const record = await getMedia(item.id);
+        if (!record) { refreshMedia(); return; }
+        const how = await shareMedia(record.blob, record.name);
+        mediaStatus.className = "muted";
+        if (how === "unsupported") mediaStatus.textContent = "This browser cannot share files. Use Save to your device instead.";
+        else if (how === "shared") mediaStatus.textContent = "Shared.";
+      } catch (error) {
+        mediaStatus.className = "error";
+        mediaStatus.textContent = error.message;
+      }
+    }
+    async function deleteMediaItem(item) {
+      if (!confirm(`Delete ${item.name} from this browser? Files saved to your device are not affected. Nothing is deleted remotely.`)) return;
+      try {
+        await deleteMedia(item.id);
+        mediaStatus.className = "muted";
+        mediaStatus.textContent = "Deleted from this browser.";
+        refreshMedia();
+      } catch (error) {
+        mediaStatus.className = "error";
+        mediaStatus.textContent = error.message;
+      }
+    }
+    mediaPersistRequest.addEventListener("click", async () => {
+      const granted = await requestPersistence();
+      mediaStatus.className = granted ? "muted" : "error";
+      mediaStatus.textContent = granted
+        ? "This browser promised to keep them."
+        : "The browser would not promise to keep them. Save copies to your device.";
+      refreshMedia();
+    });
+
+    async function handleRecording(file) {
+      let kept = false;
+      if (keepEnabled()) {
+        try {
+          await keepMedia({ kind: "video", name: file.name, type: file.type, blob: file });
+          kept = true;
+        } catch (error) {
+          mediaStatus.className = "error";
+          mediaStatus.textContent = error.message;
+        }
+      }
+      await finishRecording(file, { kept });
+      refreshMedia();
+    }
+    mediaRecordButton.addEventListener("click", async () => {
+      mediaRecordButton.disabled = true;
+      try {
+        const file = await recordVideo();
+        if (file) await handleRecording(file);
+      } catch (error) {
+        mediaStatus.className = "error";
+        mediaStatus.textContent = error.message;
+      } finally { mediaRecordButton.disabled = false; }
+    });
+
+    // ---- Web go-live: WHIP only, browser -> provider direct (docs/video-streaming.md) ----
+    const streamForm = document.querySelector("#stream");
+    const streamPreset = document.querySelector("#stream-preset");
+    const streamEndpoint = document.querySelector("#stream-endpoint");
+    const streamKey = document.querySelector("#stream-key");
+    const streamRemember = document.querySelector("#stream-remember");
+    const streamPreview = document.querySelector("#stream-preview");
+    const streamToggle = document.querySelector("#stream-toggle");
+    const streamRecord = document.querySelector("#stream-record");
+    const streamLiveRow = document.querySelector("#stream-live-row");
+    const streamWatch = document.querySelector("#stream-watch");
+    const streamShare = document.querySelector("#stream-share");
+    const streamStatus = document.querySelector("#stream-status");
+    const STREAM_DEST = "cell411-web-stream-destination";
+    const ODYSEE_WHIP = "https://whip.odysee.live/live"; // starting point: confirm the exact path in the Odysee live dashboard
+    let liveStream = null, whipSession = null, liveRecorder = null;
+
+    function loadDestination() {
+      let saved = null;
+      try { saved = JSON.parse(localStorage.getItem(STREAM_DEST) || "null"); } catch { saved = null; }
+      if (saved && (saved.endpoint || saved.key)) {
+        streamEndpoint.value = saved.endpoint || ODYSEE_WHIP;
+        streamKey.value = saved.key || "";
+        streamRemember.checked = true;
+        streamPreset.value = saved.endpoint === ODYSEE_WHIP ? "odysee" : "custom";
+      } else {
+        streamEndpoint.value = ODYSEE_WHIP;
+      }
+    }
+    function saveDestination() {
+      if (streamRemember.checked) {
+        localStorage.setItem(STREAM_DEST, JSON.stringify({ endpoint: streamEndpoint.value.trim(), key: streamKey.value.trim() }));
+      } else {
+        localStorage.removeItem(STREAM_DEST);
+      }
+    }
+    loadDestination();
+    streamPreset.addEventListener("change", () => {
+      if (streamPreset.value === "odysee") streamEndpoint.value = ODYSEE_WHIP;
+    });
+    streamRemember.addEventListener("change", () => {
+      saveDestination();
+      streamStatus.className = "muted";
+      streamStatus.textContent = streamRemember.checked
+        ? "Endpoint and key are remembered in this browser only. Turning this off removes them."
+        : "Endpoint and key were removed from this browser.";
+    });
+
+    function setStreamBusy(busy) {
+      streamPreset.disabled = busy;
+      streamEndpoint.disabled = busy;
+      streamKey.disabled = busy;
+      streamRemember.disabled = busy;
+      streamToggle.disabled = busy;
+    }
+
+    streamForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      if (whipSession || liveStream) return stopLive();
+      if (!whipSupported()) {
+        streamStatus.className = "error";
+        streamStatus.textContent = "This browser cannot stream video (no WebRTC). Go-live stays on the Android app here.";
+        return;
+      }
+      const endpoint = streamEndpoint.value.trim();
+      const key = streamKey.value.trim();
+      if (!/^https?:\/\//i.test(endpoint)) {
+        streamStatus.className = "error";
+        streamStatus.textContent = "Enter your provider's WHIP endpoint URL (https://…).";
+        return;
+      }
+      saveDestination();
+      streamStatus.className = "muted";
+      streamStatus.textContent = "Starting camera…";
+      setStreamBusy(true);
+      try {
+        liveStream = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 1280 }, height: { ideal: 720 } }, audio: true });
+        streamPreview.srcObject = liveStream;
+        streamPreview.hidden = false;
+        await streamPreview.play().catch(() => {});
+        streamStatus.textContent = "Connecting to your provider…";
+        whipSession = await startWhip({
+          endpoint,
+          token: key,
+          stream: liveStream,
+          onState: (state) => {
+            if (!whipSession) return;
+            streamStatus.className = "muted";
+            streamStatus.textContent = state === "connected"
+              ? "Live — video is going straight to your provider. Cell411 never touches it."
+              : `Stream state: ${state}.`;
+          },
+        });
+        streamToggle.textContent = "Stop";
+        streamRecord.hidden = false;
+        streamLiveRow.hidden = false;
+        streamStatus.className = "muted";
+        streamStatus.textContent = "Live — video is going straight to your provider. Cell411 never touches it.";
+      } catch (error) {
+        if (liveStream) for (const track of liveStream.getTracks()) track.stop();
+        liveStream = null;
+        whipSession = null;
+        streamPreview.srcObject = null;
+        streamPreview.hidden = true;
+        streamStatus.className = "error";
+        streamStatus.textContent = error.message || "Could not go live.";
+      } finally {
+        setStreamBusy(false);
+      }
+    });
+
+    async function stopLive() {
+      setStreamBusy(true);
+      streamStatus.className = "muted";
+      streamStatus.textContent = "Stopping…";
+      try {
+        if (liveRecorder) {
+          const current = liveRecorder;
+          liveRecorder = null;
+          streamRecord.textContent = "Record";
+          current.stop();
+          await current.finished.then((file) => handleRecording(file)).catch((error) => {
+            streamStatus.className = "error";
+            streamStatus.textContent = error.message;
+          });
+        }
+        if (whipSession) await whipSession.stop();
+      } finally {
+        whipSession = null;
+        if (liveStream) for (const track of liveStream.getTracks()) track.stop();
+        liveStream = null;
+        streamPreview.srcObject = null;
+        streamPreview.hidden = true;
+        streamRecord.hidden = true;
+        streamLiveRow.hidden = true;
+        streamToggle.textContent = "Go live";
+        setStreamBusy(false);
+        streamStatus.className = "muted";
+        streamStatus.textContent = "Stream stopped. Cell411 deletes nothing — anything your provider recorded follows its own rules.";
+      }
+    }
+
+    streamRecord.addEventListener("click", () => {
+      if (!liveStream) return;
+      if (!liveRecorder) {
+        try {
+          liveRecorder = startRecorder(liveStream, { prefix: "stream" });
+          streamRecord.textContent = "Stop recording";
+          streamStatus.className = "muted";
+          streamStatus.textContent = "Recording this stream on your device…";
+          liveRecorder.finished
+            .then(async (file) => { liveRecorder = null; streamRecord.textContent = "Record"; await handleRecording(file); })
+            .catch((error) => {
+              liveRecorder = null;
+              streamRecord.textContent = "Record";
+              streamStatus.className = "error";
+              streamStatus.textContent = error.message;
+            });
+        } catch (error) {
+          streamStatus.className = "error";
+          streamStatus.textContent = error.message;
+        }
+      } else {
+        liveRecorder.stop();
+      }
+    });
+
+    streamShare.addEventListener("click", async () => {
+      const url = streamWatch.value.trim();
+      if (!/^https?:\/\//i.test(url)) {
+        streamStatus.className = "error";
+        streamStatus.textContent = "Paste the watch link from your provider first.";
+        return;
+      }
+      if (typeof navigator.share === "function") {
+        try {
+          await navigator.share({ title: "Watch my Cell411 live stream", url });
+          streamStatus.className = "muted";
+          streamStatus.textContent = "Shared.";
+          return;
+        } catch (error) {
+          if (error && error.name === "AbortError") return;
+        }
+      }
+      try {
+        await navigator.clipboard.writeText(url);
+        streamStatus.className = "muted";
+        streamStatus.textContent = "Watch link copied — paste it anywhere.";
+      } catch {
+        streamStatus.className = "muted";
+        streamStatus.textContent = "This browser cannot share links automatically. Copy the link yourself.";
+      }
+    });
+
+    async function showApp() {
+      accountForm.hidden = true;
+      app.hidden = false;
+      document.querySelector("#who").textContent = session.email || session.username;
+      profile = await currentUser(config, session);
+      fillProfileForm();
+      fillPatrolForm();
+      fillPublicLocation();
+      cells = await listCells(config, session);
+      await refreshPeople();
+      renderAudience();
+      await refreshAlerts();
+      await refreshChats();
+      clearInterval(chatTimer);
+      chatTimer = setInterval(() => {
+        refreshChats().catch((error) => {
+          chatStatus.className = "error";
+          chatStatus.textContent = plain(error);
+        });
+      }, 15000);
+      unsubscribe();
+      const subscription = subscribeAlerts(config, session, (message) => {
+        if (message.op === "error") {
+          document.querySelector("#send-status").textContent = message.error || "LiveQuery error";
+          return;
+        }
+        refreshAlerts().catch((error) => {
+          document.querySelector("#send-status").textContent = error.message;
+        });
+      });
+      unsubscribe = subscription.close;
+      subscription.ready.catch(() => {});
+    }
+
+    const stored = localStorage.getItem("cell411-web-session");
+    if (stored) {
+      try {
+        session = JSON.parse(stored);
+        showApp().catch(() => saveSession(null));
+      } catch {
+        saveSession(null);
+      }
+    }
+  </script>
+</body>
+</html>

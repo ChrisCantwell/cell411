@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    >
+
+    <org.osmdroid.views.MapView
+        android:id="@+id/map_view"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        />
+
+    <!-- Same round style as the Map tab's patrol/location toggles. -->
+    <ImageView
+        android:id="@+id/img_map_recenter"
+        android:layout_width="60dp"
+        android:layout_height="60dp"
+        android:layout_alignParentEnd="true"
+        android:layout_alignParentBottom="true"
+        android:layout_marginEnd="16dp"
+        android:layout_marginBottom="25dp"
+        android:background="@drawable/img_location_center_enabled"
+        android:contentDescription="@string/map_recenter"
+        android:padding="8dp"
+        android:src="@drawable/img_loc_center"
+        />
+
+    <!-- Radius-mode cycle, top-left: green disc = radius for all cells,
+         grey disc = radius for the selected cell only. Glyph is the circle
+         + center dot + radius line from Chris's reference diagram. -->
+    <ImageView
+        android:id="@+id/img_map_radius_mode"
+        android:layout_width="60dp"
+        android:layout_height="60dp"
+        android:layout_alignParentStart="true"
+        android:layout_alignParentTop="true"
+        android:layout_marginStart="16dp"
+        android:layout_marginTop="16dp"
+        android:background="@drawable/img_location_center_enabled"
+        android:contentDescription="@string/radius_mode_toggle"
+        android:padding="8dp"
+        android:src="@drawable/ic_radius_mode"
+        />
+
+    <!-- Patrol toggle: the settings patrol icon, bottom-left. Its radius
+         ring is drawn on the map only while patrol mode is enabled. -->
+    <ImageView
+        android:id="@+id/img_map_patrol"
+        android:layout_width="60dp"
+        android:layout_height="60dp"
+        android:layout_alignParentStart="true"
+        android:layout_alignParentBottom="true"
+        android:layout_marginStart="16dp"
+        android:layout_marginBottom="25dp"
+        android:background="@drawable/img_location_center_enabled"
+        android:contentDescription="@string/patrol_mode_toggle"
+        android:padding="8dp"
+        android:src="@drawable/img_patrol_mode"
+        />
+</RelativeLayout>

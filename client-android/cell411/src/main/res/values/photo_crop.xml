@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="photo_crop_title">Crop photo</string>
+    <string name="photo_crop_hint">Drag the edges to crop. Pinch to zoom.</string>
+    <string name="photo_crop_avatar_hint">Frame your profile photo in the square. Pinch to zoom. Skip uses a centered square.</string>
+    <string name="photo_loading">Loading photo…</string>
+    <string name="photo_preparing">Preparing photo…</string>
+    <string name="photo_load_failed">Could not open that photo. Cancel and try another picture.</string>
+    <string name="photo_crop_failed">Could not prepare that photo. Please try again.</string>
+    <string name="photo_rotate">Rotate</string>
+    <string name="photo_skip_crop">Skip crop</string>
+    <string name="photo_use_crop">Use crop</string>
+</resources>

@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.appcompat.widget.LinearLayoutCompat
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="54dp"
+    android:background="@drawable/ripple_bg"
+    >
+
+    <View
+        android:id="@+id/spacer"
+        android:layout_width="24dp"
+        android:layout_height="48dp"
+        android:layout_centerVertical="true"
+        android:layout_marginStart="5dp"
+        />
+
+    <CheckBox
+        android:id="@+id/cb_audience"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:layout_centerVertical="true"
+        android:layout_marginStart="5dp"
+        />
+
+    <TextView
+        android:id="@+id/txt_audience"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_centerVertical="true"
+        android:layout_marginStart="10dp"
+        android:layout_marginEnd="10dp"
+        android:layout_toLeftOf="@+id/txt_total_audience"
+        android:layout_toEndOf="@+id/cb_audience"
+        android:layout_weight="1"
+        android:text="@string/all_friends"
+        android:textColor="@color/text_primary"
+        android:textSize="14sp"
+        />
+
+    <!--    <ImageView-->
+    <!--        android:id="@+id/img_expand"-->
+    <!--        android:layout_width="15dp"-->
+    <!--        android:layout_height="15dp"-->
+    <!--        android:layout_alignParentEnd="true"-->
+    <!--        android:layout_centerVertical="true"-->
+    <!--        android:layout_marginEnd="10dp"-->
+    <!--        android:src="@drawable/ic_arrow_forward"-->
+    <!--        app:tint="@color/text_disabled_hint_icon"-->
+    <!--            android:contentDescription="@string/no_content_added"-->
+    <!--            />-->
+
+    <!--    <ImageView-->
+    <!--        android:id="@+id/img_info"-->
+    <!--        android:layout_width="25dp"-->
+    <!--        android:layout_height="25dp"-->
+    <!--        android:layout_alignParentEnd="true"-->
+    <!--        android:layout_centerVertical="true"-->
+    <!--        android:layout_marginEnd="10dp"-->
+    <!--        android:src="@drawable/ic_info"-->
+    <!--            android:contentDescription="@string/no_content_added"-->
+    <!--            />-->
+
+    <TextView
+        android:id="@+id/txt_total_audience"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_alignParentEnd="true"
+        android:layout_centerVertical="true"
+        android:layout_marginEnd="35dp"
+        android:text="@string/total_audience"
+        android:textColor="@color/text_secondary"
+        android:textSize="14sp"
+        />
+
+    <!--    <View-->
+    <!--        android:layout_width="match_parent"-->
+    <!--        android:layout_height="0.5dp"-->
+    <!--        android:layout_alignParentBottom="true"-->
+    <!--        android:background="@color/divider"-->
+    <!--        />-->
+</androidx.appcompat.widget.LinearLayoutCompat>

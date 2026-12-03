@@ -1,0 +1,12 @@
+{
+  "name": "cell411-mjs",
+  "version": "1.0.0",
+  "description": "A simple hunk of code caches auth information in '$HOME/.parse/'",
+  "main": "index.mjs",
+  "repository": "git@gitlab.com:copblock.app/cell411",
+  "author": "The Nobody Formerly Known as Rich Paul",
+  "license": "MIT",
+  "dependencies": {
+    "md5": "^2.3.0"
+  }
+}

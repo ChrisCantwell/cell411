@@ -1,0 +1,10 @@
+{
+  "name": "objGrok",
+  "version": "1.0.0",
+  "description": "Javascript to Grok Object Model",
+  "main": "objGrok.js",
+  "license": "MIT",
+  "dependencies": {
+    "parse": "^3.5.1"
+  }
+}

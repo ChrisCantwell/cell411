@@ -1,0 +1,97 @@
+#!/usr/bin/perl
+$|++;
+use strict;
+use warnings;
+use POSIX qw( :sys_wait_h );
+use FindBin qw($Bin $Script);
+BEGIN {
+  print "script: $Bin/$Script\n";
+  exec ( qw(setuidgid parse perl), "$Bin/$Script" ) unless $< && $>;
+};
+END {
+  unlink("logs/current.log");
+  system("ls -l logs");
+};
+use POSIX qw(strftime);
+use Data::Dump;
+use Time::HiRes qw(time sleep);
+open(STDIN,"</dev/null");
+sub startLog();
+sub getFlavor();
+sub date();
+my $DEBUG=$ENV{DEBUG};
+chdir($Bin);
+my $flavor=getFlavor();
+my $keepout=$ENV{KEEPOUT};
+my $perlRepeat = $ENV{CELL411_PERL_REPEAT};
+%ENV=();
+$ENV{HOME}=[map { split } qx( cd ~parse && pwd )]->[0];
+die "no home dir!" unless -d $ENV{HOME};
+$ENV{PATH}="$ENV{HOME}/bin:/opt/bin:/usr/sbin:/usr/bin";
+$ENV{PARSE_FLAVOR} = $flavor;
+$ENV{PWD}="$Bin";
+$ENV{PARSE_SERVER_LOGS_FOLDER}="$Bin/logs";
+ddx(\%ENV);
+use Data::Dump;
+startLog();
+if($perlRepeat) {
+  while(1) {
+    die if getppid()==1;
+    my $pid=fork;
+    last unless $pid;
+    sleep(5);
+    my $res = waitpid($pid,0);
+    print "$pid returned $res";
+  };
+}
+exec "/opt/bin/node", "index.mjs";
+
+
+
+sub date() {
+  my ($dateFormat,$time, $text);
+  $dateFormat="%Y%m%d-%H%M%S";
+  $time=time;
+  $text=sprintf("%14.03f",$time);
+  return $text;
+}
+sub getFlavor() {
+  my $flavor="$Bin";
+  for($flavor){
+    s{/+log/*$}{};
+    s{.*/}{} && s{.*-}{} && return $_;
+  };
+  die "failed to deduce flavor.";
+};
+
+sub startLog() {
+  mkdir("logs") unless -d "logs";
+  my $logFile="logs/current.log";
+  {
+    no autodie qw(system);
+    for(glob("logs/$flavor-*.log")){
+      print "file: $_";
+      system("gzip $_");
+    }
+  }
+  do {
+    $_="logs/$flavor-".date().".log";
+  } while(-e);
+  my $newFile=$_;
+  unlink($logFile) if -e $logFile;
+  if(defined($keepout)){
+    open(STDOUT,"|tee $logFile");
+    open(STDERR,">&STDOUT");
+  } else {
+    open(STDOUT,">/dev/null");
+    open(STDOUT,">$logFile");
+    open(STDERR,">&STDOUT");
+  };
+  do {
+    sleep(0.001);
+  } while(!-e $logFile);
+  print "log started\n";
+  symlink("$newFile","$logFile");
+  print "linked $logFile $newFile\n";
+  system("ls -l $logFile $newFile || true;");
+}
