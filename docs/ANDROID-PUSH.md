@@ -1,8 +1,8 @@
 # Android Background Push (Firebase Cloud Messaging)
 
-Status: implemented client-side; **not yet proven on a device**. Firebase
-project and server cloud functions are configured separately by the parent
-contract (`cell411-background-push-20261128`).
+Status: background incoming-chat notification delivery verified on the local Moto
+G Power 2025. Firebase configuration is local and ignored; backend ChatMsg
+afterSave hooks enqueue recipient notifications using the existing FCM transport.
 
 ## Scope and ownership
 
@@ -164,9 +164,13 @@ Run scoped tests with:
 
 ## Known limitations
 
-1. **Delivery is not yet proven.** Building here compiles and unit tests;
-   physical background delivery requires the Firebase project wiring and the
-   server cloud functions (parent contract) plus a device run.
+1. **Build configuration matters.** Sanitized checkouts omit ignored firebase.xml.
+   Restore the existing local resource file before building a push-enabled APK;
+   use `REQUIRE_FIREBASE=1 ANDROID_HOME="$HOME/Android/Sdk" ./scripts/build-android.sh`.
+   The build warns when absent and fails in required mode. Do not commit the file.
+   Recovery verified actual background FCM receipt and a posted generic Chat
+   notification for an existing authorized incoming message, without creating or
+   sending a chat message. Other handsets must install a Firebase-enabled APK.
 2. **Server switch**: the client registers against whatever server Parse is
    configured for at the time; when the user switches servers the process is
    restarted and a fresh registration happens against the new server, but the
@@ -178,3 +182,14 @@ Run scoped tests with:
 4. Token values are never logged anywhere; failure logs are generic.
 5. `firebase.xml` must stay ignored (contains the Firebase API key); parent
    owns `.gitignore`.
+
+## Production endpoint identity
+
+The exact HTTPS `/parse` endpoints on app.cell411.org and mail.getcell411.com
+serve the same production backend. PushContract normalizes these two aliases
+only. HTTP, other ports, other paths, and lookalike hosts remain rejected;
+regression tests cover these negative cases. User matching and authenticated
+object fetching remain mandatory. A push carries no message body or sender name.
+
+The current notification tap opens the main app; conversation-specific routing
+is not implemented by this change.

@@ -87,6 +87,11 @@ public final class PushContract
     while (value.endsWith("/")) {
       value = value.substring(0, value.length() - 1);
     }
+    // These exact HTTPS endpoints serve the same production Parse deployment.
+    // Do not accept arbitrary hosts, paths, schemes or ports as aliases.
+    if (value.equals("https://app.cell411.org/parse")) {
+      return "https://mail.getcell411.com/parse";
+    }
     return value;
   }
 }

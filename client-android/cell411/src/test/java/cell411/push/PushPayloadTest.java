@@ -118,6 +118,16 @@ public class PushPayloadTest
   }
 
   @Test
+  public void productionAliasesMatchButOtherOriginsRemainRejected()
+  {
+    assertTrue(PushContract.sameServer("https://app.cell411.org/parse/", "https://mail.getcell411.com/parse/"));
+    assertFalse(PushContract.sameServer("http://app.cell411.org/parse", "https://mail.getcell411.com/parse"));
+    assertFalse(PushContract.sameServer("https://app.cell411.org:444/parse", "https://mail.getcell411.com/parse"));
+    assertFalse(PushContract.sameServer("https://app.cell411.org/other", "https://mail.getcell411.com/parse"));
+    assertFalse(PushContract.sameServer("https://app.cell411.org.evil.invalid/parse", "https://mail.getcell411.com/parse"));
+  }
+
+  @Test
   public void userMatchRequiresExactId()
   {
     PushPayload payload = PushPayload.from(validMap());
