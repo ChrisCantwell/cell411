@@ -113,8 +113,7 @@ test("a duplicate email returns an actionable message instead of a raw failure",
   try {
     const result=await fn({params:params()});
     assert.equal(result.success,false);
-    assert.match(result.message,/already exists/i);
-    assert.match(result.message,/Forgot Password/i);
+    assert.equal(result.message, require("../cloud/lib/historicalRecovery.cjs").DUPLICATE_EMAIL);
     assert.equal(calls.saves.length,0,"no default cells for a rejected signup");
   } finally { restore(); }
 });

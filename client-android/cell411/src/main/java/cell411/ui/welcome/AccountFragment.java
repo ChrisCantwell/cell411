@@ -32,7 +32,7 @@ public class AccountFragment
   {
     List<Class<? extends BaseFragment>> list = super.getTypes();
     list.addAll(Collect.asArrayList(GalleryFragment.class, LoginFragment.class,
-      RegisterFragment.class));
+      RegisterFragment.class, OldAccountFragment.class));
     return list;
   }
 

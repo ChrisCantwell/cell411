@@ -158,7 +158,7 @@ async function drain() {
     for (const row of old) await row.destroy(master);
   } finally { draining = false; }
 }
-function install() {
+function install({background=true}={}) {
   require("./webpush.cjs").install();
   Parse.Cloud.define("registerPushDevice",register);
   Parse.Cloud.define("unregisterPushDevice",unregister);
@@ -166,6 +166,7 @@ function install() {
     // Delivery/provider failure must not turn a successfully persisted emergency alert into a client error.
     try { await enqueue(req); } catch (_) { console.error("Push enqueue failed for "+type); }
   });
+  if (!background) return; // Offline capture/rehearsal never drains provider delivery.
   const timer = setInterval(()=>drain().catch(()=>console.error("Push delivery retry pending")),10000);
   timer.unref();
 }

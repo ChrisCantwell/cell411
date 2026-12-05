@@ -8,8 +8,10 @@ const chat = require(__dirname+'/cloud/lib/chat.cjs');
 const images = require(__dirname+'/cloud/lib/images.cjs');
 images.setSchemaReady(() => chat.ensureSchema());
 images.install();
-images.startSweeper();
-require(__dirname+'/cloud/lib/push.cjs').install();
+// Trusted process-only rehearsal flag; never accepted from request context.
+const offlineRehearsal = process.env.CELL411_OFFLINE_REHEARSAL === "1";
+if (!offlineRehearsal) images.startSweeper();
+require(__dirname+'/cloud/lib/push.cjs').install({background:!offlineRehearsal});
 require(__dirname+'/cloud/lib/verify.cjs').install(Parse);
 globalThis.ensureChatRoomForAlert = chat.ensureChatRoomForAlert;
 globalThis.listDirectChatRooms = chat.listDirectRooms;
@@ -34,6 +36,10 @@ Parse.Cloud.beforeSave('_User', async req => {
   await mirrorFriendRemovals(req.object);
 });
 Parse.Cloud.afterSave('_User', async req => {
+  if (req.object && req.object.get('emailVerified') === true && !(req.original && req.original.get('emailVerified') === true)) {
+    try { await require(__dirname+'/cloud/lib/recoveryEndpoints.cjs').onVerified(req.object.id); }
+    catch (_) {}
+  }
   if (!req.context || !req.context.chatFriends) return;
   await chat.refreshOwnedPrivateRooms(req.object);
 });

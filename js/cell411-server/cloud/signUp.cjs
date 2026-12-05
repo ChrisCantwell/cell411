@@ -84,7 +84,7 @@ async function signUp(req) {
     if (code === 202 || code === 203) {
       return {
         success: false,
-        message: "An account with this email already exists. Try signing in, or use Forgot Password."
+        message: require("./lib/historicalRecovery.cjs").DUPLICATE_EMAIL
       };
     }
     if (code === 205) {

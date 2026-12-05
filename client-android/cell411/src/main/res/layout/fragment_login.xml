@@ -204,6 +204,18 @@
             android:textStyle="bold"
             tools:ignore="TextContrastCheck"
             />
+        <TextView
+            android:id="@+id/txt_btn_old_account"
+            android:layout_width="wrap_content"
+            android:layout_height="50dp"
+            android:layout_marginStart="5dp"
+            android:gravity="center"
+            android:text="@string/old_account_link"
+            android:textColor="@color/white"
+            android:textSize="16sp"
+            android:textStyle="bold"
+            tools:ignore="TextContrastCheck"
+            />
     </LinearLayout>
 
     <!--    <Space-->

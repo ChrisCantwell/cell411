@@ -81,6 +81,7 @@ public class LoginFragment
     txtBtnLogin.setOnClickListener(mButtonHandler);
     mTxtBtnForgotPassword.setOnClickListener(mButtonHandler);
     mTxtBtnSignUp.setOnClickListener(mButtonHandler);
+    view.findViewById(R.id.txt_btn_old_account).setOnClickListener(mButtonHandler);
 
     view.findViewById(R.id.rl_separator).setVisibility(View.GONE);
     view.findViewById(R.id.txt_copblock_plug).setVisibility(View.VISIBLE);
@@ -104,6 +105,8 @@ public class LoginFragment
         });
       } else if (view == mTxtBtnSignUp) {
         mAccountFragment.selectFragment(RegisterFragment.class);
+      } else if (view.getId() == R.id.txt_btn_old_account) {
+        mAccountFragment.selectFragment(OldAccountFragment.class);
       } else {
         if (ThreadUtil.isMainThread()) {
           ThreadUtil.onExec(this);

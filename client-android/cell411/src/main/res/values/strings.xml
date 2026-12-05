@@ -10,6 +10,21 @@
     <string name="t_n_c"><![CDATA[By creating your %1$s account, you agree<br>to our %2$s]]></string>
     <string name="btn_terms_and_conditions"><![CDATA[<a href=\'terms\'><b>Terms &amp; Conditions</b></a>]]></string>
     <string name="btn_signup">Sign Up</string>
+    <string name="old_account_link">Old account</string>
+    <string name="old_account_title">Old Cell411 account</string>
+    <string name="old_account_body">If you remember the old password, enter it here. We email a one-time proof only when it matches. Confirm that email, sign up with a new password, sign in, then enter the proof below to restore your history. If you do not remember the password, use Sign Up instead. A new account replaces the old one and does not restore its history.</string>
+    <string name="old_account_password">Old password</string>
+    <string name="old_account_request">Email me a restore proof</string>
+    <string name="old_account_after">After you have confirmed the new account and signed in:</string>
+    <string name="old_account_proof">Proof from the email</string>
+    <string name="old_account_finish">Restore my history</string>
+    <string name="old_account_back">Back to login</string>
+    <string name="old_account_need_both">Enter the email and the old password.</string>
+    <string name="old_account_requested">If that password was right, the proof is in your email. Confirm the email, create the account with a new password, sign in, then enter the proof here.</string>
+    <string name="old_account_sign_in_first">Sign in to the confirmed new account before entering the proof.</string>
+    <string name="old_account_need_proof">Enter the proof from the email.</string>
+    <string name="old_account_restored">Your old history is restored to this account.</string>
+    <string name="old_account_failed">That could not be completed. Check the email, password, and proof, then try again.</string>
     <string name="public_cell_menu">A menu for the public cells activity.</string>
     <string name="btn_sign_in">Sign In</string>
     <string name="already_have_an_account">Already have an account?</string>

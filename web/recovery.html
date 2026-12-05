@@ -1,0 +1,8 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Cell411 historical recovery</title>
+<main id="recovery">Historical recovery is not enabled.</main>
+<script type="module">
+import {mountJourney} from "./recovery-journey.mjs";
+mountJourney(document.querySelector("#recovery"),globalThis.CELL411_RECOVERY_CONFIG,{
+ captchaToken:()=>globalThis.grecaptcha?.getResponse()||""
+});
+</script></html>

@@ -93,4 +93,10 @@ function passwordResetEmail({ link, appName = "Cell411", user } = {}) {
   };
 }
 
-module.exports = { verificationEmail, passwordResetEmail, escapeHtml };
+function historicalClaimEmail({token, expiresMinutes=15}={}) {
+  if(typeof token!=="string" || !/^[A-Za-z0-9_-]{43}$/.test(token))throw Error("invalid proof");
+  const intro="Confirm your new Cell411 account email first, then enter this single-use historical recovery proof in the recovery form.";
+  return {subject:"Confirm Cell411 historical recovery",text:intro+"\n\n"+token+"\n\nExpires in "+expiresMinutes+" minutes. If you did not request recovery, ignore this message.",
+    html:"<p>"+escapeHtml(intro)+"</p><code>"+escapeHtml(token)+"</code><p>Expires in "+Number(expiresMinutes)+" minutes.</p>"};
+}
+module.exports = { verificationEmail, passwordResetEmail, historicalClaimEmail, escapeHtml };
