@@ -1,5 +1,18 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Cell411 historical recovery</title>
 <main id="recovery">Historical recovery is not enabled.</main>
+<div id="signup-captcha"><div id="signup-recaptcha"></div></div>
+<script>
+globalThis.CELL411_RECOVERY_CONFIG={
+ recoveryEnabled:true,
+ serverURL:"https://app.cell411.org/parse/",
+ appId:"cell411-live",
+ clientKey:"cell411-public-android-v1"
+};
+function onWebCaptchaLoad(){
+ grecaptcha.render("signup-recaptcha",{sitekey:"6LfecTcuAAAAAKKj1T0FrDJMUTG5f1fA6u0U2mwc"});
+}
+</script>
+<script src="https://www.google.com/recaptcha/api.js?render=explicit&onload=onWebCaptchaLoad" async defer></script>
 <script type="module">
 import {mountJourney} from "./recovery-journey.mjs";
 mountJourney(document.querySelector("#recovery"),globalThis.CELL411_RECOVERY_CONFIG,{
