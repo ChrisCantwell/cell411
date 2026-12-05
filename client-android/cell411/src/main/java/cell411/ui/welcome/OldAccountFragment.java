@@ -4,8 +4,8 @@ import android.os.Bundle;
 import android.view.View;
 import android.widget.EditText;
 
+import com.parse.Parse;
 import com.parse.ParseCloud;
-import com.parse.model.ParseUser;
 import com.safearx.cell411.R;
 
 import java.util.HashMap;
@@ -71,7 +71,7 @@ public class OldAccountFragment extends BaseFragment {
 
   private void finishRestore() {
     final String token = mProof.getText().toString().trim();
-    if (ParseUser.getCurrentUser() == null) {
+    if (Parse.getCurrentUser() == null) {
       showAlertDialog("alert", getString(R.string.old_account_sign_in_first));
       return;
     }
