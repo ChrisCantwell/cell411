@@ -8,6 +8,10 @@ Derived from [Copblock.App / Cell411](https://gitlab.com/copblock.app/cell411), 
 
 **The root LICENSE is a customized Boost license, not unmodified Boost-1.0.** It contains additional restrictions on use by organizations funded primarily through specified coercive means, explicitly including governments, law enforcement, and military contractors. Read [LICENSE](LICENSE) in full. Do not describe this repository as standard Boost-licensed or OSI-approved. Third-party components retain their own licenses.
 
+## Try the experimental preview
+
+Tester landing page: https://app.cell411.org/beta.html — web app, debug-signed Android APK, checksums, limitations, and reporting guidance. This is a development preview, not a production-signed Android release. Use branch `community-beta`; inherited upstream branches/tags are not this audited snapshot.
+
 ## Android debug build
 
 Install JDK 17 or 21, Android SDK platform 37.0 (API 37), build-tools 36.0.0, and platform-tools. The checked-in toolchain is AGP 9.5.3 / Gradle 9.6.0; all modules compile against API 37, the app targets 37, and its minimum remains API 27. Dependency resolution requires internet access; use the checked-in Gradle wrapper. On Linux/macOS:
