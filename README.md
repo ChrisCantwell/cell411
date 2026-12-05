@@ -49,3 +49,7 @@ Live beta: https://app.cell411.org. Source is in `web/`; serve through HTTPS for
 - Report reproduction steps, platform/build, expected/actual behavior, and redacted screenshots. Do not post passwords, session tokens, precise private locations, or other people's personal data.
 
 Start with signup/login, denied permissions, cell membership, map selection, and coordinated two-device alerts. A successful build or launch alone does not prove end-to-end delivery.
+
+## Legacy iOS contributor source
+
+See [client-ios](client-ios/README.md) for the sanitized inherited iOS snapshot. It is incomplete, unmaintained, not Xcode/build-verified, and not adapted to the revived backend. Credentials and proprietary SDK payloads are excluded. macOS/Xcode integration and security work are needed before use.
