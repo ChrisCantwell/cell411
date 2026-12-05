@@ -6,6 +6,8 @@ const nodemailer=require('nodemailer');
 const c=JSON.parse(fs.readFileSync('/etc/cell411-backend/config.json'));
 const transport=nodemailer.createTransport({host:'127.0.0.1',port:587,secure:false,requireTLS:true,tls:{servername:'mail.getcell411.com'},auth:{user:c.smtpUser,pass:c.smtpPassword}});
 const verifyMail=require('./cloud/lib/verifyMail.cjs');
+const captcha=require('./cloud/lib/captcha.cjs');
+const betaContact=require('./cloud/lib/betaContact.cjs');
 const fromAddr='Cell411 <app@getcell411.com>';
 const userAddr=user=>typeof user.get==='function'?String(user.get('email')||''):String((user&&user.email)||'');
 const mailAdapter={
@@ -28,6 +30,13 @@ const mailAdapter={
  });
  await api.start();
  const app=express();app.disable('x-powered-by');app.set('trust proxy','loopback');app.use('/parse',api.app);
+ app.post('/contact', express.json({limit:'16kb'}), async (req,res)=>{
+  if(req.get('origin')!=='https://app.cell411.org'){res.status(403).json({accepted:false,error:'Please use the beta page.'});return;}
+  try{
+   const result=await betaContact.handle({body:req.body,ip:req.ip,verifyCaptcha:(token,ip)=>captcha.verifyCaptcha(token,ip),sendMail:mail=>transport.sendMail(mail)});
+   res.status(result.status).json(result.body);
+  }catch(_){console.error('beta-contact-failed');res.status(503).json({accepted:false,error:'Could not send just now. Please try again.'});}
+ });
  const server=http.createServer(app);
  ParseServer.createLiveQueryServer(server,{logLevel:'error'});
  server.listen(14411,'127.0.0.1',()=>console.log('Cell411 backend listening on loopback:14411/parse'));

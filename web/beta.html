@@ -1,2 +1,88 @@
 <!doctype html>
-<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cell411 experimental beta</title><style>body{font:18px/1.6 system-ui,sans-serif;max-width:760px;margin:3rem auto;padding:0 1.2rem;color:#182936}h1{line-height:1.2}a{color:#075aab}.warning{padding:1rem;border:2px solid #a65800;background:#fff7e9}code{overflow-wrap:anywhere;font-size:.8em}li{margin:.7rem 0}</style><h1>Cell411 community revival</h1><p>Experimental Android and web clients for community-coordinated assistance.</p><p class="warning"><strong>Testing only. Not a replacement for emergency services.</strong> Alert, chat and background delivery are not guaranteed. Use consenting participants and coordinated, non-emergency exercises.</p><h2>Try it</h2><ul><li><a href="/">Open the web app</a> — no installation required.</li><li><a href="/downloads/cell411-eb9f0322-experimental-debug.apk">Download Android experimental APK</a> — Android 8.1/API 27 or newer; targets API 37. <strong>Debug-signed development preview</strong>, not a Google Play or production-signed release. Android may request permission to install or scan it. Do not disable device protections. Future release-signing migration may require a separate installation; do not uninstall existing Cell411 or clear its data to bypass a signing conflict.</li><li><a href="https://gitlab.com/ChrisCantwell/cell-411/-/tree/community-beta">Audited revival source and build instructions</a>. Use the <code>community-beta</code> branch. Other inherited branches/tags are legacy upstream material and are not this audited snapshot.</li></ul><h2>What to test</h2><p>Signup/login, friends and profiles, private chat and unread badges, cells and maps, and coordinated test alerts. Review the server destination and location permissions before signing in. Do not share sensitive locations casually.</p><h2>Known limitations</h2><p>Push/background reliability, prolonged idle/resume, minimum/newest Android runtimes, streaming and release signing still need broader validation. This preview passed 110 JVM tests and a data-preserving installation/launch on a Moto G Power 2025; that is not proof of reliable emergency delivery.</p><h2>Build identification</h2><p>App source: <code>eb9f0322e427fe6445d964475b6df977fa37a125</code><br>APK SHA-256: <code>b227627ec6bfcd5fd8f23cbd4867f8e725a98240fecaab901a23ed90d0744d28</code></p><h2>Report problems</h2><p>Send the test coordinator your platform, steps, expected/actual result and a redacted screenshot. Never include passwords, session tokens, private locations or other people's personal data.</p><p>Derived from Copblock.App/Cell411. Original attribution and third-party notices are preserved. The root license is customized Boost with additional use restrictions, not standard Boost-1.0 or an OSI-approved license; <a href="https://gitlab.com/ChrisCantwell/cell-411/-/blob/community-beta/LICENSE">read its full terms</a>.</p></html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cell411 experimental beta</title>
+<style>
+body{font:18px/1.6 system-ui,sans-serif;max-width:760px;margin:3rem auto;padding:0 1.2rem;color:#182936}
+h1{line-height:1.2}
+a{color:#075aab}
+.warning{padding:1rem;border:2px solid #a65800;background:#fff7e9}
+code{overflow-wrap:anywhere;font-size:.8em}
+li{margin:.7rem 0}
+form{display:grid;gap:.7rem;margin:1rem 0 1.4rem}
+label{display:grid;gap:.2rem}
+input,textarea{font:inherit;padding:.45rem .55rem;border:1px solid #8aa;border-radius:4px}
+textarea{min-height:8rem;resize:vertical}
+button{font:inherit;width:max-content;padding:.45rem .9rem;background:#075aab;color:#fff;border:0;border-radius:4px}
+.leave-blank{position:absolute;left:-10000px;top:auto;width:1px;height:1px;overflow:hidden}
+#contact-status{min-height:1.4em}
+</style>
+<h1>Cell411 community revival</h1>
+<p>Experimental Android and web clients for community-coordinated assistance.</p>
+<p class="warning"><strong>Testing only. Not a replacement for emergency services.</strong> Alert, chat and background delivery are not guaranteed. Use consenting participants and coordinated, non-emergency exercises.</p>
+<h2>Try it</h2>
+<ul>
+<li><a href="/recovery.html">Restore an old account</a> — only if you still know the old password. A new account does not bring the old history back.</li>
+<li><a href="/">Open the web app</a> — no installation required.</li>
+<li><a href="/downloads/cell411-1a5523bc-experimental-debug.apk">Download Android experimental APK</a> — Android 8.1/API 27 or newer; targets API 37. <strong>Debug-signed development preview with the Old account screen</strong>, not a Google Play or production-signed release. Android may request permission to install or scan it. Do not disable device protections. Future release-signing migration may require a separate installation; do not uninstall existing Cell411 or clear its data to bypass a signing conflict.</li>
+<li><a href="https://gitlab.com/ChrisCantwell/cell-411/-/tree/community-beta">Audited revival source and build instructions</a>. Use the <code>community-beta</code> branch. Other inherited branches/tags are legacy upstream material and are not this audited snapshot.</li>
+</ul>
+<h2>What to test</h2>
+<p>Signup/login, friends and profiles, private chat and unread badges, cells and maps, and coordinated test alerts. Review the server destination and location permissions before signing in. Do not share sensitive locations casually.</p>
+<h2>Known limitations</h2>
+<p>Push/background reliability, prolonged idle/resume, minimum/newest Android runtimes, streaming and release signing still need broader validation. This preview passed 110 JVM tests and a data-preserving installation/launch on a Moto G Power 2025; that is not proof of reliable emergency delivery.</p>
+<h2>Build identification</h2>
+<p>App source: <code>1a5523bc</code><br>APK SHA-256: <code>9431ea8a80a61c74e5c8ab3e338694fb6ccb17ea04d20e078aef22586fdd8bcc</code></p>
+<h2>Report a problem</h2>
+<p>Tell us your platform, the steps, what you expected, what happened, and attach nothing sensitive. Never include passwords, session tokens, private locations, or other people's personal data. The message goes to Cell411 support.</p>
+<form id="contact">
+  <label>Name <input name="name" autocomplete="name" required maxlength="80"></label>
+  <label>Email <input name="email" type="email" autocomplete="email" required maxlength="254"></label>
+  <label>What happened <textarea name="message" required minlength="10" maxlength="4000"></textarea></label>
+  <div class="leave-blank" aria-hidden="true">
+    <label>Leave this blank <input name="leave_blank" tabindex="-1" autocomplete="off"></label>
+  </div>
+  <div id="contact-recaptcha"></div>
+  <button type="submit">Send</button>
+  <p id="contact-status" role="status"></p>
+</form>
+<p>Derived from Copblock.App/Cell411. Original attribution and third-party notices are preserved. The root license is customized Boost with additional use restrictions, not standard Boost-1.0 or an OSI-approved license; <a href="https://gitlab.com/ChrisCantwell/cell-411/-/blob/community-beta/LICENSE">read its full terms</a>.</p>
+<script src="https://www.google.com/recaptcha/api.js?render=explicit&onload=onContactCaptcha" async defer></script>
+<script>
+function onContactCaptcha() {
+  grecaptcha.render("contact-recaptcha", {sitekey: "6LfecTcuAAAAAKKj1T0FrDJMUTG5f1fA6u0U2mwc"});
+}
+document.getElementById("contact").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const status = document.getElementById("contact-status");
+  const token = window.grecaptcha ? grecaptcha.getResponse() : "";
+  if (!token) {
+    status.textContent = "Please confirm you are not a robot.";
+    return;
+  }
+  const data = Object.fromEntries(new FormData(event.currentTarget));
+  data.captchaToken = token;
+  status.textContent = "Sending…";
+  let response;
+  try {
+    response = await fetch("/contact", {
+      method: "POST",
+      headers: {"Content-Type": "application/json", "Accept": "application/json"},
+      body: JSON.stringify(data),
+    });
+  } catch {
+    status.textContent = "Could not send. Please try again.";
+    return;
+  }
+  const result = await response.json().catch(() => ({}));
+  if (window.grecaptcha) grecaptcha.reset();
+  if (response.ok && result.accepted) {
+    event.currentTarget.reset();
+    status.textContent = "Sent. Thank you.";
+    return;
+  }
+  status.textContent = result.error || "Could not send. Please try again.";
+});
+</script>
+</html>
