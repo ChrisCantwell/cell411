@@ -287,6 +287,32 @@ the remaining production gates. No historical vault loading, production access/w
 deployment, outbound email, push/media activation or GitLab push was performed.
 MCP tools remain policy-omitted.
 
+## Relationship vault load — 2026-12-06
+
+Reviewed historical friendships and memberships are now in the live restricted
+recovery store, batch relations-20261206. This did not create live friendships,
+memberships, or public cells. Before the load those live tables contained 32
+friend rows, 7 public cells, and 8 public memberships; afterward the counts were
+unchanged and recovery_vault.live_ledger remained empty.
+
+The restricted backup is /root/cell411/pre-relations-20261206T000431Z. Its dump
+SHA-256 begins ed34feea2deddc4b. A separate disposable PostgreSQL 16 instance,
+cluster_name=cell411-recovery and no TCP listener, restored that backup and proved
+the load, refusal to roll back after a later vault change, and a clean reload.
+That instance and its source file were removed after the live load.
+
+Loaded: 6,962 canonical friendships and 22,552 memberships, of which 10,053 belong
+to public cells. Excluded: 5,912 duplicate reverse friend rows, 20 friendships
+present in the historical spam tables, self-friend rows, rows with an endpoint
+outside the 25,909 password-bearing identities, and memberships whose cell or owner
+is absent. Passwordless historical accounts remain unloaded.
+
+No relationship becomes visible merely because it is in the vault. A friendship
+appears only after both accounts are reclaimed and email-confirmed. A public cell
+stays hidden until its claimed owner explicitly republishes it. Current spam
+decisions are checked again at activation. No historical user was emailed or
+notified. The loader commit is e4a0f2f0; its two selection tests passed.
+
 Reproduce only on a disposable PostgreSQL cluster marked
 cluster_name=cell411-reclamation-synthetic, over an isolated socket:
 `NODE_PATH=/home/user/.cache/cell411-recovery-backend/node_modules RECOVERY_TEST_SOCKET=<isolated socket> node --test js/cell411-server/test/recoveryParse.test.cjs js/cell411-server/test/recoveryPostgres.test.cjs js/cell411-server/test/recoveryClient.test.cjs js/cell411-server/test/historicalRecovery.test.cjs js/cell411-server/test/historicalBcrypt.test.cjs js/cell411-server/test/captcha.test.cjs js/cell411-server/test/userGate.test.cjs js/cell411-server/test/verify.test.cjs js/cell411-server/test/signUp.test.cjs js/cell411-server/test/setPassword.test.cjs`
