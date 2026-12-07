@@ -38,6 +38,18 @@
     "location": {
       "type": "GeoPoint"
     },
+    "coverage": {
+      "type": "String"
+    },
+    "radiusMeters": {
+      "type": "Number"
+    },
+    "areaName": {
+      "type": "String"
+    },
+    "bounds": {
+      "type": "Array"
+    },
     "isVerified": {
       "type": "Boolean",
       "required": true,

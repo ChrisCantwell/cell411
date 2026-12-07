@@ -393,6 +393,10 @@
 #define kPublicCellCityKey  @"city"
 #define kPublicCellCountryKey  @"country"
 #define kPublicCellFullAddressKey  @"fullAddress"
+#define kPublicCellCoverageKey  @"coverage"
+#define kPublicCellRadiusMetersKey  @"radiusMeters"
+#define kPublicCellAreaNameKey  @"areaName"
+#define kPublicCellBoundsKey  @"bounds"
 
 ///Cell Join Status Values
 #define kCellJoinStatusJoin @"JOIN"

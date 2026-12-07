@@ -13,6 +13,8 @@
 - (void)detachMarker:(GMSMarker *)marker;
 - (void)attachPolyline:(GMSPolyline *)polyline;
 - (void)detachPolyline:(GMSPolyline *)polyline;
+- (void)attachPolygon:(GMSPolygon *)polygon;
+- (void)detachPolygon:(GMSPolygon *)polygon;
 @end
 
 NSString * const Cell411MapStyleURLString = @"https://tiles.openfreemap.org/styles/liberty";
@@ -280,6 +282,33 @@ static NSString * const kMarkerReuseID = @"cell411-marker";
 
 @end
 
+@interface GMSPolygon ()
+@property (nonatomic, strong) MLNPolygon *mlnPolygon;
+@end
+
+@implementation GMSPolygon
+
++ (instancetype)polygonWithPath:(GMSPath *)path {
+    GMSPolygon *polygon = [[self alloc] init];
+    polygon.path = path;
+    polygon.strokeColor = [UIColor blueColor];
+    polygon.fillColor = [UIColor clearColor];
+    polygon.strokeWidth = 2.0;
+    return polygon;
+}
+
+- (void)setMap:(GMSMapView *)map {
+    if (_map == map) {
+        [map attachPolygon:self];
+        return;
+    }
+    [_map detachPolygon:self];
+    _map = map;
+    [map attachPolygon:self];
+}
+
+@end
+
 #pragma mark - Map view
 
 @interface GMSMapView () <MLNMapViewDelegate>
@@ -287,6 +316,7 @@ static NSString * const kMarkerReuseID = @"cell411-marker";
 @property (nonatomic, strong) UILabel *osmCredit;
 @property (nonatomic, strong) NSMapTable<MLNPointAnnotation *, GMSMarker *> *markersByAnnotation;
 @property (nonatomic, strong) NSMapTable<MLNPolyline *, GMSPolyline *> *polylinesByOverlay;
+@property (nonatomic, strong) NSMapTable<MLNPolygon *, GMSPolygon *> *polygonsByOverlay;
 @property (nonatomic) BOOL suppressSelectionCallback;
 @property (nonatomic) BOOL markerConsumedTap;
 - (void)attachMarker:(GMSMarker *)marker;
@@ -559,8 +589,23 @@ static NSString * const kMarkerReuseID = @"cell411-marker";
     return view;
 }
 
+- (UIColor *)mapView:(MLNMapView *)mapView fillColorForPolygonAnnotation:(MLNPolygon *)annotation {
+    (void)mapView;
+    GMSPolygon *polygon = [self.polygonsByOverlay objectForKey:annotation];
+    if (polygon.fillColor) {
+        return polygon.fillColor;
+    }
+    return [UIColor clearColor];
+}
+
 - (UIColor *)mapView:(MLNMapView *)mapView strokeColorForShapeAnnotation:(MLNShape *)annotation {
     (void)mapView;
+    if ([annotation isKindOfClass:[MLNPolygon class]]) {
+        GMSPolygon *polygon = [self.polygonsByOverlay objectForKey:(MLNPolygon *)annotation];
+        if (polygon.strokeColor) {
+            return polygon.strokeColor;
+        }
+    }
     if ([annotation isKindOfClass:[MLNPolyline class]]) {
         GMSPolyline *polyline = [self.polylinesByOverlay objectForKey:(MLNPolyline *)annotation];
         if (polyline.strokeColor) {
@@ -605,6 +650,59 @@ static NSString * const kMarkerReuseID = @"cell411-marker";
         [self.mlnMap deselectAnnotation:annotation animated:NO];
         self.suppressSelectionCallback = NO;
     }
+}
+
+- (NSMapTable<MLNPolygon *, GMSPolygon *> *)polygonsByOverlay {
+    if (!_polygonsByOverlay) {
+        _polygonsByOverlay = [NSMapTable strongToStrongObjectsMapTable];
+    }
+    return _polygonsByOverlay;
+}
+
+- (MLNPolygon *)polygonOverlayForPath:(GMSPath *)path {
+    NSUInteger count = path.count;
+    if (count < 3) {
+        return nil;
+    }
+    CLLocationCoordinate2D *coordinates = calloc(count, sizeof(CLLocationCoordinate2D));
+    if (!coordinates) {
+        return nil;
+    }
+    for (NSUInteger index = 0; index < count; index++) {
+        coordinates[index] = [path coordinateAtIndex:index];
+    }
+    MLNPolygon *overlay = [MLNPolygon polygonWithCoordinates:coordinates count:count];
+    free(coordinates);
+    return overlay;
+}
+
+- (void)attachPolygon:(GMSPolygon *)polygon {
+    if (!polygon) {
+        return;
+    }
+    if (polygon.mlnPolygon) {
+        [self.mlnMap removeAnnotation:polygon.mlnPolygon];
+        [self.polygonsByOverlay removeObjectForKey:polygon.mlnPolygon];
+        polygon.mlnPolygon = nil;
+    }
+    MLNPolygon *overlay = [self polygonOverlayForPath:polygon.path];
+    if (!overlay) {
+        return;
+    }
+    polygon.mlnPolygon = overlay;
+    [self.polygonsByOverlay setObject:polygon forKey:overlay];
+    [self.mlnMap addAnnotation:overlay];
+}
+
+- (void)detachPolygon:(GMSPolygon *)polygon {
+    if (!polygon.mlnPolygon) {
+        return;
+    }
+    [self.polygonsByOverlay removeObjectForKey:polygon.mlnPolygon];
+    if ([self.mlnMap.annotations containsObject:polygon.mlnPolygon]) {
+        [self.mlnMap removeAnnotation:polygon.mlnPolygon];
+    }
+    polygon.mlnPolygon = nil;
 }
 
 @end

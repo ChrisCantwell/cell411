@@ -101,6 +101,8 @@ static UIImage *defaultPinImage;
 - (IBAction)btnFABRequestRideTapped:(UIButton *)sender;
 
 @property (nonatomic,strong) GMSMarker *currentLocationMarker;
+/// Coverage ring polygons (one per public cell drawn on the map)
+@property (nonatomic,strong) NSMutableArray *coveragePolygons;
 @property (nonatomic, strong) GMSMapView *mapView;
 @property (nonatomic, assign, getter=isFirstTime) BOOL firstTime;
 
@@ -448,6 +450,64 @@ static UIImage *defaultPinImage;
     
 }
 
+/// Draws coverage rings for the user's public cells, mirroring Android's
+/// MapBrowseFragment.drawCell: the jurisdiction boundary for area cells, an
+/// explicit-radius circle otherwise, the historical 50-mile disk for legacy
+/// cells (drawn grey).
+-(void)refreshCoverageRings
+{
+    for (GMSPolygon *polygon in self.coveragePolygons) {
+        polygon.map = nil;
+    }
+    if (!self.coveragePolygons) {
+        self.coveragePolygons = [NSMutableArray array];
+    }
+    [self.coveragePolygons removeAllObjects];
+    if (self.mapView == nil) {
+        return;
+    }
+    UIColor *themeColor = [C411ColorHelper sharedInstance].themeColor;
+    UIColor *legacyColor = [UIColor grayColor];
+    for (PFObject *cell in [C411AppDefaults sharedAppDefaults].arrCells) {
+        if (![cell.className isEqualToString:kPublicCellClassNameKey]) {
+            continue;
+        }
+        NSString *mode = cell[kPublicCellCoverageKey];
+        NSArray *ring = [C411CoverageLogic ringFromBoundsValue:cell[kPublicCellBoundsKey]];
+        NSNumber *radius = cell[kPublicCellRadiusMetersKey];
+        PFGeoPoint *center = cell[@"location"] ?: cell[kPublicCellGeoTagKey];
+        NSArray<PFGeoPoint *> *points = nil;
+        BOOL legacy = NO;
+        if ([[C411CoverageLogic areaMode] isEqualToString:mode] && ring.count >= 3) {
+            points = ring;
+        }
+        else if (radius.doubleValue > 0 && center != nil) {
+            points = [C411CoverageLogic circleRingAround:center
+                                            radiusMeters:radius.doubleValue
+                                                segments:64];
+        }
+        else if (center != nil) {
+            points = [C411CoverageLogic circleRingAround:center
+                                            radiusMeters:[C411CoverageLogic legacyRadiusMiles] * 1609.344
+                                                segments:64];
+            legacy = YES;
+        }
+        if (points.count < 3) {
+            continue;
+        }
+        GMSMutablePath *path = [GMSMutablePath path];
+        for (PFGeoPoint *point in points) {
+            [path addLatitude:point.latitude longitude:point.longitude];
+        }
+        GMSPolygon *polygon = [GMSPolygon polygonWithPath:path];
+        UIColor *stroke = legacy ? legacyColor : themeColor;
+        polygon.strokeColor = stroke;
+        polygon.fillColor = [stroke colorWithAlphaComponent:legacy ? 0.05 : 0.12];
+        polygon.map = self.mapView;
+        [self.coveragePolygons addObject:polygon];
+    }
+}
+
 -(void)toggleButton:(UIButton *)button toSelected:(BOOL)shouldSelect
 {
     button.selected = shouldSelect;
@@ -483,6 +543,17 @@ static UIImage *defaultPinImage;
     self.mapView.frame = mapFrame;
     [self.vuMapPlaceholder addSubview:self.mapView];
     [self.vuMapPlaceholder sendSubviewToBack:self.mapView];
+    ///Draw coverage rings for the user's cells and keep them fresh as cells
+    ///are created or updated
+    [[NSNotificationCenter defaultCenter] addObserver:self
+                                             selector:@selector(refreshCoverageRings)
+                                                 name:kPublicCellUpdatedNotification
+                                               object:nil];
+    [[NSNotificationCenter defaultCenter] addObserver:self
+                                             selector:@selector(refreshCoverageRings)
+                                                 name:kRefreshPublicCellListingNotification
+                                               object:nil];
+    [self refreshCoverageRings];
     
     ///set annotation for user
     if (!self.currentLocationMarker) {

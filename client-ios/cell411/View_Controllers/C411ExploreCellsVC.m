@@ -10,6 +10,7 @@
 #import "ToggleImageView.h"
 #import <MBProgressHUD/MBProgressHUD.h>
 #import "C411OtherPublicCell.h"
+#import "C411CoverageLogic.h"
 #import "C411StaticHelper.h"
 #import "Constants.h"
 #import "ConfigConstants.h"
@@ -40,6 +41,8 @@
 - (IBAction)sldrCellVisibilityRadiusValueChanged:(UISlider *)sender;
 
 @property (nonatomic, strong) PFQuery *fetchPublicCellsQuery;
+/// Counts RAW fetched rows (pages) so coverage filtering never breaks skip paging
+@property (nonatomic, assign) NSInteger fetchedOtherCellsCount;
 @property (nonatomic, strong) NSMutableArray *arrOtherPublicCells;
 //@property (nonatomic, strong) NSMutableArray *arrJoinedOrPendingCells;
 @property (nonatomic, assign) BOOL noMoreData;
@@ -394,7 +397,7 @@
         //[self.fetchPublicCellsQuery whereKey:kPublicCellNameKey equalTo:strTrimmedSearchText];
     }
     [self.fetchPublicCellsQuery includeKey:kPublicCellCreatedByKey];
-    self.fetchPublicCellsQuery.skip = self.arrOtherPublicCells.count;
+    self.fetchPublicCellsQuery.skip = self.fetchedOtherCellsCount;
     self.fetchPublicCellsQuery.limit = 10;
     [self.fetchPublicCellsQuery orderByDescending:kPublicCellTotalMembersKey];
     
@@ -405,7 +408,12 @@
         
         if (!error) {
             
-            [weakSelf.arrOtherPublicCells addObjectsFromArray:objects];
+            ///Count raw rows for pagination, then keep only cells whose
+            ///coverage includes the user (mirrors CoverageLogic on Android;
+            ///an explicit boundary/radius is authoritative over fetch radius)
+            weakSelf.fetchedOtherCellsCount += (NSInteger)objects.count;
+            NSArray *visibleCells = [weakSelf cellsVisibleByCoverage:objects];
+            [weakSelf.arrOtherPublicCells addObjectsFromArray:visibleCells];
             
             if (objects.count < PAGE_LIMIT) {
                 
@@ -785,8 +793,26 @@
         ///Get Cell object
         PFObject *publicCellObject = [self.arrOtherPublicCells objectAtIndex:rowIndex];
         
-        ///Set Cell name
-        otherPublicCell.lblCellName.text = publicCellObject[kPublicCellNameKey];
+        ///Set Cell name, with a coverage-first subtitle (mirrors
+        ///CellLabels.coverageLabel on Android): area name for jurisdiction
+        ///cells, radius for circle cells, distance for legacy cells
+        NSString *strCellName = publicCellObject[kPublicCellNameKey] ?: @"";
+        PFGeoPoint *myGeoPoint = [PFGeoPoint geoPointWithLocation:[[C411LocationManager sharedInstance] getCurrentLocationWithFallbackToOtherAvailableLocation:YES]];
+        NSString *strCoverage = [C411CoverageLogic coverageLabelForCell:publicCellObject myLocation:myGeoPoint];
+        if (strCoverage.length > 0) {
+            NSMutableAttributedString *title = [[NSMutableAttributedString alloc]
+                initWithString:strCellName
+                    attributes:@{NSFontAttributeName: [UIFont systemFontOfSize:15 weight:UIFontWeightMedium]}];
+            [title appendAttributedString:[[NSAttributedString alloc]
+                initWithString:[@"\n" stringByAppendingString:strCoverage]
+                    attributes:@{NSFontAttributeName: [UIFont systemFontOfSize:11],
+                                 NSForegroundColorAttributeName: [C411ColorHelper sharedInstance].secondaryTextColor}]];
+            otherPublicCell.lblCellName.numberOfLines = 2;
+            otherPublicCell.lblCellName.attributedText = title;
+        }
+        else {
+            otherPublicCell.lblCellName.text = strCellName;
+        }
         
         ///Set cell Image
         
@@ -842,6 +868,26 @@
     
     return nil;
     
+}
+
+/// Mirrors Android's coverage-first discovery: cells with explicit coverage
+/// appear only when their coverage includes the user; legacy cells keep the
+/// historical radius-based discovery the query already applied.
+-(NSArray *)cellsVisibleByCoverage:(NSArray *)cells
+{
+    PFGeoPoint *me = [PFGeoPoint geoPointWithLocation:[[C411LocationManager sharedInstance] getCurrentLocationWithFallbackToOtherAvailableLocation:YES]];
+    NSMutableArray *visible = [NSMutableArray arrayWithCapacity:cells.count];
+    for (PFObject *cell in cells) {
+        if (cell[kPublicCellCoverageKey] != nil && me != nil) {
+            if ([C411CoverageLogic coversLocation:me onCell:cell]) {
+                [visible addObject:cell];
+            }
+        }
+        else {
+            [visible addObject:cell];
+        }
+    }
+    return visible;
 }
 
 -(CGFloat)tableView:(UITableView *)tableView heightForRowAtIndexPath:(NSIndexPath *)indexPath

@@ -1238,7 +1238,16 @@
         
     }
     NSString *strCellCity = self.publicCellObj[kPublicCellCityKey];
-    if(strCellCity.length > 0){
+    NSString *strCoverageLabel = nil;
+    if (self.publicCellObj[kPublicCellCoverageKey] != nil) {
+        ///Coverage-first label (mirrors CellLabels on Android): jurisdiction
+        ///area name or explicit radius; legacy cells keep the city below
+        strCoverageLabel = [C411CoverageLogic coverageLabelForCell:self.publicCellObj myLocation:nil];
+    }
+    if (strCoverageLabel.length > 0) {
+        detailCell.lblLocation.text = strCoverageLabel;
+    }
+    else if(strCellCity.length > 0){
         detailCell.lblLocation.text = strCellCity;
     }
     else{

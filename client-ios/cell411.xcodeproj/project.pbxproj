@@ -156,6 +156,8 @@
 		2621D9031FD5475F00D28116 /* C411SignUpVC.m in Sources */ = {isa = PBXBuildFile; fileRef = 52517B151CC56FA60094AF28 /* C411SignUpVC.m */; };
 		2621D9041FD5475F00D28116 /* C411RideSettingsVC.m in Sources */ = {isa = PBXBuildFile; fileRef = 26E5DE921DBF81B70048CB9C /* C411RideSettingsVC.m */; };
 		2621D9051FD5475F00D28116 /* C411StaticHelper.m in Sources */ = {isa = PBXBuildFile; fileRef = 521A8E861CC569E1000211AF /* C411StaticHelper.m */; };
+		F00A86C01002F5D5B27354B8 /* C411AreaGeocoder.m in Sources */ = {isa = PBXBuildFile; fileRef = 01BF60DFAAB449030487625F /* C411AreaGeocoder.m */; };
+		4C11A17964008F1CF8E30DCD /* C411CoverageLogic.m in Sources */ = {isa = PBXBuildFile; fileRef = 0E2A0BCC792FB3067E525FF5 /* C411CoverageLogic.m */; };
 		2621D9061FD5475F00D28116 /* C411PanicAlertAdvancedSettingsVC.m in Sources */ = {isa = PBXBuildFile; fileRef = 26449F721D709978002EC4F5 /* C411PanicAlertAdvancedSettingsVC.m */; };
 		2621D9071FD5475F00D28116 /* C411OtherPublicCell.m in Sources */ = {isa = PBXBuildFile; fileRef = 52CFB9AC1CF89B4C006F02B7 /* C411OtherPublicCell.m */; };
 		2621D9081FD5475F00D28116 /* C411RideRequestPopup.m in Sources */ = {isa = PBXBuildFile; fileRef = 2645B5B91DA3DB0C0082EF69 /* C411RideRequestPopup.m */; };
@@ -389,6 +391,8 @@
 		2642C6411EEEC06C0035A4D2 /* C411SignUpVC.m in Sources */ = {isa = PBXBuildFile; fileRef = 52517B151CC56FA60094AF28 /* C411SignUpVC.m */; };
 		2642C6421EEEC06C0035A4D2 /* C411RideSettingsVC.m in Sources */ = {isa = PBXBuildFile; fileRef = 26E5DE921DBF81B70048CB9C /* C411RideSettingsVC.m */; };
 		2642C6431EEEC06C0035A4D2 /* C411StaticHelper.m in Sources */ = {isa = PBXBuildFile; fileRef = 521A8E861CC569E1000211AF /* C411StaticHelper.m */; };
+		85CFAC762C08D3C3B3E9B030 /* C411AreaGeocoder.m in Sources */ = {isa = PBXBuildFile; fileRef = 01BF60DFAAB449030487625F /* C411AreaGeocoder.m */; };
+		CFD9EA44D7012A01250D6BF6 /* C411CoverageLogic.m in Sources */ = {isa = PBXBuildFile; fileRef = 0E2A0BCC792FB3067E525FF5 /* C411CoverageLogic.m */; };
 		2642C6441EEEC06C0035A4D2 /* C411PanicAlertAdvancedSettingsVC.m in Sources */ = {isa = PBXBuildFile; fileRef = 26449F721D709978002EC4F5 /* C411PanicAlertAdvancedSettingsVC.m */; };
 		2642C6451EEEC06C0035A4D2 /* C411OtherPublicCell.m in Sources */ = {isa = PBXBuildFile; fileRef = 52CFB9AC1CF89B4C006F02B7 /* C411OtherPublicCell.m */; };
 		2642C6461EEEC06C0035A4D2 /* C411RideRequestPopup.m in Sources */ = {isa = PBXBuildFile; fileRef = 2645B5B91DA3DB0C0082EF69 /* C411RideRequestPopup.m */; };
@@ -557,6 +561,8 @@
 		26449F1E1D7065EE002EC4F5 /* main.m in Sources */ = {isa = PBXBuildFile; fileRef = 52199F951CC0DAFC00DC2DA3 /* main.m */; };
 		26449F1F1D7065EE002EC4F5 /* C411SignUpVC.m in Sources */ = {isa = PBXBuildFile; fileRef = 52517B151CC56FA60094AF28 /* C411SignUpVC.m */; };
 		26449F201D7065EE002EC4F5 /* C411StaticHelper.m in Sources */ = {isa = PBXBuildFile; fileRef = 521A8E861CC569E1000211AF /* C411StaticHelper.m */; };
+		2E6F93D5F35F2ED607405F81 /* C411AreaGeocoder.m in Sources */ = {isa = PBXBuildFile; fileRef = 01BF60DFAAB449030487625F /* C411AreaGeocoder.m */; };
+		A9D381E44598CB338C8E4B17 /* C411CoverageLogic.m in Sources */ = {isa = PBXBuildFile; fileRef = 0E2A0BCC792FB3067E525FF5 /* C411CoverageLogic.m */; };
 		26449F211D7065EE002EC4F5 /* C411OtherPublicCell.m in Sources */ = {isa = PBXBuildFile; fileRef = 52CFB9AC1CF89B4C006F02B7 /* C411OtherPublicCell.m */; };
 		26449F221D7065EE002EC4F5 /* C411CellsVC.m in Sources */ = {isa = PBXBuildFile; fileRef = 52AD85BE1CCA7137004408BE /* C411CellsVC.m */; };
 		26449F231D7065EE002EC4F5 /* C411LocationPickerVC.m in Sources */ = {isa = PBXBuildFile; fileRef = 52EF981C1D08669F00CDFDA8 /* C411LocationPickerVC.m */; };
@@ -970,6 +976,8 @@
 		521A8E7E1CC51D99000211AF /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 521A8E7D1CC51D99000211AF /* Assets.xcassets */; };
 		521A8E841CC550D8000211AF /* C411WelcomeGalleryCell.m in Sources */ = {isa = PBXBuildFile; fileRef = 521A8E831CC550D8000211AF /* C411WelcomeGalleryCell.m */; };
 		521A8E891CC569E1000211AF /* C411StaticHelper.m in Sources */ = {isa = PBXBuildFile; fileRef = 521A8E861CC569E1000211AF /* C411StaticHelper.m */; };
+		F34D9DF0A22C668F2BEE1116 /* C411AreaGeocoder.m in Sources */ = {isa = PBXBuildFile; fileRef = 01BF60DFAAB449030487625F /* C411AreaGeocoder.m */; };
+		7445D093BBA9729CF0006CAA /* C411CoverageLogic.m in Sources */ = {isa = PBXBuildFile; fileRef = 0E2A0BCC792FB3067E525FF5 /* C411CoverageLogic.m */; };
 		521DF9401D04362600791C64 /* C411ViewPhotoVC.m in Sources */ = {isa = PBXBuildFile; fileRef = 521DF93F1D04362600791C64 /* C411ViewPhotoVC.m */; };
 		52297C821CD0C1A8007F59EC /* C411SettingsVC.m in Sources */ = {isa = PBXBuildFile; fileRef = 52297C811CD0C1A8007F59EC /* C411SettingsVC.m */; };
 		52297C881CD0F211007F59EC /* UIButton+FAB.m in Sources */ = {isa = PBXBuildFile; fileRef = 52297C871CD0F211007F59EC /* UIButton+FAB.m */; };
@@ -1757,6 +1765,10 @@
 		521A8E831CC550D8000211AF /* C411WelcomeGalleryCell.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = C411WelcomeGalleryCell.m; sourceTree = "<group>"; };
 		521A8E851CC569E1000211AF /* C411StaticHelper.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = C411StaticHelper.h; sourceTree = "<group>"; };
 		521A8E861CC569E1000211AF /* C411StaticHelper.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = C411StaticHelper.m; sourceTree = "<group>"; };
+		EBA68C6AB53400526DE8A0AA /* C411CoverageLogic.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = C411CoverageLogic.h; sourceTree = "<group>"; };
+		0E2A0BCC792FB3067E525FF5 /* C411CoverageLogic.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = C411CoverageLogic.m; sourceTree = "<group>"; };
+		9A98183B203D6B299022BBB7 /* C411AreaGeocoder.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = C411AreaGeocoder.h; sourceTree = "<group>"; };
+		01BF60DFAAB449030487625F /* C411AreaGeocoder.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = C411AreaGeocoder.m; sourceTree = "<group>"; };
 		521DF93E1D04362600791C64 /* C411ViewPhotoVC.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = C411ViewPhotoVC.h; path = ../C411ViewPhotoVC.h; sourceTree = "<group>"; };
 		521DF93F1D04362600791C64 /* C411ViewPhotoVC.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = C411ViewPhotoVC.m; path = ../C411ViewPhotoVC.m; sourceTree = "<group>"; };
 		52297C801CD0C1A8007F59EC /* C411SettingsVC.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = C411SettingsVC.h; sourceTree = "<group>"; };
@@ -2537,6 +2549,10 @@
 				2621780A2262254600149E17 /* C411ColorHelper.h */,
 				2621780B2262254700149E17 /* C411ColorHelper.m */,
 				521A8E851CC569E1000211AF /* C411StaticHelper.h */,
+				EBA68C6AB53400526DE8A0AA /* C411CoverageLogic.h */,
+				0E2A0BCC792FB3067E525FF5 /* C411CoverageLogic.m */,
+				9A98183B203D6B299022BBB7 /* C411AreaGeocoder.h */,
+				01BF60DFAAB449030487625F /* C411AreaGeocoder.m */,
 				521A8E861CC569E1000211AF /* C411StaticHelper.m */,
 				524E57891CCF87CE000C292B /* ServerUtility.h */,
 				524E578A1CCF87CE000C292B /* ServerUtility.m */,
@@ -4405,6 +4421,8 @@
 				2621D9031FD5475F00D28116 /* C411SignUpVC.m in Sources */,
 				2621D9041FD5475F00D28116 /* C411RideSettingsVC.m in Sources */,
 				2621D9051FD5475F00D28116 /* C411StaticHelper.m in Sources */,
+				F00A86C01002F5D5B27354B8 /* C411AreaGeocoder.m in Sources */,
+				4C11A17964008F1CF8E30DCD /* C411CoverageLogic.m in Sources */,
 				2621D9061FD5475F00D28116 /* C411PanicAlertAdvancedSettingsVC.m in Sources */,
 				2621D9071FD5475F00D28116 /* C411OtherPublicCell.m in Sources */,
 				2621D9081FD5475F00D28116 /* C411RideRequestPopup.m in Sources */,
@@ -4573,6 +4591,8 @@
 				2642C6411EEEC06C0035A4D2 /* C411SignUpVC.m in Sources */,
 				2642C6421EEEC06C0035A4D2 /* C411RideSettingsVC.m in Sources */,
 				2642C6431EEEC06C0035A4D2 /* C411StaticHelper.m in Sources */,
+				85CFAC762C08D3C3B3E9B030 /* C411AreaGeocoder.m in Sources */,
+				CFD9EA44D7012A01250D6BF6 /* C411CoverageLogic.m in Sources */,
 				2642C6441EEEC06C0035A4D2 /* C411PanicAlertAdvancedSettingsVC.m in Sources */,
 				2621780E2262255D00149E17 /* C411ColorHelper.m in Sources */,
 				2642C6451EEEC06C0035A4D2 /* C411OtherPublicCell.m in Sources */,
@@ -4756,6 +4776,8 @@
 				26449F1F1D7065EE002EC4F5 /* C411SignUpVC.m in Sources */,
 				26E5DE941DBF81B70048CB9C /* C411RideSettingsVC.m in Sources */,
 				26449F201D7065EE002EC4F5 /* C411StaticHelper.m in Sources */,
+				2E6F93D5F35F2ED607405F81 /* C411AreaGeocoder.m in Sources */,
+				A9D381E44598CB338C8E4B17 /* C411CoverageLogic.m in Sources */,
 				26449F741D709978002EC4F5 /* C411PanicAlertAdvancedSettingsVC.m in Sources */,
 				26449F211D7065EE002EC4F5 /* C411OtherPublicCell.m in Sources */,
 				2645B5BB1DA3DB0C0082EF69 /* C411RideRequestPopup.m in Sources */,
@@ -4956,6 +4978,8 @@
 				52517B161CC56FA60094AF28 /* C411SignUpVC.m in Sources */,
 				26E5DE931DBF81B70048CB9C /* C411RideSettingsVC.m in Sources */,
 				521A8E891CC569E1000211AF /* C411StaticHelper.m in Sources */,
+				F34D9DF0A22C668F2BEE1116 /* C411AreaGeocoder.m in Sources */,
+				7445D093BBA9729CF0006CAA /* C411CoverageLogic.m in Sources */,
 				26449F731D709978002EC4F5 /* C411PanicAlertAdvancedSettingsVC.m in Sources */,
 				52CFB9AE1CF89B4C006F02B7 /* C411OtherPublicCell.m in Sources */,
 				2645B5BA1DA3DB0C0082EF69 /* C411RideRequestPopup.m in Sources */,

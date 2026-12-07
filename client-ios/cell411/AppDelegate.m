@@ -15,6 +15,7 @@
 #import "Constants.h"
 #import "C411AppDefaults.h"
 #import "C411AlertNotificationPayload.h"
+#import "C411LocationManager.h"
 #import "C411StaticHelper.h"
 #import "C411PanicAlertSettings.h"
 #import "ServerUtility.h"
@@ -62,6 +63,8 @@
 
 #define TIME_TO_LIVE 2*60*60  ///IN seconds
 
+
+#import "C411CoverageLogic.h"
 
 @interface AppDelegate ()<UNUserNotificationCenterDelegate>
 
@@ -1422,7 +1425,11 @@ static NSString * const Cell411ServerDefaultEndpoint = @"https://app.cell411.org
     }
     else if ([alertType.lowercaseString isEqualToString:kPayloadAlertTypeNewPublicCell.lowercaseString]){
         
-        ///A new public cell has been created within 50 miles, show this info to user and ask if he wants to join it
+        ///A new public cell has been created in the user's coverage area, show
+        ///this info to user and ask if he wants to join it. Mirrors Android's
+        ///NotificationAgent: drop the alert when the cell's coverage (explicit
+        ///radius, jurisdiction boundary, or legacy 50-mile disk) does not cover
+        ///the user's current location.
         
         C411AlertNotificationPayload *alertNotificationPayload = [[C411AlertNotificationPayload alloc]init];
         ///set common properties
@@ -1432,9 +1439,26 @@ static NSString * const Cell411ServerDefaultEndpoint = @"https://app.cell411.org
         alertNotificationPayload.strCellId = dictUserInfo[kPayloadCellIdKey];
         alertNotificationPayload.strCellName = dictUserInfo[kPayloadCellNameKey];
         
-        ///Post notification
-        [[NSNotificationCenter defaultCenter]postNotificationName:kRecivedAlertForNewPublicCellCreatedNotification object:alertNotificationPayload];
+        void (^postNewCellPayload)(void) = ^{
+            ///Post notification
+            [[NSNotificationCenter defaultCenter]postNotificationName:kRecivedAlertForNewPublicCellCreatedNotification object:alertNotificationPayload];
+        };
         
+        NSString *strCellId = dictUserInfo[kPayloadCellIdKey];
+        PFGeoPoint *myGeoPoint = [PFGeoPoint geoPointWithLocation:[[C411LocationManager sharedInstance] getCurrentLocationWithFallbackToOtherAvailableLocation:YES]];
+        if (strCellId.length > 0 && myGeoPoint != nil) {
+            PFQuery *cellQuery = [PFQuery queryWithClassName:kPublicCellClassNameKey];
+            [cellQuery getObjectInBackgroundWithId:strCellId block:^(PFObject *cell, NSError *error) {
+                if (!error && cell != nil && ![C411CoverageLogic coversLocation:myGeoPoint onCell:cell]) {
+                    ///Cell does not cover the current location: drop silently
+                    return;
+                }
+                postNewCellPayload();
+            }];
+        }
+        else {
+            postNewCellPayload();
+        }
         
     }
     else if ([alertType.lowercaseString isEqualToString:kPayloadAlertTypeRideRequest.lowercaseString]){

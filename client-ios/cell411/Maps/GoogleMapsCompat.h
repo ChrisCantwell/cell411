@@ -83,6 +83,7 @@ typedef NS_ENUM(NSUInteger, GMSMapViewType) {
 @end
 
 @class GMSPolyline;
+@class GMSPolygon;
 
 @interface GMSPolyline : NSObject
 @property (nonatomic, strong, nullable) GMSPath *path;
@@ -90,6 +91,18 @@ typedef NS_ENUM(NSUInteger, GMSMapViewType) {
 @property (nonatomic, strong, nullable) UIColor *strokeColor;
 @property (nonatomic) CGFloat strokeWidth;
 + (instancetype)polylineWithPath:(nullable GMSPath *)path;
+@end
+
+/// Filled shape annotation (MapLibre MLNPolygon). Ring need not repeat its
+/// first point. Outline width follows the map style; set strokeColor/fillColor
+/// per shape.
+@interface GMSPolygon : NSObject
+@property (nonatomic, strong, nullable) GMSPath *path;
+@property (nonatomic, weak, nullable) GMSMapView *map;
+@property (nonatomic, strong, nullable) UIColor *strokeColor;
+@property (nonatomic, strong, nullable) UIColor *fillColor;
+@property (nonatomic) CGFloat strokeWidth;
++ (instancetype)polygonWithPath:(nullable GMSPath *)path;
 @end
 
 @protocol GMSMapViewDelegate <NSObject>

@@ -205,4 +205,122 @@
     [self deletePrivateCellNamed:cellName onApp:app];
 }
 
+#pragma mark - Public Cell jurisdiction lifecycle
+
+/// Taps the save bar button, falling back to probing titled nav items when the
+/// action-tagged identifier is unavailable.
+- (void)tapSaveCellOnApp:(XCUIApplication *)app {
+    XCUIElement *saveButton = app.buttons[@"cells.saveCell"].firstMatch;
+    if (saveButton.exists) {
+        [saveButton tap];
+        return;
+    }
+    XCUIElementQuery *navButtons = app.navigationBars.firstMatch.buttons;
+    for (NSUInteger index = 0; index < navButtons.count; index++) {
+        XCUIElement *button = [navButtons elementBoundByIndex:index];
+        if ([button.label isEqualToString:@"Create"] || [button.label isEqualToString:@"Save"]
+            || [button.label isEqualToString:@"Done"]) {
+            [button tap];
+            return;
+        }
+    }
+    XCTFail(@"The save bar button was not found on the create screen.");
+}
+
+- (void)navigateBackToCellsOnApp:(XCUIApplication *)app {
+    for (int attempt = 0; attempt < 4 && ![app.navigationBars[@"Cells"] isHittable]; attempt++) {
+        [self undoUnexpectedPushOnApp:app];
+    }
+    XCTAssertTrue([app.navigationBars[@"Cells"] isHittable], @"Could not navigate back to the Cells screen.");
+}
+
+/// End-to-end jurisdictional boundary lifecycle: create a public cell whose
+/// coverage is an OSM jurisdiction boundary, see the boundary name on the
+/// detail screen, and verify both survive a relaunch. Regression for the
+/// coverage contract (coverage/radiusMeters/areaName/bounds).
+- (void)testPublicCellJurisdictionLifecycle {
+    NSDictionary *env = NSProcessInfo.processInfo.environment;
+    NSString *email = env[@"CELL411_UI_TEST_EMAIL"] ?: env[@"TEST_RUNNER_CELL411_UI_TEST_EMAIL"];
+    NSString *password = env[@"CELL411_UI_TEST_PASSWORD"] ?: env[@"TEST_RUNNER_CELL411_UI_TEST_PASSWORD"];
+    XCTAssertTrue(email.length > 0 && password.length > 0, @"Configure a dedicated test account.");
+    NSString *cellName = [NSString stringWithFormat:@"UITest Area %@", [[NSUUID UUID].UUIDString substringToIndex:8]];
+
+    XCUIApplication *app = [[XCUIApplication alloc] init];
+    [app launch];
+    [self signInOnApp:app email:email password:password];
+
+    XCUIElement *cellsTab = app.tabBars.buttons[@"Cells"];
+    XCTAssertTrue([cellsTab waitForExistenceWithTimeout:30], @"Normal sign-in did not reach the main tabs.");
+    [cellsTab tap];
+    [self openCreateCellsSheetOnApp:app];
+    XCUIElement *createPublicCell = app.buttons[@"Create Public Cell"];
+    XCTAssertTrue([createPublicCell waitForExistenceWithTimeout:5], @"The create-cells action sheet is missing its Create Public Cell action.");
+    [createPublicCell tap];
+
+    ///Fill the form
+    XCUIElement *nameField = app.textFields[@"cells.nameField"];
+    XCTAssertTrue([nameField waitForExistenceWithTimeout:10], @"The create-public-cell screen did not open.");
+    [nameField tap];
+    [nameField typeText:cellName];
+    XCUIElement *categoryField = app.textFields[@"cells.categoryField"];
+    [categoryField tap];
+    XCUIElement *categoryDone = app.buttons[@"cells.categoryDone"].firstMatch;
+    if (!categoryDone.exists) {
+        categoryDone = app.buttons[@"Done"].firstMatch;
+    }
+    XCTAssertTrue([categoryDone waitForExistenceWithTimeout:5], @"The category picker's Done item was not found.");
+    [categoryDone tap];
+    XCUIElement *descField = app.textViews[@"cells.descField"];
+    [descField tap];
+    [descField typeText:@"UI test jurisdiction cell"];
+
+    ///Pick a jurisdictional boundary
+    XCUIElement *jurisdictionMode = app.segmentedControls.buttons[@"Jurisdiction"];
+    XCTAssertTrue([jurisdictionMode waitForExistenceWithTimeout:5], @"The coverage mode control is missing.");
+    [jurisdictionMode tap];
+    XCUIElement *areaField = app.textFields[@"cells.jurisdictionField"];
+    XCTAssertTrue([areaField waitForExistenceWithTimeout:5], @"The jurisdiction panel did not show.");
+    [areaField tap];
+    [areaField typeText:@"Arnold, MD"];
+    [app.buttons[@"cells.jurisdictionSearch"] tap];
+    XCUIElement *choiceSheet = app.sheets.firstMatch;
+    XCTAssertTrue([choiceSheet waitForExistenceWithTimeout:25], @"No area choices appeared (Nominatim reachable?).");
+    NSPredicate *notCancel = [NSPredicate predicateWithFormat:@"label != %@", @"Cancel"];
+    XCUIElement *firstChoice = [[choiceSheet.buttons elementMatchingPredicate:notCancel] elementBoundByIndex:0];
+    XCTAssertTrue([firstChoice waitForExistenceWithTimeout:5]);
+    [firstChoice tap];
+    XCUIElement *areaStatus = app.staticTexts[@"cells.areaStatus"];
+    XCTAssertTrue([areaStatus waitForExistenceWithTimeout:5]);
+    NSPredicate *resolved = [NSPredicate predicateWithFormat:@"label CONTAINS %@ OR label CONTAINS %@", @"boundary", @"km"];
+    XCTAssertTrue([resolved evaluateWithObject:areaStatus], @"The picked area did not resolve: %@", areaStatus.label);
+
+    ///Save and verify the boundary name reaches the detail screen
+    [self tapSaveCellOnApp:app];
+    [NSThread sleepForTimeInterval:2.0];
+    [self navigateBackToCellsOnApp:app];
+    XCUIElement *publicCellsTab = app.staticTexts[@"MY PUBLIC CELLS"];
+    XCTAssertTrue([publicCellsTab waitForExistenceWithTimeout:10]);
+    [publicCellsTab tap];
+    XCUIElement *createdCell = app.tables.staticTexts[cellName];
+    XCTAssertTrue([createdCell waitForExistenceWithTimeout:30], @"The new public cell is not listed in My Public Cells.");
+    [createdCell tap];
+    ///The detail screen's coverage label carries the two-segment area name
+    ///("Arnold, Anne Arundel County"), unlike the plain city "Arnold".
+    NSPredicate *areaNameShown = [NSPredicate predicateWithFormat:@"label CONTAINS %@", @"Arnold, "];
+    XCUIElement *coverageLabel = [app.staticTexts elementMatchingPredicate:areaNameShown].firstMatch;
+    XCTAssertTrue([coverageLabel waitForExistenceWithTimeout:15], @"The detail screen does not show the jurisdiction area name.");
+
+    ///Relaunch: the cell and its boundary must both survive
+    [app terminate];
+    [app launch];
+    XCTAssertTrue([cellsTab waitForExistenceWithTimeout:20], @"The main tabs did not return after relaunch.");
+    [cellsTab tap];
+    XCTAssertTrue([publicCellsTab waitForExistenceWithTimeout:10]);
+    [publicCellsTab tap];
+    XCTAssertTrue([createdCell waitForExistenceWithTimeout:30], @"The public cell did not survive relaunch.");
+    [createdCell tap];
+    XCTAssertTrue([[app.staticTexts elementMatchingPredicate:areaNameShown].firstMatch waitForExistenceWithTimeout:15],
+                  @"The jurisdiction boundary did not survive relaunch.");
+}
+
 @end
