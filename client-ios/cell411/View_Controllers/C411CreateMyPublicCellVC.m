@@ -638,18 +638,25 @@
         myPublicCell[kPublicCellTotalMembersKey] = @1;
         PFRelation *membersRelation = [myPublicCell relationForKey:kPublicCellMembersKey];
         [membersRelation addObject:[AppDelegate getLoggedInUser]];
-/*OLD implementation of verification request handling
-        myPublicCell[kPublicCellIsVerifiedKey] = @0;
-*/
+        ///isVerified is required by the PublicCell schema and always starts false
+        ///(guardPublicCell in js/cell411-server also forces it false on create)
+        myPublicCell[@"isVerified"] = @NO;
         myPublicCell[kPublicCellVerificationStatusKey] = @(CellVerificationStatusUnsolicited);
         PFGeoPoint *cellGeoPoint = [PFGeoPoint geoPointWithLatitude:locCoord.latitude longitude:locCoord.longitude];
         myPublicCell[kPublicCellGeoTagKey] = cellGeoPoint;
+        ///Canonical GeoPoint field required by the PublicCell schema and guardPublicCell
+        ///(kPublicCellGeoTagKey above is kept for legacy nearby queries)
+        myPublicCell[@"location"] = cellGeoPoint;
         if(self.cellAddress){
             myPublicCell[kPublicCellCityKey] = self.cellAddress.locality;
             myPublicCell[kPublicCellCountryKey] = self.cellAddress.country;
             myPublicCell[kPublicCellFullAddressKey] = [self.cellAddress.lines componentsJoinedByString:@", "];
         }
-        //myPublicCell[kPublicCellCategoryKey] = self.txtSelectCategory.text;
+        ///Canonical category token required by guardPublicCell
+        ///(see PUBLIC_CELL_CATEGORIES in js/cell411-server/cloud/lib/modelUtils.cjs)
+        NSArray *arrCanonicalCategoryTokens = @[@"Activism", @"Commercial", @"Community_Safety", @"Education", @"Government", @"Journalism", @"Personal_Safety"];
+        NSInteger canonicalCategoryIndex = self.selectedCategory - PublicCellCategoryActivism;
+        myPublicCell[kPublicCellCategoryKey] = (canonicalCategoryIndex >= 0 && canonicalCategoryIndex < arrCanonicalCategoryTokens.count) ? arrCanonicalCategoryTokens[canonicalCategoryIndex] : @"Activism";
         myPublicCell[kPublicCellDescriptionKey] = strCellDesc;
         myPublicCell[kPublicCellTypeKey] = @(self.selectedCategory);
         

@@ -231,10 +231,10 @@
 //****************************************************
 
 ///Class Key
-#define kCellClassNameKey  @"Cell"
+#define kCellClassNameKey  @"PrivateCell"
 
 ///Field Keys
-#define kCellCreatedByKey  @"createdBy"
+#define kCellCreatedByKey  @"owner"
 #define kCellNameKey  @"name"
 #define kCellMembersKey  @"members"
 #define kCellNauMembersKey  @"nauMembers"
@@ -378,7 +378,7 @@
 #define kPublicCellClassNameKey  @"PublicCell"
 
 ///Field Keys
-#define kPublicCellCreatedByKey  @"createdBy"
+#define kPublicCellCreatedByKey  @"owner"
 #define kPublicCellGeoTagKey  @"geoTag"
 /*OLD implementation of verification request handling
 #define kPublicCellIsVerifiedKey  @"isVerified"
