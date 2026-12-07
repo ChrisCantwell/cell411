@@ -3190,6 +3190,7 @@
 				26D330B21E73E57100B1EBA7 /* Embed App Extensions */,
 				2605B23A1F471B7000382FA9 /* ShellScript */,
 				D956ABA0AE2798B0A93A7602 /* [CP] Copy Pods Resources */,
+				A11CE4110000000000000E20 /* [CP] Embed Pods Frameworks */,
 			);
 			buildRules = (
 			);
@@ -4230,6 +4231,24 @@
 			shellPath = /bin/sh;
 			shellScript = "# Disabled in sanitized legacy source; review and regenerate locally.
 ";
+			showEnvVarsInLog = 0;
+		};
+
+		A11CE4110000000000000E20 /* [CP] Embed Pods Frameworks */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = ();
+			inputPaths = (
+				"${PODS_ROOT}/Target Support Files/Pods-cell411/Pods-cell411-frameworks.sh",
+				"${PODS_XCFRAMEWORKS_BUILD_DIR}/MapLibre/MapLibre.framework/MapLibre",
+			);
+			name = "[CP] Embed Pods Frameworks";
+			outputPaths = (
+				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/MapLibre.framework",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-cell411/Pods-cell411-frameworks.sh\"\n";
 			showEnvVarsInLog = 0;
 		};
 /* End PBXShellScriptBuildPhase section */
@@ -6147,7 +6166,7 @@
 				INFOPLIST_FILE = notificationserviceextension/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks";
-				PRODUCT_BUNDLE_IDENTIFIER = org.example.cell411.notificationservice;
+				PRODUCT_BUNDLE_IDENTIFIER = com.safearx.cell411.notificationservice;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE = "";
 				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -6182,7 +6201,7 @@
 				INFOPLIST_FILE = notificationserviceextension/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks";
-				PRODUCT_BUNDLE_IDENTIFIER = org.example.cell411.notificationservice;
+				PRODUCT_BUNDLE_IDENTIFIER = com.safearx.cell411.notificationservice;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE = "";
 				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -6292,6 +6311,8 @@
 				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "";
 				DEVELOPMENT_TEAM = "";
 				ENABLE_BITCODE = NO;
+				// Parse discovers PFObject subclasses in the bundle executable.
+				ENABLE_DEBUG_DYLIB = NO;
 				FRAMEWORK_SEARCH_PATHS = (
 					"$(inherited)",
 					"$(PROJECT_DIR)",
@@ -6320,7 +6341,7 @@
 				INFOPLIST_FILE = cell411/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
-				PRODUCT_BUNDLE_IDENTIFIER = org.example.cell411;
+				PRODUCT_BUNDLE_IDENTIFIER = com.safearx.cell411;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE = "";
 				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -6371,7 +6392,7 @@
 				INFOPLIST_FILE = cell411/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
-				PRODUCT_BUNDLE_IDENTIFIER = org.example.cell411;
+				PRODUCT_BUNDLE_IDENTIFIER = com.safearx.cell411;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE = "";
 				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -6390,7 +6411,7 @@
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				INFOPLIST_FILE = cell411Tests/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @loader_path/Frameworks";
-				PRODUCT_BUNDLE_IDENTIFIER = org.example.cell411;
+				PRODUCT_BUNDLE_IDENTIFIER = com.safearx.cell411.tests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/cell411.app/cell411";
 			};
@@ -6404,7 +6425,7 @@
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				INFOPLIST_FILE = cell411Tests/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @loader_path/Frameworks";
-				PRODUCT_BUNDLE_IDENTIFIER = org.example.cell411;
+				PRODUCT_BUNDLE_IDENTIFIER = com.safearx.cell411.tests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/cell411.app/cell411";
 			};
@@ -6417,7 +6438,7 @@
 				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
 				INFOPLIST_FILE = cell411UITests/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @loader_path/Frameworks";
-				PRODUCT_BUNDLE_IDENTIFIER = org.example.cell411;
+				PRODUCT_BUNDLE_IDENTIFIER = com.safearx.cell411.uitests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				TEST_TARGET_NAME = cell411;
 				USES_XCTRUNNER = YES;
@@ -6431,7 +6452,7 @@
 				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
 				INFOPLIST_FILE = cell411UITests/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @loader_path/Frameworks";
-				PRODUCT_BUNDLE_IDENTIFIER = org.example.cell411;
+				PRODUCT_BUNDLE_IDENTIFIER = com.safearx.cell411.uitests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				TEST_TARGET_NAME = cell411;
 				USES_XCTRUNNER = YES;

@@ -210,7 +210,7 @@
 #define kUserEmergencyContactNumberKey  @"emergencyContactNumber"
 #define kUserSpamUsersKey  @"spamUsers"
 #define kUserSpammedByKey  @"spammedBy"
-#define kUserPatrolModeKey  @"PatrolMode"
+#define kUserPatrolModeKey  @"patrolMode"
 #define kUserLocationKey  @"location"
 #define kUserBloodTypeKey  @"bloodType"
 #define kUserAllergiesKey  @"allergies"

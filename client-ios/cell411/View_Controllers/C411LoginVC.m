@@ -65,6 +65,10 @@
 
 - (void)viewDidLoad {
     [super viewDidLoad];
+    self.txtEmail.accessibilityIdentifier = @"login.email";
+    self.txtPassword.accessibilityIdentifier = @"login.password";
+    self.btnLogin.accessibilityIdentifier = @"login.submit";
+
     // Do any additional setup after loading the view.
     [self configureViews];
     

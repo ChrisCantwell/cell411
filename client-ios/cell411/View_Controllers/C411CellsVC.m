@@ -256,7 +256,35 @@
                                    strCellName = [strCellName stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceAndNewlineCharacterSet]];
                                    [[NSOperationQueue mainQueue]addOperationWithBlock:^{
                                        ///Schedule cell addition to next runloop, to avoid present another alert on top of another.
-                                       [[C411AppDefaults sharedAppDefaults]addPvtCellWithName:strCellName];
+                                       if (!strCellName.length) return;
+                                       PFUser *owner = [PFUser currentUser];
+                                       if (!owner.objectId.length) return;
+                                       PFQuery *query = [PFQuery queryWithClassName:@"PrivateCell"];
+                                       [query whereKey:@"owner" equalTo:owner];
+                                       [query whereKey:@"name" equalTo:strCellName];
+                                       query.limit = 1;
+                                       [query findObjectsInBackgroundWithBlock:^(NSArray *matches, NSError *error) {
+                                           if (![[PFUser currentUser].objectId isEqualToString:owner.objectId]) return;
+                                           if (error || matches.count) {
+                                               NSString *message = error ? NSLocalizedString(@"Could not check the cell name.", nil) : NSLocalizedString(@"You already have a cell with that name.", nil);
+                                               [C411StaticHelper showAlertWithTitle:nil message:message onViewController:self];
+                                               return;
+                                           }
+                                           PFObject *cell = [PFObject objectWithClassName:@"PrivateCell"];
+                                           cell[@"owner"] = owner;
+                                           cell[@"name"] = strCellName;
+                                           cell.ACL = [PFACL ACLWithUser:owner];
+                                           [cell saveInBackgroundWithBlock:^(BOOL saved, NSError *saveError) {
+                                               if (![[PFUser currentUser].objectId isEqualToString:owner.objectId]) return;
+                                               if (saved) {
+                                                   [[NSNotificationCenter defaultCenter] postNotificationName:kCellsListUpdatedNotification object:nil];
+                                                   [AppDelegate showToastOnView:nil withMessage:NSLocalizedString(@"Private cell created.", nil)];
+                                               } else {
+                                                   NSLog(@"PrivateCell create failed %@ (%ld) %@", saveError.domain, (long)saveError.code, saveError.localizedDescription);
+                                                   [C411StaticHelper showAlertWithTitle:nil message:NSLocalizedString(@"Could not create the private cell.", nil) onViewController:self];
+                                               }
+                                           }];
+                                       }];
                                        
                                    }];
                                    

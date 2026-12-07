@@ -1,40 +1,53 @@
-//
-//  cell411UITests.m
-//  cell411UITests
-//
-//  Created by Milan Agarwal on 15/04/16.
-//  Copyright © 2016 Milan Agarwal. All rights reserved.
-//
-
 #import <XCTest/XCTest.h>
 
 @interface cell411UITests : XCTestCase
-
 @end
 
 @implementation cell411UITests
 
 - (void)setUp {
     [super setUp];
-    
-    // Put setup code here. This method is called before the invocation of each test method in the class.
-    
-    // In UI tests it is usually best to stop immediately when a failure occurs.
     self.continueAfterFailure = NO;
-    // UI tests must launch the application that they test. Doing this in setup will make sure it happens for each test method.
-    [[[XCUIApplication alloc] init] launch];
-    
-    // In UI tests it’s important to set the initial state - such as interface orientation - required for your tests before they run. The setUp method is a good place to do this.
 }
 
-- (void)tearDown {
-    // Put teardown code here. This method is called after the invocation of each test method in the class.
-    [super tearDown];
+- (void)openSignIn:(XCUIApplication *)app {
+    XCUIElement *signIn = app.buttons[@"Sign In"].firstMatch;
+    XCTAssertTrue([signIn waitForExistenceWithTimeout:15], @"Start from a signed-out Simulator.");
+    [signIn tap];
+    XCTAssertTrue([app.textFields[@"login.email"] waitForExistenceWithTimeout:5]);
+    XCTAssertTrue(app.secureTextFields[@"login.password"].exists);
 }
 
-- (void)testExample {
-    // Use recording to get started writing UI tests.
-    // Use XCTAssert and related functions to verify your tests produce the correct results.
+- (void)testSignInForm {
+    XCUIApplication *app = [[XCUIApplication alloc] init];
+    [app launch];
+    [self openSignIn:app];
+    XCTAssertTrue(app.buttons[@"login.submit"].exists);
+}
+
+- (void)testSessionSurvivesRelaunch {
+    NSDictionary *env = NSProcessInfo.processInfo.environment;
+    NSString *email = env[@"CELL411_UI_TEST_EMAIL"];
+    NSString *password = env[@"CELL411_UI_TEST_PASSWORD"];
+    XCTAssertTrue(email.length > 0 && password.length > 0, @"Configure a dedicated test account.");
+
+    XCUIApplication *app = [[XCUIApplication alloc] init];
+    [app launch];
+    [self openSignIn:app];
+    XCUIElement *emailField = app.textFields[@"login.email"];
+    XCUIElement *passwordField = app.secureTextFields[@"login.password"];
+    [emailField tap];
+    [emailField typeText:email];
+    [passwordField tap];
+    [passwordField typeText:password];
+    [app.buttons[@"login.submit"] tap];
+
+    XCUIElement *chats = app.tabBars.buttons[@"Chats"];
+    XCTAssertTrue([chats waitForExistenceWithTimeout:30], @"Normal sign-in did not reach the main tabs.");
+    [app terminate];
+    [app launch];
+    XCTAssertTrue([chats waitForExistenceWithTimeout:20], @"The main tabs did not return after relaunch.");
+    [chats tap];
 }
 
 @end

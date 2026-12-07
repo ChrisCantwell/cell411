@@ -80,29 +80,39 @@ async function blockCheck(user1, user2) {
 }
 async function storeUpdates(req,owningId,owningClass,fieldName){
   const object=JSON.parse(JSON.stringify(req.object));
-  if(!object[fieldName]) {
+  const field=object && object[fieldName];
+  if(!field || !field.__op || !owningId) {
     return;
   };
-  if(!object[fieldName].__op) {
-    return;
+  const relationObjects=op=>{
+    const raw=op && op.objects;
+    if(Array.isArray(raw)) return raw;
+    if(raw && typeof raw==="object" && Number.isInteger(raw.length) && raw.length>=0){
+      return Array.from({length:raw.length},(_,index)=>raw[index]);
+    }
+    return [];
   };
-  const op = object[fieldName].__op;
-  if(op==="Batch"){
-    const ops = object[fieldName].ops;
-    console.log({ops});
-  } else {
-    const relatedClass=object[fieldName].objects[0].className;
-    for(var i=0;i<object[fieldName].objects.length;i++){
-      const relatedId=object[fieldName].objects[i].objectId;
-      const owningField=fieldName;
-      const relatedField="objectId";
-      console.log({op,owningClass,owningField,owningId,relatedClass,relatedField,relatedId});
+  const visit=async op=>{
+    if(!op || !op.__op) return;
+    if(op.__op==="Batch"){
+      for(const child of Array.isArray(op.ops) ? op.ops : []) await visit(child);
+      return;
+    }
+    if(op.__op!=="AddRelation" && op.__op!=="RemoveRelation") return;
+    const objects=relationObjects(op);
+    const relatedClass=objects.find(item=>item && typeof item.className==="string")?.className;
+    for(const related of objects){
+      const relatedId=related && related.objectId;
+      if(typeof relatedId!=="string" || !relatedId) continue;
       const info = new Parse.Object("Update",{
-        op,owningClass,owningField,owningId,relatedClass,relatedField,relatedId
+        op:op.__op,owningClass,owningField:fieldName,owningId,
+        relatedClass:related.className || relatedClass || null,
+        relatedField:"objectId",relatedId
       });
       await info.save();
-    };
-  }
+    }
+  };
+  await visit(field);
 };
 global.storeUpdates=storeUpdates;
 function relationIds(field, opName) {

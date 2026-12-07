@@ -27,3 +27,30 @@ Source was exported from the inherited `client-ios` tree without Git history. Pr
 ## Review status
 
 Automated whole-file text scans plus targeted contextual review and an independent source review were performed. Parent review ran Gitleaks on the final snapshot: its sole finding was a CocoaPods FirebaseAuth dependency checksum in Podfile.lock, not a credential. This is not a claim of a complete semantic/manual review of every line, a clean secret-scanner attestation, or a secure/reproducible build. Independent publication review must approve the exact final tree. Runtime code still handles sensitive contacts, location, alerts, health/profile and chat data; privacy and logging remediation remain necessary before any use.
+
+### Simulator sign-in checks
+
+From the iOS checkout, install the locked CocoaPods dependencies with
+`pod install` and open `cell411.xcworkspace`. Keep local secrets and the iOS
+Firebase configuration out of Git. The Cell411 scheme builds the app as
+`com.safearx.cell411` and its notification extension as
+`com.safearx.cell411.notificationservice`; the CocoaPods embed phase copies
+MapLibre into the app during the build.
+
+Use a signed-out Simulator and grant the location access needed for the test.
+Before running UI tests from an ad-hoc Simulator build, sign the app with
+`scripts/sign-cell411-simulator.sh /path/to/cell411.app`. That helper preserves
+the minimal `com.apple.application-identifier` entitlement from
+`cell411/simulator-keychain.entitlements`; without it, Parse cannot persist the
+session token in the Simulator keychain and the session will not survive a
+relaunch.
+
+In the shared Cell411 scheme, run
+`cell411UITests/cell411UITests/testSignInForm` for a credential-free smoke
+test. For the live `testSessionSurvivesRelaunch` test, supply
+`TEST_RUNNER_CELL411_UI_TEST_EMAIL` and
+`TEST_RUNNER_CELL411_UI_TEST_PASSWORD` in the Xcode test environment so the
+values reach the UI-test runner. Use a dedicated test account.
+Do not commit credentials, the populated run configuration, or test artifacts
+that may contain account data. These tests do not validate delivery of push
+notifications or chat messages.

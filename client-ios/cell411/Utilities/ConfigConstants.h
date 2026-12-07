@@ -154,8 +154,8 @@
 //****************************************************
 
 
-#define PATROL_MODE_VALUE_ON    @1
-#define PATROL_MODE_VALUE_OFF   @0
+#define PATROL_MODE_VALUE_ON    @YES
+#define PATROL_MODE_VALUE_OFF   @NO
 
 #define PATROL_MODE_MIN_RADIUS  0
 #define PATROL_MODE_MAX_RADIUS  50
@@ -165,8 +165,8 @@
 #define PUBLIC_CELL_VISIBILITY_MAX_RADIUS 200
 #define PUBLIC_CELL_VISIBILITY_DEFAULT_RADIUS 100
 
-#define NEW_PUBLIC_CELL_ALERT_VALUE_ON    @1
-#define NEW_PUBLIC_CELL_ALERT_VALUE_OFF   @0
+#define NEW_PUBLIC_CELL_ALERT_VALUE_ON    @YES
+#define NEW_PUBLIC_CELL_ALERT_VALUE_OFF   @NO
 
 #define CNAME "example.invalid"
 

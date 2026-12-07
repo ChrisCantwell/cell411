@@ -87,6 +87,11 @@
       "required": true,
       "defaultValue": false
     },
+    "rideRequestAlert": {
+      "type": "Boolean",
+      "required": true,
+      "defaultValue": false
+    },
     "emergencyContactName": {
       "type": "String"
     },

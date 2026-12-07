@@ -1606,17 +1606,36 @@ static C411AppDefaults *appDefaults;
 
 -(void)getFriendsinBackgroundWithBlock:(PFArrayResultBlock)completion
 {
-    PFUser *currentUser = [AppDelegate getLoggedInUser];
-    PFRelation *getFriendsRelation = [currentUser relationForKey:kUserFriendsKey];
-    [[getFriendsRelation query] findObjectsInBackgroundWithBlock:^(NSArray * objects, NSError * error){
-        
-        if (completion != NULL) {
-            
-            completion(objects,error);
+    PFUser *user = [PFUser currentUser];
+    if (!user.objectId.length) {
+        if (completion) completion(nil, [NSError errorWithDomain:@"Cell411Friends" code:1 userInfo:nil]);
+        return;
+    }
+    NSString *relation = [@"_User:friends:_User:objectId:" stringByAppendingString:user.objectId];
+    [PFCloud callFunctionInBackground:@"relations" withParameters:@{@"dates": @{}} block:^(id result, NSError *error) {
+        if (!completion) return;
+        if (error) {
+            completion(nil, error);
+            return;
         }
-        
-        
+        NSDictionary *snapshot = [result isKindOfClass:[NSDictionary class]] ? result : nil;
+        NSDictionary *rels = [snapshot[@"rels"] isKindOfClass:[NSDictionary class]] ? snapshot[@"rels"] : nil;
+        NSDictionary *objects = [snapshot[@"objs"] isKindOfClass:[NSDictionary class]] ? snapshot[@"objs"] : nil;
+        NSArray *ids = [rels[relation] isKindOfClass:[NSArray class]] ? rels[relation] : nil;
+        NSMutableArray *friends = [NSMutableArray array];
+        for (id identifier in ids) {
+            id friend = [identifier isKindOfClass:[NSString class]] ? objects[identifier] : nil;
+            if (![friend isKindOfClass:[PFUser class]]) break;
+            [friends addObject:friend];
+        }
+        if (!ids || friends.count != ids.count || ![[PFUser currentUser].objectId isEqualToString:user.objectId]) {
+            completion(nil, [NSError errorWithDomain:@"Cell411Friends" code:2 userInfo:@{NSLocalizedDescriptionKey: @"Could not read the Friends list."}]);
+            return;
+        }
+        NSLog(@"Cell411 Friends snapshot loaded (%lu)", (unsigned long)friends.count);
+        completion(friends, nil);
     }];
+
 }
 
 -(void)addPvtCellWithName:(NSString *)strCellName
@@ -1778,9 +1797,7 @@ static C411AppDefaults *appDefaults;
                 
                 if(![AppDelegate handleParseError:error]){
                     
-                    ///show error
-                    NSString *errorString = [error userInfo][@"error"];
-                    [C411StaticHelper showAlertWithTitle:nil message:errorString onViewController:[AppDelegate sharedInstance].window.rootViewController];
+                    NSLog(@"Cell411 startup arrFriends load failed: %@ (%ld)", error.domain, (long)error.code);
                 }
                 
                 
@@ -1819,9 +1836,7 @@ static C411AppDefaults *appDefaults;
                 
                 if(![AppDelegate handleParseError:error]){
                     
-                    ///show error
-                    NSString *errorString = [error userInfo][@"error"];
-                    [C411StaticHelper showAlertWithTitle:nil message:errorString onViewController:[AppDelegate sharedInstance].window.rootViewController];
+                    NSLog(@"Cell411 startup arrCells load failed: %@ (%ld)", error.domain, (long)error.code);
                 }
                 
                 

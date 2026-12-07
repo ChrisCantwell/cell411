@@ -20,6 +20,7 @@
 #import "C411ColorHelper.h"
 
 #import "C411PrivateCellMembersVC.h"
+#import <Parse/Parse.h>
 
 
 
@@ -30,8 +31,10 @@
 @property (weak, nonatomic) IBOutlet UILabel *lblDescription;
 @property (weak, nonatomic) IBOutlet UITableView *tblVuMyPrivateCells;
 
-@property (nonatomic, assign) id<CellsDelegate> cellsDelegate;
+@property (nonatomic, copy) NSArray<PFObject *> *privateCells;
 
+@property (nonatomic, copy) NSDictionary *snapshotObjects;
+@property (nonatomic, copy) NSDictionary *snapshotRelations;
 @end
 
 @implementation C411MyPrivateCellsVC
@@ -45,11 +48,50 @@
     [super viewDidLoad];
     // Do any additional setup after loading the view.
     //[self.tblVuMyPrivateCells removeTopPadding];
-    self.cellsDelegate = [C411AppDefaults sharedAppDefaults];
-
+    self.tblVuMyPrivateCells.allowsSelection = YES;
     [self registerForNotifications];
-    [self addGestures];
     [self applyColors];
+}
+
+- (void)viewWillAppear:(BOOL)animated {
+    [super viewWillAppear:animated];
+    [self loadPrivateCells];
+}
+
+- (void)loadPrivateCells {
+    NSString *userID = [PFUser currentUser].objectId;
+    if (!userID.length) return;
+    NSString *key = [@"_User:ownerOf:PrivateCell:objectId:" stringByAppendingString:userID];
+    self.lblDescription.text = NSLocalizedString(@"Loading private cells…", nil);
+    __weak typeof(self) weakSelf = self;
+    [PFCloud callFunctionInBackground:@"relations" withParameters:@{@"dates": @{}} block:^(id result, NSError *error) {
+        if (![[PFUser currentUser].objectId isEqualToString:userID]) return;
+        NSDictionary *snapshot = [result isKindOfClass:[NSDictionary class]] ? result : nil;
+        NSDictionary *rels = [snapshot[@"rels"] isKindOfClass:[NSDictionary class]] ? snapshot[@"rels"] : nil;
+        NSDictionary *objects = [snapshot[@"objs"] isKindOfClass:[NSDictionary class]] ? snapshot[@"objs"] : nil;
+        NSArray *ids = [rels[key] isKindOfClass:[NSArray class]] ? rels[key] : nil;
+        NSMutableArray<PFObject *> *cells = [NSMutableArray array];
+        for (id identifier in ids) {
+            id object = [identifier isKindOfClass:[NSString class]] ? objects[identifier] : nil;
+            if (![object isKindOfClass:[PFObject class]] || ![[object parseClassName] isEqualToString:@"PrivateCell"]) break;
+            id name = object[@"name"];
+            if (![name isKindOfClass:[NSString class]]) break;
+            [cells addObject:object];
+        }
+        if (error || !ids || cells.count != ids.count) {
+            weakSelf.lblDescription.text = NSLocalizedString(@"Could not load private cells.", nil);
+            NSLog(@"Cell411 Private Cells load failed: %@ (%ld)", error.domain ?: @"Invalid snapshot", (long)error.code);
+            return;
+        }
+        weakSelf.privateCells = [cells sortedArrayUsingComparator:^NSComparisonResult(PFObject *a, PFObject *b) {
+            return [a[@"name"] localizedCaseInsensitiveCompare:b[@"name"]];
+        }];
+        weakSelf.snapshotObjects = objects;
+        weakSelf.snapshotRelations = rels;
+        weakSelf.lblDescription.text = cells.count ? NSLocalizedString(@"Tap a private cell to manage members.", nil) : NSLocalizedString(@"No private cells yet.", nil);
+        [weakSelf.tblVuMyPrivateCells reloadData];
+
+    }];
 }
 
 - (void)didReceiveMemoryWarning {
@@ -89,7 +131,7 @@
 
 -(void)registerForNotifications
 {
-    [[NSNotificationCenter defaultCenter]addObserver:self selector:@selector(cellsListUpdated:) name:kCellsListUpdatedNotification object:nil];
+    [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(privateCellsChanged:) name:kCellsListUpdatedNotification object:nil];
     [[NSNotificationCenter defaultCenter]addObserver:self selector:@selector(darkModeValueDidChanged:) name:kDarkModeValueChangedNotification object:nil];
 }
 
@@ -98,227 +140,64 @@
     [[NSNotificationCenter defaultCenter]removeObserver:self];
 }
 
--(void)reloadData
-{
-    [self.tblVuMyPrivateCells reloadData];
-    
-}
-
-
-
--(void)addGestures
-{
-    UILongPressGestureRecognizer *deleteGesture = [[UILongPressGestureRecognizer alloc]
-                                                   initWithTarget:self action:@selector(handlePrivateCellDeletion:)];
-    deleteGesture.delegate = self;
-    [self.tblVuMyPrivateCells addGestureRecognizer:deleteGesture];
-}
-
-
-
-
-
-//****************************************************
-#pragma mark - Gesture Methods
-//****************************************************
-
--(void)handlePrivateCellDeletion:(UILongPressGestureRecognizer *)gestureRecognizer{
-    
-    if (gestureRecognizer.state == UIGestureRecognizerStateBegan) {
-        
-        ///Show delete Cell popup
-        CGPoint touchPoint = [gestureRecognizer locationInView:self.tblVuMyPrivateCells];
-        
-        NSIndexPath *indexPath = [self.tblVuMyPrivateCells indexPathForRowAtPoint:touchPoint];
-        if (indexPath != nil) {
-            
-            NSInteger rowIndex = indexPath.row;
-            PFObject *privateCell = nil;
-            NSString *strCellName = nil;
-            
-            if (rowIndex < self.cellsDelegate.arrCells.count) {
-                ///Private cell is long pressed
-                ///Set private cell object and it's name
-                privateCell = [self.cellsDelegate.arrCells objectAtIndex:rowIndex];
-                strCellName = [C411StaticHelper getLocalizedNameForCell:privateCell];
-                
-                
-                
-            }
-            
-            if (privateCell) {
-                
-                ///There is a valid cell object available to be deleted, show confirmation alert
-                NSString *strMessage = [NSString localizedStringWithFormat:NSLocalizedString(@"Do you want to remove %@ ?",nil),strCellName];
-                UIAlertController *confirmDeletionAlert = [UIAlertController alertControllerWithTitle:nil message:strMessage preferredStyle:UIAlertControllerStyleAlert];
-                UIAlertAction *noAction = [UIAlertAction actionWithTitle:NSLocalizedString(@"No", nil) style:UIAlertActionStyleCancel handler:^(UIAlertAction * _Nonnull action) {
-                    
-                    ///user said No, do nothing
-                    
-                    ///Dequeue the current Alert Controller and allow other to be visible
-                    [[MAAlertPresenter sharedPresenter]dequeueAlert];
-                    
-                }];
-                
-                UIAlertAction *yesAction = [UIAlertAction actionWithTitle:NSLocalizedString(@"Yes", nil) style:UIAlertActionStyleDefault handler:^(UIAlertAction * _Nonnull action) {
-                    
-                    ///User opted to remove the cell
-                    
-                    __weak typeof(self) weakSelf = self;
-                    [privateCell deleteInBackgroundWithBlock:^(BOOL succeeded, NSError *error){
-                        
-                        if (succeeded) {
-                            
-                            ///1.Ask cells delegate to remove this cell from its array and post notification when removed to update the cells list
-                            ///Delete app user cell/private cell from array
-                            [weakSelf.cellsDelegate removeCellAtIndex:rowIndex];
-                            
-                            
-                        }
-                        else{
-                            
-                            if (error) {
-                                if(![AppDelegate handleParseError:error]){
-                                    ///show error
-                                    NSString *errorString = [error userInfo][@"error"];
-                                    [C411StaticHelper showAlertWithTitle:nil message:errorString onViewController:weakSelf];
-                                }
-                            }
-                            
-                        }
-                        
-                    }];
-                    
-                    ///Dequeue the current Alert Controller and allow other to be visible
-                    [[MAAlertPresenter sharedPresenter]dequeueAlert];
-                    
-                }];
-                
-                [confirmDeletionAlert addAction:noAction];
-                [confirmDeletionAlert addAction:yesAction];
-                //[self presentViewController:confirmDeletionAlert animated:YES completion:NULL];
-                ///Enqueue the alert controller object in the presenter queue to be displayed one by one
-                [[MAAlertPresenter sharedPresenter]enqueueAlert:confirmDeletionAlert];
-                
-                
-            }
-            
-        }
-        
-    }
-    else if (gestureRecognizer.state == UIGestureRecognizerStateChanged){
-        ///Do things required when state changes
-        //  NSLog(@"Changed");
-    }
-    else if (gestureRecognizer.state == UIGestureRecognizerStateEnded){
-        ///Do things required when state ends
-        //NSLog(@"Ended");
-    }
-    
-}
-
-
-//****************************************************
-#pragma mark - UITableViewDatasource and delegate Methods
-//****************************************************
-
--(NSInteger)tableView:(UITableView *)tableView numberOfRowsInSection:(NSInteger)section
-{
-    return self.cellsDelegate.arrCells.count;
-}
-
--(UITableViewCell *)tableView:(UITableView *)tableView cellForRowAtIndexPath:(NSIndexPath *)indexPath
-{
-    NSInteger rowIndex = indexPath.row;
-    static NSString *myPrivateCellId = @"C411MyPrivateCell";
-    
-    ///App user cells section
-    if (rowIndex < self.cellsDelegate.arrCells.count) {
-        
-        ///Create and Return cell
-        C411MyPrivateCell *myPrivateCell = [tableView dequeueReusableCellWithIdentifier:myPrivateCellId];
-        
-        ///Get Parse Cell object
-        PFObject *myPrivateCellObject = [self.cellsDelegate.arrCells objectAtIndex:rowIndex];
-        
-        ///Set Cell name
-        myPrivateCell.lblCellName.text = [C411StaticHelper getLocalizedNameForCell:myPrivateCellObject];
-        
-        
-        return myPrivateCell;
-        
-    }
-    
-    return nil;
-    
-}
-
--(CGFloat)tableView:(UITableView *)tableView heightForRowAtIndexPath:(NSIndexPath *)indexPath
-{
-    return 52.0f;
-}
-
--(void)tableView:(UITableView *)tableView didSelectRowAtIndexPath:(NSIndexPath *)indexPath
-{
-    NSInteger rowIndex = indexPath.row;
-    
-    
-    if (rowIndex < self.cellsDelegate.arrCells.count){
-        
-        ///show the members of the selected cell
-        
-        PFObject *myPrivateCell = [self.cellsDelegate.arrCells objectAtIndex:rowIndex];
-//#if NON_APP_USERS_ENABLED
-
-        ///Show Private Cell Members VC
-        C411PrivateCellMembersVC *pvtCellMembersVC = [self.storyboard instantiateViewControllerWithIdentifier:@"C411PrivateCellMembersVC"];
-        
-        pvtCellMembersVC.myPrivateCell = myPrivateCell;
-        
-        [self.navigationController pushViewController:pvtCellMembersVC animated:YES];
-
-//#else
-//    
-//        ///Show Cell selection VC
-//        C411PvtCellMembersSelectionVC *pvtCellMembersSelectionVC = [self.storyboard instantiateViewControllerWithIdentifier:@"C411PvtCellMembersSelectionVC"];
-//        
-//        pvtCellMembersSelectionVC.myPrivateCell = myPrivateCell;
-//        pvtCellMembersSelectionVC.arrFriends = [C411AppDefaults sharedAppDefaults].arrFriends;
-//        pvtCellMembersSelectionVC.membersSelectionDelegate = [C411AppDefaults sharedAppDefaults];
-//        [self.navigationController pushViewController:pvtCellMembersSelectionVC animated:YES];
-//
-//#endif
-        
-        
-    }
-    
-    
-    
-    [tableView deselectRowAtIndexPath:indexPath animated:YES];
-    
-}
-
--(CGFloat)tableView:(UITableView *)tableView heightForHeaderInSection:(NSInteger)section {
-    return CGFLOAT_MIN;
-}
-
--(CGFloat)tableView:(UITableView *)tableView heightForFooterInSection:(NSInteger)section {
-    return CGFLOAT_MIN;
-}
-
-//****************************************************
-#pragma mark - Notification Methods
-//****************************************************
-
--(void)cellsListUpdated:(NSNotification *)notif
-{
-    [self reloadData];
-}
-
--(void)darkModeValueDidChanged:(NSNotification *)notif {
-    ///Re apply the colors
+- (void)darkModeValueDidChanged:(NSNotification *)notification {
     [self applyColors];
+    [self.tblVuMyPrivateCells reloadData];
 }
 
+- (NSInteger)tableView:(UITableView *)tableView numberOfRowsInSection:(NSInteger)section {
+    return self.privateCells.count;
+}
+
+- (UITableViewCell *)tableView:(UITableView *)tableView cellForRowAtIndexPath:(NSIndexPath *)indexPath {
+    C411MyPrivateCell *cell = [tableView dequeueReusableCellWithIdentifier:@"C411MyPrivateCell" forIndexPath:indexPath];
+    cell.lblCellName.text = self.privateCells[indexPath.row][@"name"];
+    cell.accessoryType = UITableViewCellAccessoryDisclosureIndicator;
+    return cell;
+}
+
+- (void)privateCellsChanged:(NSNotification *)note {
+    if (self.isViewLoaded && self.view.window) [self loadPrivateCells];
+}
+
+- (void)tableView:(UITableView *)tableView didSelectRowAtIndexPath:(NSIndexPath *)indexPath {
+    [tableView deselectRowAtIndexPath:indexPath animated:YES];
+    if (indexPath.row >= self.privateCells.count) return;
+    PFObject *cell = self.privateCells[indexPath.row];
+    NSString *userID = [PFUser currentUser].objectId;
+    NSString *memberKey = [@"PrivateCell:members:_User:objectId:" stringByAppendingString:cell.objectId];
+    NSString *friendKey = [@"_User:friends:_User:objectId:" stringByAppendingString:userID ?: @""];
+    NSArray *members = self.snapshotRelations[memberKey];
+    NSArray *friends = self.snapshotRelations[friendKey];
+    if (![members isKindOfClass:[NSArray class]] || ![friends isKindOfClass:[NSArray class]]) {
+        [C411StaticHelper showAlertWithTitle:nil message:NSLocalizedString(@"Could not load cell membership.", nil) onViewController:self];
+        return;
+    }
+    NSMutableOrderedSet *ids = [NSMutableOrderedSet orderedSetWithArray:members];
+    [ids addObjectsFromArray:friends];
+    UIAlertController *picker = [UIAlertController alertControllerWithTitle:cell[@"name"] message:NSLocalizedString(@"Choose a friend to add or a member to remove.", nil) preferredStyle:UIAlertControllerStyleAlert];
+    for (NSString *identifier in ids) {
+        PFUser *person = self.snapshotObjects[identifier];
+        if (![person isKindOfClass:[PFUser class]] || [identifier isEqualToString:userID]) continue;
+        BOOL remove = [members containsObject:identifier];
+        NSString *name = [@[person[@"firstName"] ?: @"", person[@"lastName"] ?: @""] componentsJoinedByString:@" "];
+        name = [name stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceAndNewlineCharacterSet]];
+        if (!name.length) name = [person objectForKey:@"username"] ?: NSLocalizedString(@"Unnamed member", nil);
+        NSString *title = [NSString stringWithFormat:remove ? NSLocalizedString(@"Remove %@", nil) : NSLocalizedString(@"Add %@", nil), name];
+        [picker addAction:[UIAlertAction actionWithTitle:title style:remove ? UIAlertActionStyleDestructive : UIAlertActionStyleDefault handler:^(UIAlertAction *action) {
+            if (![[PFUser currentUser].objectId isEqualToString:userID]) return;
+            PFObject *update = [PFObject objectWithoutDataWithClassName:@"PrivateCell" objectId:cell.objectId];
+            PFRelation *relation = [update relationForKey:@"members"];
+            if (remove) [relation removeObject:person]; else [relation addObject:person];
+            [update saveInBackgroundWithBlock:^(BOOL saved, NSError *error) {
+                if (![[PFUser currentUser].objectId isEqualToString:userID]) return;
+                if (saved) [self loadPrivateCells];
+                else [C411StaticHelper showAlertWithTitle:nil message:NSLocalizedString(@"Could not update private-cell membership.", nil) onViewController:self];
+            }];
+        }]];
+    }
+    [picker addAction:[UIAlertAction actionWithTitle:NSLocalizedString(@"Cancel", nil) style:UIAlertActionStyleCancel handler:nil]];
+    [self presentViewController:picker animated:YES completion:nil];
+}
 
 @end
