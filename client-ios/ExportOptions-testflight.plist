@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>method</key>
+	<string>app-store</string>
+	<key>signingStyle</key>
+	<string>manual</string>
+	<key>teamID</key>
+	<string>TEAM_ID_HERE</string>
+	<key>signingCertificate</key>
+	<string>SIGNING_IDENTITY_HERE</string>
+	<key>provisioningProfiles</key>
+	<dict>
+		<key>org.example.cell411</key>
+		<string>APP_PROVISIONING_PROFILE_HERE</string>
+		<key>org.example.cell411.notificationservice</key>
+		<string>NOTIFICATION_EXTENSION_PROVISIONING_PROFILE_HERE</string>
+	</dict>
+</dict>
+</plist>
