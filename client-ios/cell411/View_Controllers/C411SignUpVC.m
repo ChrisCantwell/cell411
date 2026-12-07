@@ -21,6 +21,153 @@
 #import "MA_Country.h"
 #import "C411CountrySelectionVC.h"
 #import "C411ColorHelper.h"
+#import <WebKit/WebKit.h>
+
+static NSString * const kCell411CaptchaPageURLString = @"https://mail.getcell411.com/app/captcha.html";
+static NSString * const kCell411CaptchaHandlerName = @"cell411Captcha";
+
+static BOOL Cell411CaptchaTokenIsValid(NSString *raw)
+{
+    if (![raw isKindOfClass:[NSString class]]) {
+        return NO;
+    }
+    NSString *token = [raw stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceAndNewlineCharacterSet]];
+    if (token.length < 16 || token.length > 4096) {
+        return NO;
+    }
+    NSCharacterSet *printable = [NSCharacterSet characterSetWithRange:NSMakeRange(33, 94)];
+    return [token rangeOfCharacterFromSet:[printable invertedSet]].location == NSNotFound;
+}
+
+static BOOL Cell411CaptchaURLIsAllowed(NSURL *url, BOOL mainFrame)
+{
+    if (!url) {
+        return NO;
+    }
+    NSString *absolute = url.absoluteString.lowercaseString;
+    if ([absolute isEqualToString:@"about:blank"]) {
+        return YES;
+    }
+    if (![url.scheme.lowercaseString isEqualToString:@"https"]) {
+        return NO;
+    }
+    if (mainFrame) {
+        return [absolute isEqualToString:kCell411CaptchaPageURLString.lowercaseString];
+    }
+    NSString *host = url.host.lowercaseString;
+    return [host isEqualToString:@"www.google.com"]
+        || [host isEqualToString:@"www.gstatic.com"]
+        || [host isEqualToString:@"www.recaptcha.net"]
+        || [host isEqualToString:@"recaptcha.net"];
+}
+
+@interface Cell411SignupCaptchaController : UIViewController <WKNavigationDelegate, WKScriptMessageHandler>
+@property (nonatomic, copy) void (^completion)(NSString *token, BOOL failed);
+@property (nonatomic, strong) WKWebView *webView;
+@property (nonatomic, assign) BOOL finished;
+@end
+
+@implementation Cell411SignupCaptchaController
+
+- (void)viewDidLoad
+{
+    [super viewDidLoad];
+    self.title = NSLocalizedString(@"Human check", nil);
+    self.view.backgroundColor = [UIColor colorWithRed:16.0/255.0 green:20.0/255.0 blue:24.0/255.0 alpha:1];
+    self.navigationItem.leftBarButtonItem = [[UIBarButtonItem alloc] initWithBarButtonSystemItem:UIBarButtonSystemItemCancel target:self action:@selector(cancelTapped)];
+
+    NSString *shim = @"window.AndroidBridge={onToken:function(token){window.webkit.messageHandlers.cell411Captcha.postMessage({event:'token',value:String(token||'')});},onExpired:function(){window.webkit.messageHandlers.cell411Captcha.postMessage({event:'expired'});},onError:function(){window.webkit.messageHandlers.cell411Captcha.postMessage({event:'error'});}};";
+    WKUserScript *script = [[WKUserScript alloc] initWithSource:shim injectionTime:WKUserScriptInjectionTimeAtDocumentStart forMainFrameOnly:YES];
+    WKUserContentController *content = [[WKUserContentController alloc] init];
+    [content addUserScript:script];
+    [content addScriptMessageHandler:self name:kCell411CaptchaHandlerName];
+    WKWebViewConfiguration *configuration = [[WKWebViewConfiguration alloc] init];
+    configuration.userContentController = content;
+
+    WKWebView *webView = [[WKWebView alloc] initWithFrame:CGRectZero configuration:configuration];
+    webView.translatesAutoresizingMaskIntoConstraints = NO;
+    webView.navigationDelegate = self;
+    webView.opaque = NO;
+    webView.backgroundColor = self.view.backgroundColor;
+    [self.view addSubview:webView];
+    self.webView = webView;
+    [NSLayoutConstraint activateConstraints:@[
+        [webView.leadingAnchor constraintEqualToAnchor:self.view.leadingAnchor],
+        [webView.trailingAnchor constraintEqualToAnchor:self.view.trailingAnchor],
+        [webView.topAnchor constraintEqualToAnchor:self.view.safeAreaLayoutGuide.topAnchor],
+        [webView.bottomAnchor constraintEqualToAnchor:self.view.bottomAnchor]
+    ]];
+    [webView loadRequest:[NSURLRequest requestWithURL:[NSURL URLWithString:kCell411CaptchaPageURLString]]];
+}
+
+- (void)cancelTapped
+{
+    [self finishWithToken:nil failed:NO];
+}
+
+- (void)finishWithToken:(NSString *)token failed:(BOOL)failed
+{
+    if (self.finished) {
+        return;
+    }
+    self.finished = YES;
+    void (^done)(NSString *, BOOL) = self.completion;
+    self.completion = nil;
+    WKUserContentController *content = self.webView.configuration.userContentController;
+    [self dismissViewControllerAnimated:YES completion:^{
+        [content removeScriptMessageHandlerForName:kCell411CaptchaHandlerName];
+        if (done) {
+            done(token, failed);
+        }
+    }];
+}
+
+- (void)userContentController:(WKUserContentController *)userContentController didReceiveScriptMessage:(WKScriptMessage *)message
+{
+    if (self.finished || ![message.body isKindOfClass:[NSDictionary class]]) {
+        return;
+    }
+    NSDictionary *body = message.body;
+    NSString *event = body[@"event"];
+    if (![event isEqualToString:@"token"]) {
+        return;
+    }
+    NSString *value = body[@"value"];
+    if (!Cell411CaptchaTokenIsValid(value)) {
+        [self finishWithToken:nil failed:YES];
+        return;
+    }
+    NSString *token = [value stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceAndNewlineCharacterSet]];
+    [self finishWithToken:token failed:NO];
+}
+
+- (void)webView:(WKWebView *)webView decidePolicyForNavigationAction:(WKNavigationAction *)navigationAction decisionHandler:(void (^)(WKNavigationActionPolicy))decisionHandler
+{
+    BOOL mainFrame = navigationAction.targetFrame.isMainFrame;
+    if (navigationAction.targetFrame == nil) {
+        decisionHandler(WKNavigationActionPolicyCancel);
+        return;
+    }
+    decisionHandler(Cell411CaptchaURLIsAllowed(navigationAction.request.URL, mainFrame) ? WKNavigationActionPolicyAllow : WKNavigationActionPolicyCancel);
+}
+
+- (void)webView:(WKWebView *)webView didFailProvisionalNavigation:(WKNavigation *)navigation withError:(NSError *)error
+{
+    if (error.code == NSURLErrorCancelled) {
+        return;
+    }
+    [self finishWithToken:nil failed:YES];
+}
+
+- (void)webView:(WKWebView *)webView didFailNavigation:(WKNavigation *)navigation withError:(NSError *)error
+{
+    if (error.code == NSURLErrorCancelled) {
+        return;
+    }
+    [self finishWithToken:nil failed:YES];
+}
+
+@end
 
 @interface C411SignUpVC ()<UITextFieldDelegate, UITextViewDelegate,C411CountrySelectionVCDelegate>
 @property (weak, nonatomic) IBOutlet UIImageView *imgVuEmailIcon;
@@ -572,6 +719,93 @@
 #pragma mark - Action Methods
 //****************************************************
 
+- (void)beginCaptchaSignup
+{
+    Cell411SignupCaptchaController *captcha = [[Cell411SignupCaptchaController alloc] init];
+    __weak typeof(self) weakSelf = self;
+    captcha.completion = ^(NSString *token, BOOL failed) {
+        if (failed) {
+            [weakSelf showSignupResultMessage:NSLocalizedString(@"The human check could not be loaded. Please try again.", nil) success:NO];
+            return;
+        }
+        if (token.length == 0) {
+            return;
+        }
+        [weakSelf signUpWithCaptchaToken:token];
+    };
+    UINavigationController *navigation = [[UINavigationController alloc] initWithRootViewController:captcha];
+    navigation.modalPresentationStyle = UIModalPresentationFullScreen;
+    [self presentViewController:navigation animated:YES completion:nil];
+}
+
+- (void)signUpWithCaptchaToken:(NSString *)token
+{
+    NSString *email = [[self.txtEmail.text stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceAndNewlineCharacterSet]] lowercaseString];
+    NSString *firstName = [self.txtFirstName.text stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceAndNewlineCharacterSet]];
+    NSString *lastName = [self.txtLastName.text stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceAndNewlineCharacterSet]];
+    NSString *mobileNumber = [self.txtPhoneNumber.text stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceAndNewlineCharacterSet]];
+    if (mobileNumber.length == 0) {
+        mobileNumber = @"";
+    } else if (![mobileNumber hasPrefix:@"+"]) {
+        mobileNumber = [NSString stringWithFormat:@"%@%@", self.selectedCountry.dialingCode ?: @"", mobileNumber];
+    }
+    NSString *password = self.txtPassword.text ?: @"";
+    NSDictionary *params = @{
+        @"username": email ?: @"",
+        @"email": email ?: @"",
+        @"password": password,
+        @"captchaToken": token ?: @"",
+        @"firstName": firstName ?: @"",
+        @"lastName": lastName ?: @"",
+        @"mobileNumber": mobileNumber ?: @"",
+        @"roleId": @0,
+        @"phoneVerified": @NO,
+        @"newPublicCellAlert": @NO,
+        @"patrolMode": @NO,
+        @"emailVerified": @NO
+    };
+    [MBProgressHUD showHUDAddedTo:self.view animated:YES];
+    __weak typeof(self) weakSelf = self;
+    [PFCloud callFunctionInBackground:@"signUp" withParameters:params block:^(id object, NSError *error) {
+        [MBProgressHUD hideHUDForView:weakSelf.view animated:YES];
+        if (error) {
+            NSString *message = error.localizedDescription;
+            if (message.length == 0) {
+                message = NSLocalizedString(@"Sign-up failed. Please try again.", nil);
+            }
+            [weakSelf showSignupResultMessage:message success:NO];
+            return;
+        }
+        NSDictionary *result = [object isKindOfClass:[NSDictionary class]] ? object : nil;
+        if ([result[@"success"] boolValue]) {
+            if ([PFUser currentUser]) {
+                [PFUser logOut];
+            }
+            weakSelf.txtPassword.text = @"";
+            NSString *message = [NSString localizedStringWithFormat:NSLocalizedString(@"Account created. Check your email for a confirmation link sent to %@. You can sign in after you confirm it.", nil), email];
+            [weakSelf showSignupResultMessage:message success:YES];
+            return;
+        }
+        NSString *message = [result[@"message"] isKindOfClass:[NSString class]] ? result[@"message"] : nil;
+        if (message.length == 0) {
+            message = NSLocalizedString(@"Sign-up failed. Please try again.", nil);
+        }
+        [weakSelf showSignupResultMessage:message success:NO];
+    }];
+}
+
+- (void)showSignupResultMessage:(NSString *)message success:(BOOL)success
+{
+    UIAlertController *alert = [UIAlertController alertControllerWithTitle:nil message:message preferredStyle:UIAlertControllerStyleAlert];
+    __weak typeof(self) weakSelf = self;
+    [alert addAction:[UIAlertAction actionWithTitle:NSLocalizedString(@"OK", nil) style:UIAlertActionStyleDefault handler:^(UIAlertAction *action) {
+        if (success) {
+            [weakSelf.navigationController popViewControllerAnimated:YES];
+        }
+    }]];
+    [self presentViewController:alert animated:YES completion:nil];
+}
+
 - (IBAction)btnBackTapped:(UIButton *)sender {
     
     [self.navigationController popViewControllerAnimated:YES];
@@ -598,11 +832,16 @@
         
         UIAlertAction *yesAction = [UIAlertAction actionWithTitle:NSLocalizedString(@"Yes", nil) style:UIAlertActionStyleDefault handler:^(UIAlertAction * _Nonnull action) {
             
-            ///user said yes, create his account
-            [self createUserAccount];
-            
-            ///Dequeue the current Alert Controller and allow other to be visible
             [[MAAlertPresenter sharedPresenter]dequeueAlert];
+            [self dismissViewControllerAnimated:YES completion:^{
+#if (APP_IER || APP_RO112 || APP_GTA)
+                [self createUserAccount];
+#else
+                ///The live server refuses an unsigned-in _User lookup and raw signup.
+                ///Account creation goes through the captcha-gated signUp cloud function.
+                [self beginCaptchaSignup];
+#endif
+            }];
 
         }];
         
