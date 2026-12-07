@@ -6,6 +6,7 @@
 //  Copyright © 2017 Milan Agarwal. All rights reserved.
 //
 
+#import "C411StaticHelper.h"
 #import "C411NotificationVC.h"
 #import <MBProgressHUD/MBProgressHUD.h>
 #import <Parse/Parse.h>
