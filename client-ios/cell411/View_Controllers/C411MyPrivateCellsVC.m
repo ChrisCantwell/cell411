@@ -192,7 +192,7 @@
             [update saveInBackgroundWithBlock:^(BOOL saved, NSError *error) {
                 if (![[PFUser currentUser].objectId isEqualToString:userID]) return;
                 if (saved) [self loadPrivateCells];
-                else [C411StaticHelper showAlertWithTitle:nil message:NSLocalizedString(@"Could not update private-cell membership.", nil) onViewController:self];
+                else [C411StaticHelper showAlertWithTitle:nil message:[C411StaticHelper userMessageForError:error] onViewController:self];
             }];
         }]];
     }

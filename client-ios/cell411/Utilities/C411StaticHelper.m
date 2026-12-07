@@ -35,6 +35,10 @@ static NSString *docDirPath;
 
 +(void)showAlertWithTitle:(NSString *)strTitle message:(NSString *)strMessage onViewController:(UIViewController *)viewController
 {
+    if (!strTitle.length && !strMessage.length) {
+        ///Never show an empty alert when the caller failed to map an error
+        strMessage = NSLocalizedString(@"Something went wrong. Please try again.", nil);
+    }
     if ([UIAlertController class]) {
         ///Show UIAlertController
         UIAlertController *alertController = [UIAlertController alertControllerWithTitle:strTitle message:strMessage preferredStyle:UIAlertControllerStyleAlert];
@@ -64,6 +68,65 @@ static NSString *docDirPath;
     
     
     
+}
+
++(NSString *)userMessageForError:(NSError *)error
+{
+    if (!error) {
+        return NSLocalizedString(@"Something went wrong. Please try again.", nil);
+    }
+    
+    ///1. Prefer an explicit server-provided message
+    id serverMessage = [error userInfo][@"error"];
+    if ([serverMessage isKindOfClass:[NSString class]] && [(NSString *)serverMessage length]) {
+        return serverMessage;
+    }
+    
+    ///2. Map well-known connectivity and Parse failures to honest messages
+    if ([error.domain isEqualToString:NSURLErrorDomain]) {
+        switch (error.code) {
+            case NSURLErrorNotConnectedToInternet:
+            case NSURLErrorNetworkConnectionLost:
+            case NSURLErrorCannotFindHost:
+            case NSURLErrorCannotConnectToHost:
+            case NSURLErrorDNSLookupFailed:
+            case NSURLErrorInternationalRoamingOff:
+                return NSLocalizedString(@"No internet connection. Check your network and try again.", nil);
+            case NSURLErrorTimedOut:
+                return NSLocalizedString(@"The connection timed out. Please try again.", nil);
+            default:
+                break;
+        }
+    }
+    else if ([error.domain isEqualToString:PFParseErrorDomain]) {
+        switch (error.code) {
+            case 100: ///kPFErrorConnectionFailed
+                return NSLocalizedString(@"Could not reach the Cell411 server. Check your connection and try again.", nil);
+            case 101: ///kPFErrorObjectNotFound
+                return NSLocalizedString(@"That item is no longer available. Refresh and try again.", nil);
+            case 119: ///kPFErrorOperationForbidden
+                return NSLocalizedString(@"You don't have permission to do that.", nil);
+            case 124: ///kPFErrorTimeout
+                return NSLocalizedString(@"The server took too long to respond. Please try again.", nil);
+            case 140: ///kPFErrorExceededQuota
+            case 155: ///kPFErrorRequestLimitExceeded
+                return NSLocalizedString(@"The server is busy. Please try again in a moment.", nil);
+            case kPFErrorUserCannotBeAlteredWithoutSession:
+            case kPFErrorInvalidSessionToken:
+                return NSLocalizedString(@"Your session has expired. Please sign in again.", nil);
+            default:
+                break;
+        }
+    }
+    
+    ///3. Fall back to a readable description, else a generic message
+    NSString *strDescription = error.localizedDescription;
+    if (strDescription.length
+        && ![strDescription hasPrefix:@"The operation couldn"]
+        && ![strDescription containsString:@"(Parse error"]) {
+        return strDescription;
+    }
+    return NSLocalizedString(@"Something went wrong. Please try again.", nil);
 }
 
 +(BOOL)canUseJsonObject:(id)jsonObject

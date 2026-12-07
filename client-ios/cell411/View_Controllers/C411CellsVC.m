@@ -94,7 +94,7 @@
                 if(![AppDelegate handleParseError:error]){
                     
                     ///show error
-                    NSString *errorString = [error userInfo][@"error"];
+                    NSString *errorString = [C411StaticHelper userMessageForError:error];
                     [C411StaticHelper showAlertWithTitle:nil message:errorString onViewController:[AppDelegate sharedInstance].window.rootViewController];
                 }
                 
@@ -207,7 +207,7 @@
             if (error) {
                 if(![AppDelegate handleParseError:error]){
                     ///show error
-                    NSString *errorString = [error userInfo][@"error"];
+                    NSString *errorString = [C411StaticHelper userMessageForError:error];
                     [C411StaticHelper showAlertWithTitle:nil message:errorString onViewController:weakSelf];
                 }
             }
@@ -266,7 +266,7 @@
                                        [query findObjectsInBackgroundWithBlock:^(NSArray *matches, NSError *error) {
                                            if (![[PFUser currentUser].objectId isEqualToString:owner.objectId]) return;
                                            if (error || matches.count) {
-                                               NSString *message = error ? NSLocalizedString(@"Could not check the cell name.", nil) : NSLocalizedString(@"You already have a cell with that name.", nil);
+                                               NSString *message = error ? [C411StaticHelper userMessageForError:error] : NSLocalizedString(@"You already have a cell with that name.", nil);
                                                [C411StaticHelper showAlertWithTitle:nil message:message onViewController:self];
                                                return;
                                            }
@@ -281,7 +281,7 @@
                                                    [AppDelegate showToastOnView:nil withMessage:NSLocalizedString(@"Private cell created.", nil)];
                                                } else {
                                                    NSLog(@"PrivateCell create failed %@ (%ld) %@", saveError.domain, (long)saveError.code, saveError.localizedDescription);
-                                                   [C411StaticHelper showAlertWithTitle:nil message:NSLocalizedString(@"Could not create the private cell.", nil) onViewController:self];
+                                                   [C411StaticHelper showAlertWithTitle:nil message:[C411StaticHelper userMessageForError:saveError] onViewController:self];
                                                }
                                            }];
                                        }];
@@ -704,7 +704,7 @@
                             if (error) {
                                 if(![AppDelegate handleParseError:error]){
                                     ///show error
-                                    NSString *errorString = [error userInfo][@"error"];
+                                    NSString *errorString = [C411StaticHelper userMessageForError:error];
                                     [C411StaticHelper showAlertWithTitle:nil message:errorString onViewController:weakSelf];
                                 }
                                 
@@ -739,7 +739,7 @@
         }
         else{
             ///show the error
-            NSString *errorString = [error userInfo][@"error"];
+            NSString *errorString = [C411StaticHelper userMessageForError:error];
             [C411StaticHelper showAlertWithTitle:nil message:errorString onViewController:weakSelf];
             
             ///hide hud
@@ -793,7 +793,7 @@
                     else{
                         
                         ///show the error
-                        NSString *errorString = [error userInfo][@"error"];
+                        NSString *errorString = [C411StaticHelper userMessageForError:error];
                         [C411StaticHelper showAlertWithTitle:nil message:errorString onViewController:weakSelf];
                         
                     }
@@ -812,7 +812,7 @@
         else{
             
             ///show the error
-            NSString *errorString = [error userInfo][@"error"];
+            NSString *errorString = [C411StaticHelper userMessageForError:error];
             [C411StaticHelper showAlertWithTitle:nil message:errorString onViewController:weakSelf];
             ///hide hud
             [MBProgressHUD hideHUDForView:topView animated:YES];

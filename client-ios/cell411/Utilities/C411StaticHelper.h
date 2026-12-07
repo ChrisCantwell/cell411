@@ -50,6 +50,9 @@ typedef enum{
  */
 +(void)showAlertWithTitle:(NSString *)strTitle message:(NSString *)strMessage onViewController:(UIViewController *)viewController;
 
+///Returns a non-empty user-displayable message for the given error, using the server message when available
++(NSString *)userMessageForError:(NSError *)error;
+
 
 
 
