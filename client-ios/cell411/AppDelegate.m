@@ -1034,7 +1034,7 @@ static NSString * const Cell411ServerDefaultEndpoint = @"https://app.cell411.org
                                 if(![AppDelegate handleParseError:error]){
                                     
                                     ///show error
-                                    NSString *errorString = [error userInfo][@"error"];
+                                    NSString *errorString = [C411StaticHelper userMessageForError:error];
                                     NSLog(@"error updating patrol mode %@",errorString);
                                 }
                             }
@@ -1053,7 +1053,7 @@ static NSString * const Cell411ServerDefaultEndpoint = @"https://app.cell411.org
                     if(![AppDelegate handleParseError:error]){
                 
                         ///show error
-                        NSString *errorString = [error userInfo][@"error"];
+                        NSString *errorString = [C411StaticHelper userMessageForError:error];
                         NSLog(@"error fetching user object %@",errorString);
                         
                     }
@@ -2013,7 +2013,7 @@ static NSString * const Cell411ServerDefaultEndpoint = @"https://app.cell411.org
                 if(![AppDelegate handleParseError:error]){
                     
                     ///show error
-                    NSString *errorString = [error userInfo][@"error"];
+                    NSString *errorString = [C411StaticHelper userMessageForError:error];
                     NSLog(@"#error: %@",errorString);
                 }
                 
@@ -2050,7 +2050,7 @@ static NSString * const Cell411ServerDefaultEndpoint = @"https://app.cell411.org
                 if(![AppDelegate handleParseError:error]){
                     
                     ///show error
-                    NSString *errorString = [error userInfo][@"error"];
+                    NSString *errorString = [C411StaticHelper userMessageForError:error];
                     NSLog(@"#error: %@",errorString);
                 }
                 
@@ -2102,7 +2102,7 @@ static NSString * const Cell411ServerDefaultEndpoint = @"https://app.cell411.org
                 if(![AppDelegate handleParseError:error]){
                     
                     ///show error
-                    NSString *errorString = [error userInfo][@"error"];
+                    NSString *errorString = [C411StaticHelper userMessageForError:error];
                     NSLog(@"#error: %@",errorString);
                 }
                 
@@ -2166,7 +2166,7 @@ static NSString * const Cell411ServerDefaultEndpoint = @"https://app.cell411.org
                 if(![AppDelegate handleParseError:error]){
                     
                     ///show error
-                    NSString *errorString = [error userInfo][@"error"];
+                    NSString *errorString = [C411StaticHelper userMessageForError:error];
                     NSLog(@"#error: %@",errorString);
                 }
                 
@@ -2273,7 +2273,7 @@ static NSString * const Cell411ServerDefaultEndpoint = @"https://app.cell411.org
                     if(![AppDelegate handleParseError:error]){
                         
                         ///show error
-                        NSString *errorString = [error userInfo][@"error"];
+                        NSString *errorString = [C411StaticHelper userMessageForError:error];
                         NSLog(@"#error: %@",errorString);
                     }
                     
@@ -2343,7 +2343,7 @@ static NSString * const Cell411ServerDefaultEndpoint = @"https://app.cell411.org
                 if(![AppDelegate handleParseError:error]){
                     
                     ///show error
-                    NSString *errorString = [error userInfo][@"error"];
+                    NSString *errorString = [C411StaticHelper userMessageForError:error];
                     NSLog(@"#error: %@",errorString);
                 }
                 
@@ -2397,7 +2397,7 @@ static NSString * const Cell411ServerDefaultEndpoint = @"https://app.cell411.org
                 if(![AppDelegate handleParseError:error]){
                     
                     ///show error
-                    NSString *errorString = [error userInfo][@"error"];
+                    NSString *errorString = [C411StaticHelper userMessageForError:error];
                     NSLog(@"#error: %@",errorString);
                 }
                 
@@ -2452,7 +2452,7 @@ static NSString * const Cell411ServerDefaultEndpoint = @"https://app.cell411.org
                 if(![AppDelegate handleParseError:error]){
                     
                     ///show error
-                    NSString *errorString = [error userInfo][@"error"];
+                    NSString *errorString = [C411StaticHelper userMessageForError:error];
                     NSLog(@"#error: %@",errorString);
                 }
                 
@@ -3051,7 +3051,7 @@ static NSString * const Cell411ServerDefaultEndpoint = @"https://app.cell411.org
                             ///some error occured adding user to spammedBy list
                             if (error) {
                                 ///show error
-                                NSString *errorString = [error userInfo][@"error"];
+                                NSString *errorString = [C411StaticHelper userMessageForError:error];
                                 NSLog(@"error adding to SpammedBy relation %@",errorString);
                             }
                             
@@ -3066,7 +3066,7 @@ static NSString * const Cell411ServerDefaultEndpoint = @"https://app.cell411.org
                     if(![AppDelegate handleParseError:error]){
                         
                         ///show error
-                        NSString *errorString = [error userInfo][@"error"];
+                        NSString *errorString = [C411StaticHelper userMessageForError:error];
                         NSLog(@"#error: %@",errorString);
                     }
                     
@@ -3107,7 +3107,7 @@ static NSString * const Cell411ServerDefaultEndpoint = @"https://app.cell411.org
                                 if(![AppDelegate handleParseError:error]){
                                     
                                     ///show error
-                                    NSString *errorString = [error userInfo][@"error"];
+                                    NSString *errorString = [C411StaticHelper userMessageForError:error];
                                     NSLog(@"error removing from SpammedBy relation %@",errorString);
                                 }
                             }
@@ -3123,7 +3123,7 @@ static NSString * const Cell411ServerDefaultEndpoint = @"https://app.cell411.org
                     if(![AppDelegate handleParseError:error]){
                         
                         ///show error
-                        NSString *errorString = [error userInfo][@"error"];
+                        NSString *errorString = [C411StaticHelper userMessageForError:error];
                         NSLog(@"#error: %@",errorString);
                     }
                     
@@ -3321,7 +3321,7 @@ static NSString * const Cell411ServerDefaultEndpoint = @"https://app.cell411.org
                 else{
                     
                     ///Some error occured retrieving object for rejector, do nothing
-                    NSString *errorString = [error userInfo][@"error"];
+                    NSString *errorString = [C411StaticHelper userMessageForError:error];
                     NSLog(@"#Error Rejector: %@",errorString);
                     
                 }
@@ -3330,7 +3330,7 @@ static NSString * const Cell411ServerDefaultEndpoint = @"https://app.cell411.org
             else{
                 
                 ///Some error occured retrieving object for initiatedBy, do nothing
-                NSString *errorString = [error userInfo][@"error"];
+                NSString *errorString = [C411StaticHelper userMessageForError:error];
                 NSLog(@"#Error InitiatedBy: %@",errorString);
                 
             }

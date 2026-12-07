@@ -372,7 +372,7 @@
         }
         else {
             ///log error
-            NSString *errorString = [error userInfo][@"error"];
+            NSString *errorString = [C411StaticHelper userMessageForError:error];
             NSLog(@"#error: %@",errorString);
         }
     }];
@@ -474,7 +474,7 @@
                     else{
                         
                         ///log the error
-                        NSString *errorString = [error userInfo][@"error"];
+                        NSString *errorString = [C411StaticHelper userMessageForError:error];
                         NSLog(@"Error fetching driver profile:%@",errorString);
                     }
                     
@@ -683,7 +683,7 @@
             if (error) {
                 
                 if(![AppDelegate handleParseError:error]){
-                    NSString *errorString = [error userInfo][@"error"];
+                    NSString *errorString = [C411StaticHelper userMessageForError:error];
                     [C411StaticHelper showAlertWithTitle:nil message:errorString onViewController:[AppDelegate sharedInstance].window.rootViewController];
                 }
             }
@@ -763,7 +763,7 @@
         else {
             
             ///show error
-            NSString *errorString = [error userInfo][@"error"];
+            NSString *errorString = [C411StaticHelper userMessageForError:error];
             NSLog(@"#error fetching cell411alert :%@",errorString);
             
             if (completion != NULL) {
@@ -858,7 +858,7 @@
             if (error) {
                 if(![AppDelegate handleParseError:error]){
                     ///show error
-                    NSString *errorString = [error userInfo][@"error"];
+                    NSString *errorString = [C411StaticHelper userMessageForError:error];
                     [C411StaticHelper showAlertWithTitle:nil message:errorString onViewController:[AppDelegate sharedInstance].window.rootViewController];
                 }
             }
@@ -1013,7 +1013,7 @@
                         
                         if(![AppDelegate handleParseError:error]){
                             ///show error
-                            NSString *errorString = [error userInfo][@"error"];
+                            NSString *errorString = [C411StaticHelper userMessageForError:error];
                             [C411StaticHelper showAlertWithTitle:nil message:errorString onViewController:[AppDelegate sharedInstance].window.rootViewController];
                         }
                         ///Hide working button
@@ -1039,7 +1039,7 @@
                 
                 if(![AppDelegate handleParseError:error]){
                     // Show the errorString somewhere and let the user try again.
-                    NSString *errorString = [error userInfo][@"error"];
+                    NSString *errorString = [C411StaticHelper userMessageForError:error];
                     [C411StaticHelper showAlertWithTitle:nil message:errorString onViewController:[AppDelegate sharedInstance].window.rootViewController];
                 }
                 

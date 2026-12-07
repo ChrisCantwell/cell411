@@ -217,7 +217,7 @@
         else{
             if(![AppDelegate handleParseError:error]){
                 ///show error
-                NSString *errorString = [error userInfo][@"error"];
+                NSString *errorString = [C411StaticHelper userMessageForError:error];
                 [C411StaticHelper showAlertWithTitle:nil message:errorString onViewController:weakSelf];
             }
         }
@@ -303,7 +303,7 @@
                 }
                 else{
                     ///Log the error and do not remove the activity indicator so that user do not send the request again
-                     NSString *errorString = [error userInfo][@"error"];
+                     NSString *errorString = [C411StaticHelper userMessageForError:error];
                     NSLog(@"#Problem calling sendVerificationRequest Cloud Code%@",errorString);
                     
                 }
@@ -320,7 +320,7 @@
             if (error) {
                 if(![AppDelegate handleParseError:error]){
                     ///show error
-                    NSString *errorString = [error userInfo][@"error"];
+                    NSString *errorString = [C411StaticHelper userMessageForError:error];
                     [C411StaticHelper showAlertWithTitle:nil message:errorString onViewController:weakSelf];
                 }
             }

@@ -242,7 +242,7 @@
                         else{
                             
                             ///show error
-                            NSString *errorString = [error userInfo][@"error"];
+                            NSString *errorString = [C411StaticHelper userMessageForError:error];
                             NSLog(@"#error fetching cell411alert :%@",errorString);
                             ///hide loading screen
                             [MBProgressHUD hideHUDForView:weakSelf.view animated:YES];
@@ -281,7 +281,7 @@
         else{
             
             ///show error
-            NSString *errorString = [error userInfo][@"error"];
+            NSString *errorString = [C411StaticHelper userMessageForError:error];
             NSLog(@"#error fetching cell411alert :%@",errorString);
             ///hide loading screen
             [MBProgressHUD hideHUDForView:weakSelf.view animated:YES];
@@ -335,7 +335,7 @@
             else {
                 
                 ///log error
-                NSString *errorString = [error userInfo][@"error"];
+                NSString *errorString = [C411StaticHelper userMessageForError:error];
                 NSLog(@"#error: %@",errorString);
                 
                 ///call the completion block if provided

@@ -574,7 +574,7 @@ static UIImage *defaultPinImage;
         else {
             if(![AppDelegate handleParseError:error]){
                 ///show error
-                NSString *errorString = [error userInfo][@"error"];
+                NSString *errorString = [C411StaticHelper userMessageForError:error];
                 NSLog(@"Error fetching map objective:%@",errorString);
             }
         }
@@ -1181,7 +1181,7 @@ static UIImage *defaultPinImage;
                                 
                                 if(![AppDelegate handleParseError:error]){
                                     ///show error
-                                    NSString *errorString = [error userInfo][@"error"];
+                                    NSString *errorString = [C411StaticHelper userMessageForError:error];
                                     [C411StaticHelper showAlertWithTitle:nil message:errorString onViewController:weakSelf];
                                 }
                                 
@@ -1250,7 +1250,7 @@ static UIImage *defaultPinImage;
                                 
                                 if(![AppDelegate handleParseError:error]){
                                     ///show error
-                                    NSString *errorString = [error userInfo][@"error"];
+                                    NSString *errorString = [C411StaticHelper userMessageForError:error];
                                     [C411StaticHelper showAlertWithTitle:nil message:errorString onViewController:weakSelf];
                                 }
                                 
@@ -1475,7 +1475,7 @@ static UIImage *defaultPinImage;
                                 
                                 if(![AppDelegate handleParseError:error]){
                                     ///show error
-                                    NSString *errorString = [error userInfo][@"error"];
+                                    NSString *errorString = [C411StaticHelper userMessageForError:error];
                                     [C411StaticHelper showAlertWithTitle:nil message:errorString onViewController:weakSelf];
                                 }
                                 
@@ -1569,7 +1569,7 @@ static UIImage *defaultPinImage;
                                 
                                 if(![AppDelegate handleParseError:error]){
                                     ///show error
-                                    NSString *errorString = [error userInfo][@"error"];
+                                    NSString *errorString = [C411StaticHelper userMessageForError:error];
                                     [C411StaticHelper showAlertWithTitle:nil message:errorString onViewController:weakSelf];
                                 }
                                 
@@ -2712,7 +2712,7 @@ static UIImage *defaultPinImage;
                                         }
                                         else{
                                             ///show error
-                                            NSString *errorString = [error userInfo][@"error"];
+                                            NSString *errorString = [C411StaticHelper userMessageForError:error];
                                             NSLog(@"issue alert check privilege -> error getting friend count %@",errorString);
                                             
                                         }
@@ -2793,7 +2793,7 @@ static UIImage *defaultPinImage;
                             if (error) {
                                 if(![AppDelegate handleParseError:error]){
                                     ///show error
-                                    NSString *errorString = [error userInfo][@"error"];
+                                    NSString *errorString = [C411StaticHelper userMessageForError:error];
                                     UIAlertController *alertController = [UIAlertController alertControllerWithTitle:nil message:errorString preferredStyle:UIAlertControllerStyleAlert];
                                 
                                     UIAlertAction *okAction = [UIAlertAction actionWithTitle:NSLocalizedString(@"Ok", nil) style:UIAlertActionStyleCancel handler:^(UIAlertAction *action) {
@@ -3237,7 +3237,7 @@ static UIImage *defaultPinImage;
         else if (error) {
             if(![AppDelegate handleParseError:error]){
                 ///show error
-                NSString *errorString = [error userInfo][@"error"];
+                NSString *errorString = [C411StaticHelper userMessageForError:error];
                 [C411StaticHelper showAlertWithTitle:nil message:errorString onViewController:weakSelf];
             }
         }
@@ -3553,7 +3553,7 @@ static UIImage *defaultPinImage;
             
             if(![AppDelegate handleParseError:error]){
                 ///show error
-                NSString *errorString = [error userInfo][@"error"];
+                NSString *errorString = [C411StaticHelper userMessageForError:error];
                 NSLog(@"error fetching private cells --> %@",errorString);
             }
             
@@ -3608,7 +3608,7 @@ static UIImage *defaultPinImage;
                 
                 if(![AppDelegate handleParseError:error]){
                     ///show error
-                    NSString *errorString = [error userInfo][@"error"];
+                    NSString *errorString = [C411StaticHelper userMessageForError:error];
                     NSLog(@"error fetching friends--> %@",errorString);
                 }
                 
@@ -3656,7 +3656,7 @@ static UIImage *defaultPinImage;
             
             if(![AppDelegate handleParseError:error]){
                 ///show error
-                NSString *errorString = [error userInfo][@"error"];
+                NSString *errorString = [C411StaticHelper userMessageForError:error];
                 NSLog(@"error fetching patrol members--> %@",errorString);
             }
             
@@ -4027,7 +4027,7 @@ static UIImage *defaultPinImage;
                              
                              if(![AppDelegate handleParseError:error]){
                                  ///show error
-                                 NSString *errorString = [error userInfo][@"error"];
+                                 NSString *errorString = [C411StaticHelper userMessageForError:error];
                                  [C411StaticHelper showAlertWithTitle:nil message:errorString onViewController:weakSelf];
                              }
                              

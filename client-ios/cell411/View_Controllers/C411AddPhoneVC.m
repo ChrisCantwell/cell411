@@ -227,7 +227,7 @@
             
             if(![AppDelegate handleParseError:error]){
                 ///show error
-                NSString *errorString = [error userInfo][@"error"];
+                NSString *errorString = [C411StaticHelper userMessageForError:error];
                 [C411StaticHelper showAlertWithTitle:nil message:errorString onViewController:weakSelf];
             }
         }
@@ -329,7 +329,7 @@
                 [MBProgressHUD hideHUDForView:weakSelf.view animated:YES];
                 
                 // Show the errorString somewhere and let the user try again.
-                NSString *errorString = [error userInfo][@"error"];
+                NSString *errorString = [C411StaticHelper userMessageForError:error];
                 [C411StaticHelper showAlertWithTitle:nil message:errorString onViewController:weakSelf];
             }
             

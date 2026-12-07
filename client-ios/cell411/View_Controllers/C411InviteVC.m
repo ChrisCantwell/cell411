@@ -350,7 +350,7 @@
                 if(![AppDelegate handleParseError:error]){
                     
                     ///show error
-                    NSString *errorString = [error userInfo][@"error"];
+                    NSString *errorString = [C411StaticHelper userMessageForError:error];
                     [C411StaticHelper showAlertWithTitle:nil message:errorString onViewController:weakSelf];
                     
                 }
@@ -406,7 +406,7 @@
             }
             else{
                 ///show error
-                NSString *errorString = [error userInfo][@"error"];
+                NSString *errorString = [C411StaticHelper userMessageForError:error];
                 NSLog(@"%@",errorString);
                 [C411StaticHelper showAlertWithTitle:nil message:errorString onViewController:weakSelf];
             }
@@ -498,7 +498,7 @@
             }
             else{
                 ///show error
-                NSString *errorString = [error userInfo][@"error"];
+                NSString *errorString = [C411StaticHelper userMessageForError:error];
                 NSLog(@"%@",errorString);
                 NSString *strMessage = [NSString localizedStringWithFormat:NSLocalizedString(@"Unable to send SMS on phone number %@, valid number should start with country code followed by contact number. Please open Contacts app and update it if it's not correct.", nil),strPhoneNumber];
                 

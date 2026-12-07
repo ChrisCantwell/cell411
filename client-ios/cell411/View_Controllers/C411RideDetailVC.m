@@ -423,7 +423,7 @@
             if (error) {
                 
                 if(![AppDelegate handleParseError:error]){
-                    NSString *errorString = [error userInfo][@"error"];
+                    NSString *errorString = [C411StaticHelper userMessageForError:error];
                     [C411StaticHelper showAlertWithTitle:nil message:errorString onViewController:[AppDelegate sharedInstance].window.rootViewController];
                 }
             }
@@ -537,7 +537,7 @@
             if (error) {
                 
                 if(![AppDelegate handleParseError:error]){
-                    NSString *errorString = [error userInfo][@"error"];
+                    NSString *errorString = [C411StaticHelper userMessageForError:error];
                     [C411StaticHelper showAlertWithTitle:nil message:errorString onViewController:[AppDelegate sharedInstance].window.rootViewController];
                 }
             }
@@ -825,7 +825,7 @@
             if (error) {
                 
                 if(![AppDelegate handleParseError:error]){
-                    NSString *errorString = [error userInfo][@"error"];
+                    NSString *errorString = [C411StaticHelper userMessageForError:error];
                     NSLog(@"Error updating pickup reached on server: %@",errorString);
                 }
                 //[C411StaticHelper showAlertWithTitle:nil message:errorString onViewController:[AppDelegate sharedInstance].window.rootViewController];
@@ -897,7 +897,7 @@
             if (error) {
                 
                 if(![AppDelegate handleParseError:error]){
-                    NSString *errorString = [error userInfo][@"error"];
+                    NSString *errorString = [C411StaticHelper userMessageForError:error];
                     NSLog(@"Error updating pickup reached on server: %@",errorString);
                 }
                 //[C411StaticHelper showAlertWithTitle:nil message:errorString onViewController:[AppDelegate sharedInstance].window.rootViewController];

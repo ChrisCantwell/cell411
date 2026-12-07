@@ -1022,7 +1022,7 @@
                 
                 if(![AppDelegate handleParseError:error]){
                     ///show error
-                    NSString *errorString = [error userInfo][@"error"];
+                    NSString *errorString = [C411StaticHelper userMessageForError:error];
                     NSLog(@"#error fetching cell411alert :%@",errorString);
                 }
                 
@@ -1099,7 +1099,7 @@
                                                            if (error) {
                                                                if(![AppDelegate handleParseError:error]){
                                                                    ///show error
-                                                                   NSString *errorString = [error userInfo][@"error"];
+                                                                   NSString *errorString = [C411StaticHelper userMessageForError:error];
                                                                     [C411StaticHelper showAlertWithTitle:nil message:errorString onViewController:[AppDelegate sharedInstance].window.rootViewController];
                                                                }
                                                            }
@@ -1236,7 +1236,7 @@
                     if (error) {
                         if(![AppDelegate handleParseError:error]){
                             ///show error
-                            NSString *errorString = [error userInfo][@"error"];
+                            NSString *errorString = [C411StaticHelper userMessageForError:error];
                             [C411StaticHelper showAlertWithTitle:nil message:errorString onViewController:[AppDelegate sharedInstance].window.rootViewController];
                         }
                     }
@@ -1372,7 +1372,7 @@
                 
                 if(![AppDelegate handleParseError:error]){
                     ///show error
-                    NSString *errorString = [error userInfo][@"error"];
+                    NSString *errorString = [C411StaticHelper userMessageForError:error];
                     NSLog(@"#error fetching cell411alert :%@",errorString);
                 }
                 
@@ -1440,7 +1440,7 @@
                     
                     if(![AppDelegate handleParseError:error]){
                         ///show error
-                        NSString *errorString = [error userInfo][@"error"];
+                        NSString *errorString = [C411StaticHelper userMessageForError:error];
                         NSLog(@"#error fetching cell411alert :%@",errorString);
                     }
                     
@@ -1513,7 +1513,7 @@
                 
                 if(![AppDelegate handleParseError:error]){
                     ///show error
-                    NSString *errorString = [error userInfo][@"error"];
+                    NSString *errorString = [C411StaticHelper userMessageForError:error];
                     NSLog(@"#error fetching cell411alert :%@",errorString);
                 }
                 
@@ -1605,7 +1605,7 @@
                 
                 if(![AppDelegate handleParseError:error]){
                     ///show error
-                    NSString *errorString = [error userInfo][@"error"];
+                    NSString *errorString = [C411StaticHelper userMessageForError:error];
                     NSLog(@"#error fetching cell411alert :%@",errorString);
                 }
                 
@@ -2181,7 +2181,7 @@
                                 
                                 if(![AppDelegate handleParseError:error]){
                                     ///show error
-                                    NSString *errorString = [error userInfo][@"error"];
+                                    NSString *errorString = [C411StaticHelper userMessageForError:error];
                                     [C411StaticHelper showAlertWithTitle:nil message:errorString onViewController:[AppDelegate sharedInstance].window.rootViewController];
                                 }
                                 
@@ -2261,7 +2261,7 @@
                                 
                                 if(![AppDelegate handleParseError:error]){
                                     ///show error
-                                    NSString *errorString = [error userInfo][@"error"];
+                                    NSString *errorString = [C411StaticHelper userMessageForError:error];
                                     [C411StaticHelper showAlertWithTitle:nil message:errorString onViewController:[AppDelegate sharedInstance].window.rootViewController];
                                 }
                                 
@@ -2455,7 +2455,7 @@
                                             }
                                             else{
                                                 ///show error
-                                                NSString *errorString = [error userInfo][@"error"];
+                                                NSString *errorString = [C411StaticHelper userMessageForError:error];
                                                 NSLog(@"fwd alert check privilege -> error getting friend count %@",errorString);
                                                 
                                             }
@@ -2476,7 +2476,7 @@
                             if (error) {
                                 if(![AppDelegate handleParseError:error]){
                                     ///show error
-                                    NSString *errorString = [error userInfo][@"error"];
+                                    NSString *errorString = [C411StaticHelper userMessageForError:error];
                                     UIAlertController *alertController = [UIAlertController alertControllerWithTitle:nil message:errorString preferredStyle:UIAlertControllerStyleAlert];
                                 
                                     UIAlertAction *okAction = [UIAlertAction actionWithTitle:NSLocalizedString(@"Ok", nil) style:UIAlertActionStyleCancel handler:^(UIAlertAction *action) {
@@ -2578,7 +2578,7 @@
                     if(![AppDelegate handleParseError:error]){
                         
                         ///show error
-                        NSString *errorString = [error userInfo][@"error"];
+                        NSString *errorString = [C411StaticHelper userMessageForError:error];
                         NSLog(@"#error: %@",errorString);
                     }
                     
@@ -3068,7 +3068,7 @@
                 
                 if(![AppDelegate handleParseError:error]){
                     ///show the error
-                    NSString *errorString = [error userInfo][@"error"];
+                    NSString *errorString = [C411StaticHelper userMessageForError:error];
                 
                     [C411StaticHelper showAlertWithTitle:nil message:errorString onViewController:[AppDelegate sharedInstance].window.rootViewController];
                 }

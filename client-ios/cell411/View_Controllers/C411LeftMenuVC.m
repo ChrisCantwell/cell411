@@ -184,7 +184,7 @@
                 
                 if(![AppDelegate handleParseError:error]){
                     // Show the errorString somewhere and let the user try again.
-                    NSString *errorString = [error userInfo][@"error"];
+                    NSString *errorString = [C411StaticHelper userMessageForError:error];
                     [C411StaticHelper showAlertWithTitle:nil message:errorString onViewController:weakSelf];
                 }
                 

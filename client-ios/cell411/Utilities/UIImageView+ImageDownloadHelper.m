@@ -34,7 +34,7 @@
         else {
             
             ///log error
-            NSString *errorString = [error userInfo][@"error"];
+            NSString *errorString = [C411StaticHelper userMessageForError:error];
             NSLog(@"#error: %@",errorString);
             
             ///call the completion block if provided
@@ -218,7 +218,7 @@
         else {
             
             ///log error
-            NSString *errorString = [error userInfo][@"error"];
+            NSString *errorString = [C411StaticHelper userMessageForError:error];
             NSLog(@"#error: %@",errorString);
             
             ///call the completion block if provided
@@ -273,7 +273,7 @@
             }
             else {
                 ///show error
-                NSString *errorString = [error userInfo][@"error"];
+                NSString *errorString = [C411StaticHelper userMessageForError:error];
                 NSLog(@"Error fetching image data associated with Photo file:%@",errorString);
                 ///call the completion block if provided
                 if (completion!=NULL) {

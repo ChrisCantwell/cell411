@@ -408,7 +408,7 @@
         }
         else {
             ///log error
-            NSString *errorString = [error userInfo][@"error"];
+            NSString *errorString = [C411StaticHelper userMessageForError:error];
             NSLog(@"#error: %@",errorString);
         }
     }];
@@ -535,7 +535,7 @@
             ///show the error
             if (error) {
                 
-                NSString *errorString = [error userInfo][@"error"];
+                NSString *errorString = [C411StaticHelper userMessageForError:error];
                 [C411StaticHelper showAlertWithTitle:nil message:errorString onViewController:[AppDelegate sharedInstance].window.rootViewController];
             }
             
@@ -696,7 +696,7 @@
                         ///show the error
                         if (error) {
                             
-                            NSString *errorString = [error userInfo][@"error"];
+                            NSString *errorString = [C411StaticHelper userMessageForError:error];
                             [C411StaticHelper showAlertWithTitle:nil message:errorString onViewController:[AppDelegate sharedInstance].window.rootViewController];
                         }
                         
@@ -744,7 +744,7 @@
             ///show the error
             if (error) {
                 
-                NSString *errorString = [error userInfo][@"error"];
+                NSString *errorString = [C411StaticHelper userMessageForError:error];
                 [C411StaticHelper showAlertWithTitle:nil message:errorString onViewController:[AppDelegate sharedInstance].window.rootViewController];
             }
             
@@ -872,7 +872,7 @@
         else {
             
             // Show the errorString somewhere and let the user try again.
-            NSString *errorString = [error userInfo][@"error"];
+            NSString *errorString = [C411StaticHelper userMessageForError:error];
             NSLog(@"error fetching accepted payment modes for driver:%@",errorString);
             
         }
@@ -1047,7 +1047,7 @@
             else{
                 
                 ///show the error
-                NSString *errorString = [error userInfo][@"error"];
+                NSString *errorString = [C411StaticHelper userMessageForError:error];
                 [C411StaticHelper showAlertWithTitle:nil message:errorString onViewController:[AppDelegate sharedInstance].window.rootViewController];
                 
                 ///hide the working button and give user another chance
@@ -1347,7 +1347,7 @@
             ///show the error
             if (error) {
                 
-                NSString *errorString = [error userInfo][@"error"];
+                NSString *errorString = [C411StaticHelper userMessageForError:error];
                 [C411StaticHelper showAlertWithTitle:nil message:errorString onViewController:[AppDelegate sharedInstance].window.rootViewController];
             }
             
@@ -1500,7 +1500,7 @@
             else{
                 
                 ///show error
-                NSString *errorString = [error userInfo][@"error"];
+                NSString *errorString = [C411StaticHelper userMessageForError:error];
                 [C411StaticHelper showAlertWithTitle:nil message:errorString onViewController:[AppDelegate sharedInstance].window.rootViewController];
 
                 ///Hide the progress hud

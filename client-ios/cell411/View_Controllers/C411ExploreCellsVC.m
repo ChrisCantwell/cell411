@@ -318,7 +318,7 @@
             else{
                 
                 ///show error message
-                NSString *errorString = [error userInfo][@"error"];
+                NSString *errorString = [C411StaticHelper userMessageForError:error];
                 [C411StaticHelper showAlertWithTitle:nil message:errorString onViewController:weakSelf];
                 
             }
@@ -446,7 +446,7 @@
                     else {
                         
                         ///show error
-                        NSString *errorString = [error userInfo][@"error"];
+                        NSString *errorString = [C411StaticHelper userMessageForError:error];
                         [C411StaticHelper showAlertWithTitle:nil message:errorString onViewController:weakSelf];
                         
                         
@@ -463,7 +463,7 @@
             
             if(![AppDelegate handleParseError:error]){
                 ///show error
-                NSString *errorString = [error userInfo][@"error"];
+                NSString *errorString = [C411StaticHelper userMessageForError:error];
                 [C411StaticHelper showAlertWithTitle:nil message:errorString onViewController:weakSelf];
             }
             ///Hide hud

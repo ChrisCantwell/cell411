@@ -246,7 +246,7 @@
             
             if(![AppDelegate handleParseError:error]){
                 ///show error
-                NSString *errorString = [error userInfo][@"error"];
+                NSString *errorString = [C411StaticHelper userMessageForError:error];
                 [C411StaticHelper showAlertWithTitle:nil message:errorString onViewController:weakSelf];
             }
             
@@ -285,7 +285,7 @@
             ///Log error and save it in iVar
             weakSelf.errorRequestingVerificationObject = YES;
             if(![AppDelegate handleParseError:error]){
-                NSString *errorString = [error userInfo][@"error"];
+                NSString *errorString = [C411StaticHelper userMessageForError:error];
                 NSLog(@"#error fetching cell411alert :%@",errorString);
             }
             
@@ -539,7 +539,7 @@
                     
                     if(![AppDelegate handleParseError:error]){
                         ///show error
-                        NSString *errorString = [error userInfo][@"error"];
+                        NSString *errorString = [C411StaticHelper userMessageForError:error];
                         [C411StaticHelper showAlertWithTitle:nil message:errorString onViewController:weakSelf];
                     }
                 }
@@ -806,7 +806,7 @@
                         
                         if(![AppDelegate handleParseError:error]){
                             ///show error
-                            NSString *errorString = [error userInfo][@"error"];
+                            NSString *errorString = [C411StaticHelper userMessageForError:error];
                             [C411StaticHelper showAlertWithTitle:nil message:errorString onViewController:weakSelf];
                         }
                     }

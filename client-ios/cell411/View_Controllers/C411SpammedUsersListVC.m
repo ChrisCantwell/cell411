@@ -304,7 +304,7 @@
             else {
                 ///error occured while checking status
                 ///show error
-                NSString *errorString = [error userInfo][@"error"];
+                NSString *errorString = [C411StaticHelper userMessageForError:error];
                 [C411StaticHelper showAlertWithTitle:nil message:errorString onViewController:weakSelf];
                 
                 ///Insert the user back to array of spammed users and reload tableview

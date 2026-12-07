@@ -209,7 +209,7 @@
                         else {
                             
                             ///show error
-                            NSString *errorString = [error userInfo][@"error"];
+                            NSString *errorString = [C411StaticHelper userMessageForError:error];
                             [C411StaticHelper showAlertWithTitle:nil message:errorString onViewController:weakself];
                             
                             
@@ -227,7 +227,7 @@
                 else {
                     
                     ///show error
-                    NSString *errorString = [error userInfo][@"error"];
+                    NSString *errorString = [C411StaticHelper userMessageForError:error];
                     [C411StaticHelper showAlertWithTitle:nil message:errorString onViewController:weakself];
                     
                     ///hide hud
@@ -244,7 +244,7 @@
         else{
             
             ///show error
-            NSString *errorString = [error userInfo][@"error"];
+            NSString *errorString = [C411StaticHelper userMessageForError:error];
             [C411StaticHelper showAlertWithTitle:nil message:errorString onViewController:weakself];
             
             ///hide hud
@@ -377,7 +377,7 @@
         else {
             
             ///show error
-            NSString *errorString = [error userInfo][@"error"];
+            NSString *errorString = [C411StaticHelper userMessageForError:error];
             [C411StaticHelper showAlertWithTitle:nil message:errorString onViewController:weakself];
             
             

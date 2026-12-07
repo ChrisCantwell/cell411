@@ -685,7 +685,7 @@ static NSString *docDirPath;
                     }
                     else{
                         ///show error
-                        NSString *errorString = [error userInfo][@"error"];
+                        NSString *errorString = [C411StaticHelper userMessageForError:error];
                         NSLog(@"check privilege -> error getting friend count %@",errorString);
                         
                     }
@@ -704,7 +704,7 @@ static NSString *docDirPath;
             ///some error occured fetching user object
             if (error) {
                 ///show error
-                NSString *errorString = [error userInfo][@"error"];
+                NSString *errorString = [C411StaticHelper userMessageForError:error];
                 NSLog(@"check privilege -> error fetching user object %@",errorString);
             }
             
@@ -2146,7 +2146,7 @@ static NSString *docDirPath;
                                          [user saveEventually];
                                          
                                          // Show the errorString somewhere and let the user try again.
-                                         NSString *errorString = [error userInfo][@"error"];
+                                         NSString *errorString = [C411StaticHelper userMessageForError:error];
                                          [C411StaticHelper showAlertWithTitle:nil message:errorString onViewController:viewController];
                                          
                                          
@@ -2169,7 +2169,7 @@ static NSString *docDirPath;
                                  [MBProgressHUD hideHUDForView:viewController.view animated:YES];
                                  
                                  // Show the errorString somewhere and let the user try again.
-                                 NSString *errorString = [error userInfo][@"error"];
+                                 NSString *errorString = [C411StaticHelper userMessageForError:error];
                                  [C411StaticHelper showAlertWithTitle:nil message:errorString onViewController:viewController];
                              }
                              
@@ -2194,7 +2194,7 @@ static NSString *docDirPath;
                                  [user saveEventually];
                                  
                                  // Show the errorString somewhere and let the user try again.
-                                 NSString *errorString = [error userInfo][@"error"];
+                                 NSString *errorString = [C411StaticHelper userMessageForError:error];
                                  [C411StaticHelper showAlertWithTitle:nil message:errorString onViewController:viewController];
                                  
                                  
@@ -2846,7 +2846,7 @@ static NSString *docDirPath;
         else {
             
             ///log error
-            NSString *errorString = [error userInfo][@"error"];
+            NSString *errorString = [C411StaticHelper userMessageForError:error];
             NSLog(@"#error: %@",errorString);
             
             ///call the completion block if provided
@@ -2932,7 +2932,7 @@ static NSString *docDirPath;
         else {
             
             ///log error
-            NSString *errorString = [error userInfo][@"error"];
+            NSString *errorString = [C411StaticHelper userMessageForError:error];
             NSLog(@"#error: %@",errorString);
             
             ///call the completion block if provided

@@ -592,7 +592,7 @@
                     if (error) {
                             
                             // Show the errorString somewhere and let the user try again.
-                            NSString *errorString = [error userInfo][@"error"];
+                            NSString *errorString = [C411StaticHelper userMessageForError:error];
                             [C411StaticHelper showAlertWithTitle:nil message:errorString onViewController:weakSelf];
                             
                         }
@@ -608,7 +608,7 @@
             if (error) {
                 
                 // Show the errorString somewhere and let the user try again.
-                NSString *errorString = [error userInfo][@"error"];
+                NSString *errorString = [C411StaticHelper userMessageForError:error];
                 [C411StaticHelper showAlertWithTitle:nil message:errorString onViewController:weakSelf];
                 
             }
@@ -1249,7 +1249,7 @@
                         if (error) {
                             
                             // Show the errorString somewhere and let the user try again.
-                            NSString *errorString = [error userInfo][@"error"];
+                            NSString *errorString = [C411StaticHelper userMessageForError:error];
                             [C411StaticHelper showAlertWithTitle:nil message:errorString onViewController:weakSelf];
                         }
                     }
@@ -1260,7 +1260,7 @@
             else {
                 
                 // Show the errorString somewhere and let the user try again.
-                NSString *errorString = [error userInfo][@"error"];
+                NSString *errorString = [C411StaticHelper userMessageForError:error];
                 [C411StaticHelper showAlertWithTitle:nil message:errorString onViewController:weakSelf];
                 
                 ///Hide the progress hud

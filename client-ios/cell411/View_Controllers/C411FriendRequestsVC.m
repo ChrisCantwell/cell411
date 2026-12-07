@@ -326,7 +326,7 @@
             if(![AppDelegate handleParseError:error]){
                 
                 ///show error
-                NSString *errorString = [error userInfo][@"error"];
+                NSString *errorString = [C411StaticHelper userMessageForError:error];
                 NSLog(@"#error: %@",errorString);
                 
             }

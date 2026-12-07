@@ -194,7 +194,7 @@
                 else {
                     
                     ///show error
-                    NSString *errorString = [error userInfo][@"error"];
+                    NSString *errorString = [C411StaticHelper userMessageForError:error];
                     [C411StaticHelper showAlertWithTitle:nil message:errorString onViewController:weakself];
                     
                     
@@ -212,7 +212,7 @@
         else {
             
             ///show error
-            NSString *errorString = [error userInfo][@"error"];
+            NSString *errorString = [C411StaticHelper userMessageForError:error];
             [C411StaticHelper showAlertWithTitle:nil message:errorString onViewController:weakself];
             
             ///hide hud
@@ -278,7 +278,7 @@
         else {
             
             ///show error
-            NSString *errorString = [error userInfo][@"error"];
+            NSString *errorString = [C411StaticHelper userMessageForError:error];
             [C411StaticHelper showAlertWithTitle:nil message:errorString onViewController:weakself];
             
             
@@ -402,7 +402,7 @@
                                 
                                 if(![AppDelegate handleParseError:error]){
                                     ///Log error and save it in iVar
-                                    NSString *errorString = [error userInfo][@"error"];
+                                    NSString *errorString = [C411StaticHelper userMessageForError:error];
                                     NSLog(@"#error fetching cell411alert :%@",errorString);
                                 }
                                 
@@ -427,7 +427,7 @@
                         if (error) {
                             if(![AppDelegate handleParseError:error]){
                                 ///show error
-                                NSString *errorString = [error userInfo][@"error"];
+                                NSString *errorString = [C411StaticHelper userMessageForError:error];
                                 [C411StaticHelper showAlertWithTitle:nil message:errorString onViewController:weakSelf];
                             }
                         }

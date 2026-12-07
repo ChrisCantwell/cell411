@@ -537,7 +537,7 @@
              
              ///Error occured while checking whether this user has been already spammed or not
              ///show error
-             NSString *errorString = [error userInfo][@"error"];
+             NSString *errorString = [C411StaticHelper userMessageForError:error];
              [C411StaticHelper showAlertWithTitle:nil message:errorString onViewController:[AppDelegate sharedInstance].window.rootViewController];
          }
          
@@ -740,7 +740,7 @@
                                  ///Unable to create SPAM_ADD task
                                  if (error) {
                                      ///show error
-                                     NSString *errorString = [error userInfo][@"error"];
+                                     NSString *errorString = [C411StaticHelper userMessageForError:error];
                                      [C411StaticHelper showAlertWithTitle:nil message:errorString onViewController:[AppDelegate sharedInstance].window.rootViewController];
                                  }
                                  
@@ -761,7 +761,7 @@
                          ///some error occured marking user as spam
                          if (error) {
                              ///show error
-                             NSString *errorString = [error userInfo][@"error"];
+                             NSString *errorString = [C411StaticHelper userMessageForError:error];
                              [C411StaticHelper showAlertWithTitle:nil message:errorString onViewController:[AppDelegate sharedInstance].window.rootViewController];
                          }
                          
@@ -784,7 +784,7 @@
              
              ///Error occured while checking whether this user has been already spammed or not
              ///show error
-             NSString *errorString = [error userInfo][@"error"];
+             NSString *errorString = [C411StaticHelper userMessageForError:error];
              [C411StaticHelper showAlertWithTitle:nil message:errorString onViewController:[AppDelegate sharedInstance].window.rootViewController];
              
              //             ///Reenable button and set alpha back to 1
@@ -1179,7 +1179,7 @@
             else {
                 
                 ///show error
-                NSString *errorString = [error userInfo][@"error"];
+                NSString *errorString = [C411StaticHelper userMessageForError:error];
                 [C411StaticHelper showAlertWithTitle:nil message:errorString onViewController:[AppDelegate sharedInstance].window.rootViewController];
                 
                 ///Hide the progress bar

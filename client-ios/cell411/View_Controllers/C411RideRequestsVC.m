@@ -173,7 +173,7 @@
         else{
             
             ///show error
-            NSString *errorString = [error userInfo][@"error"];
+            NSString *errorString = [C411StaticHelper userMessageForError:error];
             NSLog(@"#error fetching ride request :%@",errorString);
             ///hide loading screen
             [MBProgressHUD hideHUDForView:weakSelf.view animated:YES];
@@ -267,7 +267,7 @@
                                  ///Unable to create SPAM_ADD task
                                  if (error) {
                                      ///show error
-                                     NSString *errorString = [error userInfo][@"error"];
+                                     NSString *errorString = [C411StaticHelper userMessageForError:error];
                                      [C411StaticHelper showAlertWithTitle:nil message:errorString onViewController:weakSelf];
                                  }
                                  
@@ -285,7 +285,7 @@
                          ///some error occured marking user as spam
                          if (error) {
                              ///show error
-                             NSString *errorString = [error userInfo][@"error"];
+                             NSString *errorString = [C411StaticHelper userMessageForError:error];
                              [C411StaticHelper showAlertWithTitle:nil message:errorString onViewController:weakSelf];
                          }
                          
@@ -304,7 +304,7 @@
              
              ///Error occured while checking whether this user has been already spammed or not
              ///show error
-             NSString *errorString = [error userInfo][@"error"];
+             NSString *errorString = [C411StaticHelper userMessageForError:error];
              [C411StaticHelper showAlertWithTitle:nil message:errorString onViewController:weakSelf];
              
              ///Clear the iVar
@@ -644,7 +644,7 @@
                 else{
                     
                     ///Show the error
-                    NSString *errorString = [error userInfo][@"error"];
+                    NSString *errorString = [C411StaticHelper userMessageForError:error];
                     [C411StaticHelper showAlertWithTitle:nil message:errorString onViewController:weakSelf];
                     
                 }
