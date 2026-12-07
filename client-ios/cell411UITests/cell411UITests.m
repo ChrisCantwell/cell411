@@ -72,11 +72,15 @@
     XCUIElement *cellsNav = app.navigationBars[@"Cells"];
     XCTAssertTrue([cellsNav waitForExistenceWithTimeout:10], @"The Cells screen did not open.");
     NSMutableArray<XCUIElement *> *candidates = [NSMutableArray array];
-    XCUIElement *createButton = app.buttons[@"ic_cell"];
+    XCUIElement *createButton = app.buttons[@"cells.createCell"];
     if (createButton.exists) {
         [candidates addObject:createButton];
     }
-    else {
+    XCUIElement *assetButton = app.buttons[@"ic_cell"];
+    if (assetButton.exists && assetButton != createButton) {
+        [candidates addObject:assetButton];
+    }
+    if (candidates.count == 0) {
         XCUIElementQuery *navButtons = cellsNav.buttons;
         for (NSUInteger index = 0; index < navButtons.count; index++) {
             XCUIElement *button = [navButtons elementBoundByIndex:index];
@@ -102,6 +106,7 @@
         }
         [self undoUnexpectedPushOnApp:app];
     }
+    NSLog(@"NAV_BUTTONS_DISCOVERY %@", cellsNav.buttons.debugDescription);
     XCTFail(@"The create-cells action sheet did not open.");
 }
 

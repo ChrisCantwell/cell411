@@ -46,7 +46,13 @@
     self.delegate = self;
     
     [self registerForNotifications];
-    
+    ///Stable selector for UI tests: the create-cells bar button is image-only in
+    ///Main.storyboard and otherwise undiscoverable from the accessibility tree.
+    for (UIBarButtonItem *item in self.navigationItem.rightBarButtonItems) {
+        if (item.action == @selector(barBtnShowCreateCellsOptionTapped:)) {
+            item.accessibilityIdentifier = @"cells.createCell";
+        }
+    }
 }
 
 - (void)didReceiveMemoryWarning {
