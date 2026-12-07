@@ -9,6 +9,9 @@
 #ifndef Constants_h
 #define Constants_h
 
+// Public OSRM demo. Development router only, not a Cell411 server.
+#define kCell411OSRMRouteBaseURL @"https://router.project-osrm.org/route/v1/driving"
+
 //****************************************************
 #pragma mark - Notifications
 //****************************************************

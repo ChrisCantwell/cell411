@@ -2437,8 +2437,8 @@ static C411AppDefaults *appDefaults;
                     ///Show the video
                     ///1.Make url
                     
-                    NSString *strVideoStreamUrl = nil;
-                    NSString *strStreamName = [NSString stringWithFormat:@"%@_%.0lf",alertPayload.strUserId,alertPayload.createdAtInMillis];
+                    /// Watch page from the alert note. No Wowza host.
+                    NSString *strVideoStreamUrl = [C411StaticHelper firstHTTPURLInString:alertPayload.strAdditionalNote];
                     //                if ([alertPayload.strStatus isEqualToString:kAlertStatusLive]) {
                     //
                     //                    strVideoStreamUrl = [NSString stringWithFormat:@"https://example.invalid/%@/%@",CNAME,strStreamName];
@@ -2447,9 +2447,6 @@ static C411AppDefaults *appDefaults;
                     //
                     //                    strVideoStreamUrl = [NSString stringWithFormat:@"https://example.invalid/%@/%@",CNAME,strStreamName];
                     //                }
-                    ///using dvr now to fix url issue when switcing to live/vod. dvr option will work for both with same url
-                    strVideoStreamUrl = [NSString stringWithFormat:@"https://example.invalid/%@/%@/%@",CNAME,WZA_APP_NAME,strStreamName];
-                    
                     ///2.Play video
                     if (strVideoStreamUrl.length > 0) {
                         
@@ -2641,8 +2638,8 @@ static C411AppDefaults *appDefaults;
                 ///Show the video
                 ///1.Make url
                 
-                NSString *strVideoStreamUrl = nil;
-                NSString *strStreamName = [NSString stringWithFormat:@"%@_%.0lf",alertPayload.strUserId,alertPayload.createdAtInMillis];
+                /// Watch page from the alert note. No Wowza host.
+                NSString *strVideoStreamUrl = [C411StaticHelper firstHTTPURLInString:alertPayload.strAdditionalNote];
 //                if ([alertPayload.strStatus isEqualToString:kAlertStatusLive]) {
 //                    
 //                    strVideoStreamUrl = [NSString stringWithFormat:@"https://example.invalid/%@/%@",CNAME,strStreamName];
@@ -2651,9 +2648,6 @@ static C411AppDefaults *appDefaults;
 //                    
 //                    strVideoStreamUrl = [NSString stringWithFormat:@"https://example.invalid/%@/%@",CNAME,strStreamName];
 //                }
-                ///using dvr now to fix url issue when switcing to live/vod. dvr option will work for both with same url
-                strVideoStreamUrl = [NSString stringWithFormat:@"https://example.invalid/%@/%@/%@",CNAME,WZA_APP_NAME,strStreamName];
-
                 ///2.Play video
                 if (strVideoStreamUrl.length > 0) {
                     

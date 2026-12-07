@@ -3420,7 +3420,26 @@ static NSString *docDirPath;
     
 }
 
-
++(NSString *)firstHTTPURLInString:(NSString *)text
+{
+    if (text.length == 0) {
+        return nil;
+    }
+    NSError *error = nil;
+    NSDataDetector *detector = [NSDataDetector dataDetectorWithTypes:NSTextCheckingTypeLink error:&error];
+    if (!detector) {
+        return nil;
+    }
+    NSTextCheckingResult *match = [detector firstMatchInString:text options:0 range:NSMakeRange(0, text.length)];
+    if (!match || match.resultType != NSTextCheckingTypeLink || !match.URL) {
+        return nil;
+    }
+    NSString *scheme = match.URL.scheme.lowercaseString;
+    if ([scheme isEqualToString:@"http"] || [scheme isEqualToString:@"https"]) {
+        return match.URL.absoluteString;
+    }
+    return nil;
+}
 
 +(NSDictionary *)splitPhoneNumberAndCountryCodeFromNumber:(NSString *)strContactNumber
 {

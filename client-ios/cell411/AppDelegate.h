@@ -60,3 +60,12 @@ typedef void(^C411ResultBlock)(id result,NSError *error);
 
 @end
 
+/// The selected Parse server. Same rules as Android's ServerAddress and ServerConfiguration.
+@interface Cell411ServerSelection : NSObject
++ (NSString *)defaultEndpoint;
++ (NSString *)endpoint;
++ (nullable NSString *)normalize:(NSString *)input error:(NSError * _Nullable * _Nullable)error;
++ (BOOL)selectEndpoint:(NSString *)input error:(NSError * _Nullable * _Nullable)error;
++ (void)prepareBeforeStartup;
+@end
+

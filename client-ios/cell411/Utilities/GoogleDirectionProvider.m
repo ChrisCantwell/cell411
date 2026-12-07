@@ -9,8 +9,7 @@
 #import "GoogleDirectionProvider.h"
 #import "Downloader.h"
 #import "C411StaticHelper.h"
-
-#define GoogleMapDirectionBaseApi_JSON @"https://example.invalid/"
+#import "Constants.h"
 
 
 @interface DirectionsCommon : NSObject
@@ -147,28 +146,126 @@
     return wayPoints;
 }
 
--(NSString *)requestPathString
+-(NSString *)osrmCoordinate:(CLLocationCoordinate2D)coordinate
 {
-    NSString *source = [self originUserLocationString];
-    NSString *destination = [self destinationLocationString];
-    NSString *waypoints = [self wayPointsLocationString];
-    
-    NSString *path = nil;
-    if (waypoints) {
-        
-        path = [GoogleMapDirectionBaseApi_JSON stringByAppendingString:
-                [NSString stringWithFormat:@"%@&%@&%@&sensor=false&alternatives=false",source,destination,waypoints]];
-    }else{
-        path = [GoogleMapDirectionBaseApi_JSON stringByAppendingString:
-                [NSString stringWithFormat:@"%@&%@&sensor=false&alternatives=false",source,destination]];
-    }
-    path = [path stringByAddingPercentEscapesUsingEncoding:NSUTF8StringEncoding];
-    
-    return path;
+    return [NSString stringWithFormat:@"%f,%f", coordinate.longitude, coordinate.latitude];
 }
 
+-(NSString *)requestPathString
+{
+    // Development router only. Not a Cell411 server. Coordinates are lng,lat.
+    NSMutableArray *coords = [NSMutableArray array];
+    [coords addObject:[self osrmCoordinate:self.userlocationUsedToGetRoute]];
+    for (CLLocation *location in self.destinations) {
+        [coords addObject:[self osrmCoordinate:location.coordinate]];
+    }
+    NSString *joined = [coords componentsJoinedByString:@";"];
+    return [NSString stringWithFormat:@"%@/%@?overview=full&geometries=polyline", kCell411OSRMRouteBaseURL, joined];
+}
 
+-(NSString *)textForMeters:(double)meters
+{
+    if (meters >= 1000.0) {
+        return [NSString stringWithFormat:@"%.1f km", meters / 1000.0];
+    }
+    return [NSString stringWithFormat:@"%.0f m", meters];
+}
 
+-(NSString *)textForSeconds:(double)seconds
+{
+    int minutes = (int)lrint(seconds / 60.0);
+    if (minutes < 1) {
+        minutes = 1;
+    }
+    return [NSString stringWithFormat:@"%d min", minutes];
+}
+
+-(NSDictionary *)locationDict:(CLLocationCoordinate2D)coordinate
+{
+    return @{@"lat": @(coordinate.latitude), @"lng": @(coordinate.longitude)};
+}
+
+-(NSDictionary *)googleStyleDictionaryFromOSRM:(NSDictionary *)osrm
+{
+    NSString *code = [osrm[@"code"] isKindOfClass:[NSString class]] ? osrm[@"code"] : @"";
+    NSString *status = [code isEqualToString:@"Ok"] ? @"OK" : (code.length ? code : @"UNKNOWN");
+    NSArray *osrmRoutes = [osrm[@"routes"] isKindOfClass:[NSArray class]] ? osrm[@"routes"] : @[];
+    if (osrmRoutes.count == 0) {
+        return @{@"status": status, @"routes": @[]};
+    }
+    NSDictionary *osrmRoute = osrmRoutes.firstObject;
+    NSString *geometry = [osrmRoute[@"geometry"] isKindOfClass:[NSString class]] ? osrmRoute[@"geometry"] : @"";
+    NSArray *osrmLegs = [osrmRoute[@"legs"] isKindOfClass:[NSArray class]] ? osrmRoute[@"legs"] : @[];
+
+    NSMutableArray *coordinates = [NSMutableArray array];
+    [coordinates addObject:[NSValue valueWithMKCoordinate:self.userlocationUsedToGetRoute]];
+    for (CLLocation *location in self.destinations) {
+        [coordinates addObject:[NSValue valueWithMKCoordinate:location.coordinate]];
+    }
+
+    NSMutableArray *legs = [NSMutableArray array];
+    NSUInteger legCount = osrmLegs.count > 0 ? osrmLegs.count : 1;
+    for (NSUInteger index = 0; index < legCount; index++) {
+        NSDictionary *osrmLeg = index < osrmLegs.count ? osrmLegs[index] : osrmRoute;
+        double distance = [osrmLeg[@"distance"] doubleValue];
+        double duration = [osrmLeg[@"duration"] doubleValue];
+        CLLocationCoordinate2D start = index < coordinates.count ? [coordinates[index] MKCoordinateValue] : self.userlocationUsedToGetRoute;
+        NSUInteger endIndex = index + 1;
+        CLLocationCoordinate2D end = endIndex < coordinates.count ? [coordinates[endIndex] MKCoordinateValue] : start;
+        NSString *summary = [osrmLeg[@"summary"] isKindOfClass:[NSString class]] ? osrmLeg[@"summary"] : @"";
+        [legs addObject:@{
+            @"distance": @{@"text": [self textForMeters:distance], @"value": @(distance)},
+            @"duration": @{@"text": [self textForSeconds:duration], @"value": @(duration)},
+            @"start_address": summary,
+            @"end_address": summary,
+            @"start_location": [self locationDict:start],
+            @"end_location": [self locationDict:end]
+        }];
+    }
+
+    double minLat = 90.0, maxLat = -90.0, minLng = 180.0, maxLng = -180.0;
+    BOOL hasPoint = NO;
+    GMSMutablePath *path = [GMSMutablePath pathFromEncodedPath:geometry];
+    for (NSUInteger index = 0; index < path.count; index++) {
+        CLLocationCoordinate2D coordinate = [path coordinateAtIndex:index];
+        minLat = MIN(minLat, coordinate.latitude);
+        maxLat = MAX(maxLat, coordinate.latitude);
+        minLng = MIN(minLng, coordinate.longitude);
+        maxLng = MAX(maxLng, coordinate.longitude);
+        hasPoint = YES;
+    }
+    if (!hasPoint && coordinates.count > 0) {
+        for (NSValue *value in coordinates) {
+            CLLocationCoordinate2D coordinate = value.MKCoordinateValue;
+            minLat = MIN(minLat, coordinate.latitude);
+            maxLat = MAX(maxLat, coordinate.latitude);
+            minLng = MIN(minLng, coordinate.longitude);
+            maxLng = MAX(maxLng, coordinate.longitude);
+        }
+        hasPoint = YES;
+    }
+    NSDictionary *bounds = hasPoint ? @{
+        @"southwest": @{@"lat": @(minLat), @"lng": @(minLng)},
+        @"northeast": @{@"lat": @(maxLat), @"lng": @(maxLng)}
+    } : @{};
+    NSString *summary = @"Driving";
+    if (legs.count > 0) {
+        NSString *legSummary = legs.firstObject[@"start_address"];
+        if (legSummary.length > 0) {
+            summary = legSummary;
+        }
+    }
+    return @{
+        @"status": status,
+        @"routes": @[@{
+            @"copyrights": @"\u00a9 OpenStreetMap contributors",
+            @"summary": summary,
+            @"bounds": bounds,
+            @"overview_polyline": @{@"points": geometry},
+            @"legs": legs
+        }]
+    };
+}
 
 -(void)setRegionUsingBound:(NSDictionary *)bound
 {
@@ -318,7 +415,11 @@
    // manuevers = [[NSMutableSet alloc] init];
     [_directionDelegate directionProviderWillResetDirectionData:self];
     
-    NSDictionary *dictionary = [NSJSONSerialization JSONObjectWithData:data options:0 error:Nil];
+    NSDictionary *parsed = [NSJSONSerialization JSONObjectWithData:data options:0 error:Nil];
+    NSDictionary *dictionary = parsed;
+    if ([parsed isKindOfClass:[NSDictionary class]] && parsed[@"code"] && !parsed[@"status"]) {
+        dictionary = [self googleStyleDictionaryFromOSRM:parsed];
+    }
     NSArray *routes = [dictionary valueForKey:@"routes"];
     
     self.status = [dictionary valueForKey:@"status"];

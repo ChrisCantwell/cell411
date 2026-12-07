@@ -8,12 +8,12 @@
 
 #import "C411RideDetailVC.h"
 #import "ServerUtility.h"
-#import <GoogleMaps/GoogleMaps.h>
+#import "GoogleMapsCompat.h"
 #import "C411StaticHelper.h"
 #import "C411LocationManager.h"
 #import "AppDelegate.h"
 #import <MBProgressHUD/MBProgressHUD.h>
-#import <OpenInGoogleMaps/OpenInGoogleMapsController.h>
+#import "OpenInGoogleMapsCompat.h"
 #import "UIImageView+ImageDownloadHelper.h"
 #import "C411ViewPhotoVC.h"
 #import "C411RideReviewsVC.h"

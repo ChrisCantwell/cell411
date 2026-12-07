@@ -8,7 +8,6 @@
 
 #import "C411LocationManager.h"
 #import <CoreLocation/CoreLocation.h>
-#import <PSLocation/PSlocation.h>
 #import "ConfigConstants.h"
 #import "C411StaticHelper.h"
 #import "DateHelper.h"
@@ -19,9 +18,10 @@
 
 static C411LocationManager *sharedLocationManager;
 
-@interface C411LocationManager()<PSLocationManagerDelegate, CLLocationManagerDelegate>
-@property (nonatomic, readwrite) PSLocationManager *locationManager;
+@interface C411LocationManager()<CLLocationManagerDelegate>
+@property (nonatomic, readwrite) CLLocationManager *locationManager;
 @property (nonatomic, readwrite) CLLocation *currentLocation;
+@property (nonatomic, assign) BOOL backgroundUpdates;
 @property(nonatomic,readwrite,getter=isShowingEnableLocationPopup)BOOL showingLocationEnablePopup;
 @property (nonatomic, assign)BOOL isRelaunch;
 @end
@@ -68,17 +68,6 @@ static C411LocationManager *sharedLocationManager;
                 break;
                 
             case kCLAuthorizationStatusAuthorizedAlways:
-                ///Don't use ambient location provider unless it's required to update user location on server and use standard location instead
-                /*
-                if([self shouldUpdateUserLocationOnServer]){
-                    [self logMessage:@"Location status is authorized always, starting ambient location service" shouldSaveLogs:NO];
-                    [self.locationManager startMonitoringAmbientLocationChanges];
-                }
-                else{
-                    NSLog(@"start standard location service for always authorization as well as there is no need to access user location on background");
-                    [self.locationManager startUpdatingLocation];
-                }
-                 */
                 [self startUpdatingLocations];
                 break;
                 
@@ -105,8 +94,6 @@ static C411LocationManager *sharedLocationManager;
 {
     ///NOTE: This is not a pure singleton so don't use dispatch_once block
     if (!sharedLocationManager) {
-        ///set APP id and Key for Pathsense
-        [PSLocation setApiKey:PATHSENSE_API_KEY andClientID:PATHSENSE_CLIENT_ID];
         sharedLocationManager = [[C411LocationManager alloc]init];
     }
     
@@ -150,30 +137,39 @@ static C411LocationManager *sharedLocationManager;
 {
     if([self shouldUpdateUserLocationOnServer] && self.isRelaunch){
         [self escalateLocationServiceAuthorization];
-        
-        [self logMessage:@"Starting ambient location service" shouldSaveLogs:YES];
-        [self.locationManager startMonitoringAmbientLocationChanges];
+        [self logMessage:@"Starting background location service" shouldSaveLogs:YES];
+        [self beginBackgroundUpdates];
     }
     else{
         [self logMessage:@"start standard location service as there is no need to access user location on background" shouldSaveLogs:YES];
-
-        self.locationManager.desiredAccuracy = kCLLocationAccuracyBest;
-        [self.locationManager startUpdatingLocation];
+        [self beginStandardUpdates];
     }
+}
+
+-(void)beginStandardUpdates
+{
+    self.backgroundUpdates = NO;
+    self.locationManager.allowsBackgroundLocationUpdates = NO;
+    self.locationManager.desiredAccuracy = kCLLocationAccuracyBest;
+    [self.locationManager startUpdatingLocation];
+}
+
+-(void)beginBackgroundUpdates
+{
+    self.backgroundUpdates = YES;
+    self.locationManager.allowsBackgroundLocationUpdates = YES;
+    self.locationManager.showsBackgroundLocationIndicator = YES;
+    self.locationManager.desiredAccuracy = kCLLocationAccuracyHundredMeters;
+    [self.locationManager startUpdatingLocation];
 }
 
 -(void)stopUpdatingLocation
 {
     __weak typeof(self) weakSelf = self;
     [[NSOperationQueue mainQueue]addOperationWithBlock:^{
-        if([weakSelf.locationManager isMonitoringAmbientLocationChanges]){
-            [weakSelf logMessage:@"Stopping ambient location service" shouldSaveLogs:YES];
-            [weakSelf.locationManager stopMonitoringAmbientLocationChanges];
-        }
-        else {
-            [weakSelf logMessage:@"Stopping standard location service" shouldSaveLogs:YES];
-            [weakSelf.locationManager stopUpdatingLocation];
-        }
+        weakSelf.backgroundUpdates = NO;
+        [weakSelf logMessage:@"Stopping location service" shouldSaveLogs:YES];
+        [weakSelf.locationManager stopUpdatingLocation];
     }];
 }
 
@@ -298,17 +294,15 @@ static C411LocationManager *sharedLocationManager;
 #pragma mark - Property Initializers
 //****************************************************
 
--(PSLocationManager *)locationManager
+-(CLLocationManager *)locationManager
 {
     if(!_locationManager){
-        PSLocationManager *locationManager = [[PSLocationManager alloc]init];
-        locationManager.maximumLatency = 3;
+        CLLocationManager *locationManager = [[CLLocationManager alloc]init];
         locationManager.delegate = self;
         locationManager.desiredAccuracy = kCLLocationAccuracyBest;
         locationManager.distanceFilter = 500;
         locationManager.activityType = CLActivityTypeOther;
         locationManager.pausesLocationUpdatesAutomatically = NO;
-        locationManager.pausesLocationUpdatesWhenDeviceIsStationary = YES;
         _locationManager = locationManager;
     }
     
@@ -601,24 +595,18 @@ static C411LocationManager *sharedLocationManager;
 -(void)locationManager:(CLLocationManager *)manager didFailWithError:(NSError *)error
 {
     [self logMessage:[NSString stringWithFormat:@"%s",__PRETTY_FUNCTION__] shouldSaveLogs:YES];
-    switch(error.code){
+    NSInteger locationErrorCode = error.code;
+    switch(locationErrorCode){
         case kCLErrorLocationUnknown:
             [self logMessage:@"Location is unknown" shouldSaveLogs:YES];
             break;
-        case kCLErrorDenied:
-            if([(PSLocationManager *)manager isMonitoringAmbientLocationChanges]){
-                [self logMessage:@"Location is denied for ambient location service" shouldSaveLogs:YES];
-                [[NSOperationQueue mainQueue]addOperationWithBlock:^{
-                    [(PSLocationManager *)manager stopMonitoringAmbientLocationChanges];
-                }];
-            }
-            else{
-                [self logMessage:@"Location is denied for standard location service" shouldSaveLogs:YES];
-                [[NSOperationQueue mainQueue]addOperationWithBlock:^{
-                    [manager stopUpdatingLocation];
-                }];
-            }
+        case kCLErrorDenied: {
+            [self logMessage:@"Location is denied" shouldSaveLogs:YES];
+            [[NSOperationQueue mainQueue]addOperationWithBlock:^{
+                [manager stopUpdatingLocation];
+            }];
             break;
+        }
         default:
             [self logMessage:[NSString stringWithFormat:@"Some error occurred: %@",error] shouldSaveLogs:YES];
             break;
@@ -632,7 +620,7 @@ static C411LocationManager *sharedLocationManager;
     CLLocation *location = [locations lastObject];
     NSDate* eventDate = location.timestamp;
     NSTimeInterval howRecent = [eventDate timeIntervalSinceNow];
-    [self logMessage:[NSString stringWithFormat:@"Location updated to : %f, %f :%f seconds ago by location manager %@",location.coordinate.latitude, location.coordinate.longitude, howRecent, [(PSLocationManager *)manager isMonitoringAmbientLocationChanges] ? @"Ambient" : @"Standard"] shouldSaveLogs:YES];
+    [self logMessage:[NSString stringWithFormat:@"Location updated to : %f, %f :%f seconds ago by location manager %@",location.coordinate.latitude, location.coordinate.longitude, howRecent, self.backgroundUpdates ? @"Background" : @"Standard"] shouldSaveLogs:YES];
     if((fabs(howRecent) < 1.0)){
         if(self.locationManager.desiredAccuracy != kCLLocationAccuracyHundredMeters){
             [self logMessage:@"Lowering the desired accuracy level to hundred meters" shouldSaveLogs:YES];
@@ -676,15 +664,6 @@ static C411LocationManager *sharedLocationManager;
             
         case kCLAuthorizationStatusAuthorizedWhenInUse:
             [self logMessage:@"Location Status changed to when in use" shouldSaveLogs:YES];
-            /*
-            if([(PSLocationManager *)manager isMonitoringAmbientLocationChanges]){
-                //NSLog(@"Called by ambient location service");
-                NSLog(@"Stopping monitoring ambient location service");
-                [(PSLocationManager *)manager stopMonitoringAmbientLocationChanges];
-            }
-            NSLog(@"Starting updating location using standard location service");
-            [self.locationManager startUpdatingLocation];
-             */
             [self reenableLocationBasedServices];
             [self startUpdatingLocations];
             break;
@@ -693,20 +672,18 @@ static C411LocationManager *sharedLocationManager;
             [self logMessage:@"Location Status changed to always" shouldSaveLogs:YES];
             [self reenableLocationBasedServices];
             ///Don't use ambient location provider unless it's required to update user location on server or it's already running and use standard location instead
-            if([(PSLocationManager *)manager isMonitoringAmbientLocationChanges]){
-                [self logMessage:@"Already monitoring location using ambient location service, do nothing" shouldSaveLogs:YES];
+            if(self.backgroundUpdates){
+                [self logMessage:@"Already monitoring location in the background, do nothing" shouldSaveLogs:YES];
             }
             else if([self shouldUpdateUserLocationOnServer]){
                 [self logMessage:@"stopping standard location service if it's running" shouldSaveLogs:YES];
                 [manager stopUpdatingLocation];
-                
-                [self logMessage:@"Starting monitoring ambient location changes" shouldSaveLogs:YES];
-                [self.locationManager startMonitoringAmbientLocationChanges];
+                [self logMessage:@"Starting background location updates" shouldSaveLogs:YES];
+                [self beginBackgroundUpdates];
             }
             else {
                 [self logMessage:@"start standard location service for always authorization as well as there is no need to access user location on background" shouldSaveLogs:YES];
-                [manager startUpdatingLocation];
-                
+                [self beginStandardUpdates];
             }
             break;
             
@@ -734,7 +711,7 @@ static C411LocationManager *sharedLocationManager;
 {
     if([self isLocationAccessAllowed]
        && ((![self shouldUpdateUserLocationOnServer])
-           ||(self.locationManager.isMonitoringAmbientLocationChanges == NO))){
+           ||(self.backgroundUpdates == NO))){
         ///Stop updating location in background if it's running and if location is not required to be updated on server or if it's required to update location on server but is using standard location provider
             [self stopUpdatingLocation];
     }

@@ -8,12 +8,12 @@
 
 #import "C411RideSelectedPopup.h"
 #import "ServerUtility.h"
-#import <GoogleMaps/GoogleMaps.h>
+#import "GoogleMapsCompat.h"
 #import "C411StaticHelper.h"
 #import "C411LocationManager.h"
 #import <MBProgressHUD/MBProgressHUD.h>
 #import "AppDelegate.h"
-#import <OpenInGoogleMaps/OpenInGoogleMapsController.h>
+#import "OpenInGoogleMapsCompat.h"
 #import "MAAlertPresenter.h"
 #import "UIImageView+ImageDownloadHelper.h"
 #import "C411ViewPhotoVC.h"

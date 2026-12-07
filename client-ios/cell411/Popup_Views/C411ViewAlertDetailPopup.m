@@ -10,7 +10,7 @@
 #import "RFGravatarImageView.h"
 #import "C411ViewPhotoVC.h"
 #import "AppDelegate.h"
-#import <OpenInGoogleMaps/OpenInGoogleMapsController.h>
+#import "OpenInGoogleMapsCompat.h"
 #import "FileDownloader.h"
 #import "C411StaticHelper.h"
 #import "UIButton+FAB.h"
@@ -803,11 +803,10 @@
 
 -(void)playVideoUsingAlert:(PFObject *)cell411Alert
 {
-    NSString *strVideoStreamUrl = nil;
-    PFUser *alertIssuer = cell411Alert[kCell411AlertIssuedByKey];
-    NSTimeInterval createdAtInMillis = [cell411Alert.createdAt timeIntervalSince1970] * 1000;
-    
-    NSString *strStreamName = [NSString stringWithFormat:@"%@_%.0lf",alertIssuer.objectId,createdAtInMillis];
+    NSString *strVideoStreamUrl = cell411Alert[kVideoAlertUrlKey];
+    if (strVideoStreamUrl.length == 0) {
+        strVideoStreamUrl = [C411StaticHelper firstHTTPURLInString:cell411Alert[kCell411AlertAdditionalNoteKey]];
+    }
 //    if ([cell411Alert[kCell411AlertStatusKey] isEqualToString:kAlertStatusLive]) {
 //        
 //        strVideoStreamUrl = [NSString stringWithFormat:@"https://example.invalid/%@/%@",CNAME,strStreamName];
@@ -817,9 +816,6 @@
 //        strVideoStreamUrl = [NSString stringWithFormat:@"https://example.invalid/%@/%@",CNAME,strStreamName];
 //    }
    
-    ///using dvr now to fix url issue when switcing to live/vod. dvr option will work for both with same url
-    strVideoStreamUrl = [NSString stringWithFormat:@"https://example.invalid/%@/%@/%@",CNAME,WZA_APP_NAME,strStreamName];
-
     ///2.Play video
     if (strVideoStreamUrl.length > 0) {
         

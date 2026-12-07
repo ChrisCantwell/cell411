@@ -14,8 +14,136 @@
 #import "ConfigConstants.h"
 #import "Constants.h"
 #import "C411ColorHelper.h"
+#import "AppDelegate.h"
 //#import "C411ResetPasswordVC.h"
 #import "UIImage+GIF.h"
+#import <Parse/Parse.h>
+#include <stdlib.h>
+
+static NSInteger const Cell411ServerSettingsButtonTag = 41102;
+
+@interface Cell411ServerSettingsController : UIViewController
+@property (nonatomic, strong) UITextField *addressField;
+@property (nonatomic, strong) UILabel *errorLabel;
+@end
+
+@implementation Cell411ServerSettingsController
+
+- (void)viewDidLoad {
+    [super viewDidLoad];
+    self.title = @"Server settings";
+    self.view.backgroundColor = [UIColor systemBackgroundColor];
+    self.navigationItem.leftBarButtonItem = [[UIBarButtonItem alloc] initWithBarButtonSystemItem:UIBarButtonSystemItemCancel target:self action:@selector(cancelTapped)];
+
+    UIScrollView *scroll = [[UIScrollView alloc] init];
+    scroll.translatesAutoresizingMaskIntoConstraints = NO;
+    [self.view addSubview:scroll];
+    UIStackView *stack = [[UIStackView alloc] init];
+    stack.axis = UILayoutConstraintAxisVertical;
+    stack.spacing = 12;
+    stack.translatesAutoresizingMaskIntoConstraints = NO;
+    [scroll addSubview:stack];
+
+    UILabel *label = [[UILabel alloc] init];
+    label.text = @"HTTPS Parse server address";
+    label.font = [UIFont preferredFontForTextStyle:UIFontTextStyleHeadline];
+    [stack addArrangedSubview:label];
+
+    UITextField *address = [[UITextField alloc] init];
+    address.translatesAutoresizingMaskIntoConstraints = NO;
+    address.borderStyle = UITextBorderStyleRoundedRect;
+    address.autocapitalizationType = UITextAutocapitalizationTypeNone;
+    address.autocorrectionType = UITextAutocorrectionTypeNo;
+    address.keyboardType = UIKeyboardTypeURL;
+    address.clearButtonMode = UITextFieldViewModeWhileEditing;
+    address.text = [Cell411ServerSelection endpoint];
+    address.accessibilityIdentifier = @"server_address";
+    [address.heightAnchor constraintEqualToConstant:44].active = YES;
+    self.addressField = address;
+    [stack addArrangedSubview:address];
+
+    UILabel *errorLabel = [[UILabel alloc] init];
+    errorLabel.textColor = [UIColor systemRedColor];
+    errorLabel.font = [UIFont preferredFontForTextStyle:UIFontTextStyleFootnote];
+    errorLabel.numberOfLines = 0;
+    self.errorLabel = errorLabel;
+    [stack addArrangedSubview:errorLabel];
+
+    UILabel *help = [[UILabel alloc] init];
+    help.text = @"Enter a hostname (uses HTTPS and /parse/) or a full HTTPS Parse URL, including its mount path. The server must support this app’s application ID and public client key.";
+    help.font = [UIFont preferredFontForTextStyle:UIFontTextStyleFootnote];
+    help.textColor = [UIColor secondaryLabelColor];
+    help.numberOfLines = 0;
+    [stack addArrangedSubview:help];
+
+    [stack addArrangedSubview:[self buttonWithTitle:@"Use app.cell411.org" action:@selector(useDefaultTapped)]];
+    [stack addArrangedSubview:[self buttonWithTitle:@"Save server" action:@selector(saveTapped)]];
+    [stack addArrangedSubview:[self buttonWithTitle:@"Cancel" action:@selector(cancelTapped)]];
+
+    UILayoutGuide *guide = self.view.safeAreaLayoutGuide;
+    [NSLayoutConstraint activateConstraints:@[
+        [scroll.leadingAnchor constraintEqualToAnchor:guide.leadingAnchor],
+        [scroll.trailingAnchor constraintEqualToAnchor:guide.trailingAnchor],
+        [scroll.topAnchor constraintEqualToAnchor:guide.topAnchor],
+        [scroll.bottomAnchor constraintEqualToAnchor:guide.bottomAnchor],
+        [stack.leadingAnchor constraintEqualToAnchor:scroll.contentLayoutGuide.leadingAnchor constant:24],
+        [stack.trailingAnchor constraintEqualToAnchor:scroll.contentLayoutGuide.trailingAnchor constant:-24],
+        [stack.topAnchor constraintEqualToAnchor:scroll.contentLayoutGuide.topAnchor constant:24],
+        [stack.bottomAnchor constraintEqualToAnchor:scroll.contentLayoutGuide.bottomAnchor constant:-24],
+        [stack.widthAnchor constraintEqualToAnchor:scroll.frameLayoutGuide.widthAnchor constant:-48]
+    ]];
+}
+
+- (UIButton *)buttonWithTitle:(NSString *)title action:(SEL)action {
+    UIButton *button = [UIButton buttonWithType:UIButtonTypeSystem];
+    [button setTitle:title forState:UIControlStateNormal];
+    button.titleLabel.font = [UIFont preferredFontForTextStyle:UIFontTextStyleBody];
+    button.contentHorizontalAlignment = UIControlContentHorizontalAlignmentCenter;
+    button.backgroundColor = [UIColor secondarySystemBackgroundColor];
+    button.layer.cornerRadius = 8;
+    [button.heightAnchor constraintEqualToConstant:44].active = YES;
+    [button addTarget:self action:action forControlEvents:UIControlEventTouchUpInside];
+    return button;
+}
+
+- (void)useDefaultTapped {
+    self.addressField.text = [Cell411ServerSelection defaultEndpoint];
+    self.errorLabel.text = nil;
+}
+
+- (void)cancelTapped {
+    [self dismissViewControllerAnimated:YES completion:nil];
+}
+
+- (void)saveTapped {
+    NSError *error = nil;
+    NSString *normalized = [Cell411ServerSelection normalize:self.addressField.text error:&error];
+    if (!normalized) {
+        self.errorLabel.text = error.localizedDescription;
+        return;
+    }
+    self.errorLabel.text = nil;
+    if ([normalized isEqualToString:[Cell411ServerSelection endpoint]]) {
+        [self dismissViewControllerAnimated:YES completion:nil];
+        return;
+    }
+    NSString *message = [NSString stringWithFormat:@"New server: %@\n\nChanging servers removes local accounts, sessions, cached data, downloaded app files, and preferences (including consent). Server-side accounts are not deleted. Cell411 will close. Reopen it to log in to the selected server.", normalized];
+    UIAlertController *alert = [UIAlertController alertControllerWithTitle:@"Change server and sign out?" message:message preferredStyle:UIAlertControllerStyleAlert];
+    [alert addAction:[UIAlertAction actionWithTitle:@"Cancel" style:UIAlertActionStyleCancel handler:nil]];
+    [alert addAction:[UIAlertAction actionWithTitle:@"Change server and close app" style:UIAlertActionStyleDestructive handler:^(UIAlertAction *action) {
+        NSError *saveError = nil;
+        if (![Cell411ServerSelection selectEndpoint:normalized error:&saveError]) {
+            self.errorLabel.text = saveError.localizedDescription ?: @"Could not save the server. Your current server has not changed.";
+            return;
+        }
+        [PFUser logOut];
+        exit(0);
+    }]];
+    [self presentViewController:alert animated:YES completion:nil];
+}
+
+@end
+
 
 #define kGalleryImage       @"galleryImage"
 #define kGalleryGIFImage    @"galleryGIFImage"
@@ -159,7 +287,36 @@
 
 -(void)configureViews
 {
+    [self installServerSettingsButton];
     [self applyColors];
+}
+
+-(void)installServerSettingsButton
+{
+    if ([self.view viewWithTag:Cell411ServerSettingsButtonTag]) {
+        return;
+    }
+    UIView *bar = self.btnSignIn.superview;
+    for (NSLayoutConstraint *constraint in bar.constraints) {
+        if (constraint.firstItem == self.btnSignIn && constraint.firstAttribute == NSLayoutAttributeCenterY) {
+            constraint.constant = -46;
+        }
+    }
+    UIButton *serverButton = [UIButton buttonWithType:UIButtonTypeSystem];
+    serverButton.tag = Cell411ServerSettingsButtonTag;
+    serverButton.translatesAutoresizingMaskIntoConstraints = NO;
+    serverButton.accessibilityIdentifier = @"server_settings_button";
+    [serverButton setTitle:@"Server settings" forState:UIControlStateNormal];
+    serverButton.titleLabel.font = [UIFont systemFontOfSize:17 weight:UIFontWeightSemibold];
+    serverButton.backgroundColor = [UIColor whiteColor];
+    [serverButton addTarget:self action:@selector(serverSettingsTapped:) forControlEvents:UIControlEventTouchUpInside];
+    [bar addSubview:serverButton];
+    [NSLayoutConstraint activateConstraints:@[
+        [serverButton.leadingAnchor constraintEqualToAnchor:self.btnSignIn.leadingAnchor],
+        [serverButton.trailingAnchor constraintEqualToAnchor:self.btnSignUp.trailingAnchor],
+        [serverButton.topAnchor constraintEqualToAnchor:self.btnSignIn.bottomAnchor constant:8],
+        [serverButton.heightAnchor constraintEqualToConstant:40]
+    ]];
 }
 
 -(void)applyColors {
@@ -172,6 +329,8 @@
     UIColor *themeColor = [C411ColorHelper sharedInstance].themeColor;
     [self.btnSignIn setTitleColor:themeColor forState:UIControlStateNormal];
     [self.btnSignUp setTitleColor:themeColor forState:UIControlStateNormal];
+    UIButton *serverButton = (UIButton *)[self.view viewWithTag:Cell411ServerSettingsButtonTag];
+    [serverButton setTitleColor:themeColor forState:UIControlStateNormal];
     
     
     ///Set navigation bar color as primary color
@@ -282,6 +441,13 @@
     C411SignUpVC *signUpVC = [self.storyboard instantiateViewControllerWithIdentifier:@"C411SignUpVC"];
     [self.navigationController pushViewController:signUpVC animated:YES];
 
+}
+
+- (void)serverSettingsTapped:(UIButton *)sender {
+    Cell411ServerSettingsController *settings = [[Cell411ServerSettingsController alloc] init];
+    UINavigationController *navigation = [[UINavigationController alloc] initWithRootViewController:settings];
+    navigation.modalPresentationStyle = UIModalPresentationFullScreen;
+    [self presentViewController:navigation animated:YES completion:nil];
 }
 
 //****************************************************

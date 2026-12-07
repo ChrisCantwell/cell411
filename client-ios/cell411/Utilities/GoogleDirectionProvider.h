@@ -7,7 +7,8 @@
 //
 
 #import <Foundation/Foundation.h>
-#import <GoogleMaps/GoogleMaps.h>
+#import "GoogleMapsCompat.h"
+
 @import MapKit;
 
 typedef enum

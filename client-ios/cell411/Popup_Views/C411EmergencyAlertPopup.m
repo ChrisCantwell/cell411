@@ -7,7 +7,7 @@
 //
 
 #import "C411EmergencyAlertPopup.h"
-#import <GoogleMaps/GoogleMaps.h>
+#import "GoogleMapsCompat.h"
 #import "C411StaticHelper.h"
 #import "Constants.h"
 #import "ConfigConstants.h"
@@ -15,7 +15,7 @@
 #import "DateHelper.h"
 //#import "ServerUtility.h"
 #import "C411LocationManager.h"
-#import <OpenInGoogleMaps/OpenInGoogleMapsController.h>
+#import "OpenInGoogleMapsCompat.h"
 #import "AppDelegate.h"
 #import "GoogleDirectionProvider.h"
 #import "C411SendAlertPopupVC.h"

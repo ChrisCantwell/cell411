@@ -16,3 +16,7 @@ profile
 *.moved-aside
 DerivedData
 .idea/
+
+# Downloaded Firebase client config. Keep the example plist; do not commit the real one.
+cell411/Google_Service_Info_Plist/Cell 411/GoogleService-Info.plist
+cell411/Google_Service_Info_Plist/Cell_411/GoogleService-Info.plist

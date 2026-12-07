@@ -7,7 +7,7 @@
 //
 
 #import <Foundation/Foundation.h>
-#import <GoogleMaps/GoogleMaps.h>
+#import "GoogleMapsCompat.h"
 #import <Parse/Parse.h>
 #import "C411Enums.h"
 #import "ConfigConstants.h"
@@ -196,6 +196,8 @@ typedef enum{
 +(NSComparisonResult)compareVersionString:(NSString *)strVersion1 withString:(NSString *)strVersion2;
 +(void)removeOnScreenKeyboard;
 +(NSString *)getNumericStringFromString:(NSString *)strAlphaNumeric;
+/// First http(s) URL in text, or nil. Used so an alert note can carry a watch link.
++(NSString *)firstHTTPURLInString:(NSString *)text;
 +(NSDictionary *)splitPhoneNumberAndCountryCodeFromNumber:(NSString *)strContactNumber;
 +(BOOL)isPhoneNumberHasCountryCode:(NSString *)strContactNumber;
 #if (APP_IER || APP_RO112)

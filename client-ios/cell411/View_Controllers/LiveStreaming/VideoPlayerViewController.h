@@ -23,6 +23,8 @@
 @property (nonatomic, strong) NSString *strStreamName;
 @property (nonatomic, strong) NSDictionary *dictAlertParams;
 @property (nonatomic, assign) id<VideoPlayerViewControllerDelegate> delegate;
+/// Public watch page from the on-device streaming setup. Never a stream key.
+@property (nonatomic, copy, readonly) NSString *watchURL;
 
 @end
 

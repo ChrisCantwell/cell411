@@ -3,7 +3,7 @@
 	archiveVersion = 1;
 	classes = {
 	};
-	objectVersion = 46;
+	objectVersion = 54;
 	objects = {
 
 /* Begin PBXBuildFile section */
@@ -14,10 +14,6 @@
 		260340BE1F1E317800019F42 /* UIColor+ColorAddOns.m in Sources */ = {isa = PBXBuildFile; fileRef = 260340BD1F1E317700019F42 /* UIColor+ColorAddOns.m */; };
 		260340BF1F1E317800019F42 /* UIColor+ColorAddOns.m in Sources */ = {isa = PBXBuildFile; fileRef = 260340BD1F1E317700019F42 /* UIColor+ColorAddOns.m */; };
 		260340C01F1E317800019F42 /* UIColor+ColorAddOns.m in Sources */ = {isa = PBXBuildFile; fileRef = 260340BD1F1E317700019F42 /* UIColor+ColorAddOns.m */; };
-		2605B2361F46FAFC00382FA9 /* WowzaGoCoderSDK.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 26812BAE1F45616900D4ADB9 /* WowzaGoCoderSDK.framework */; };
-		2605B2371F46FAFC00382FA9 /* WowzaGoCoderSDK.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 26812BAE1F45616900D4ADB9 /* WowzaGoCoderSDK.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
-		2605B2381F46FB1100382FA9 /* WowzaGoCoderSDK.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 26812BAE1F45616900D4ADB9 /* WowzaGoCoderSDK.framework */; };
-		2605B2391F46FB1100382FA9 /* WowzaGoCoderSDK.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 26812BAE1F45616900D4ADB9 /* WowzaGoCoderSDK.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		261042BE1EF53223004822DB /* GTA_LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 261042C01EF53223004822DB /* GTA_LaunchScreen.storyboard */; };
 		261042D31EF559CE004822DB /* C411AddPhoneVC.m in Sources */ = {isa = PBXBuildFile; fileRef = 261042D21EF559CE004822DB /* C411AddPhoneVC.m */; };
 		261042D41EF559CE004822DB /* C411AddPhoneVC.m in Sources */ = {isa = PBXBuildFile; fileRef = 261042D21EF559CE004822DB /* C411AddPhoneVC.m */; };
@@ -72,10 +68,7 @@
 		2621D89D1FD5475F00D28116 /* C411ChatHelper.m in Sources */ = {isa = PBXBuildFile; fileRef = 26E64E041E7C057D00B6DD96 /* C411ChatHelper.m */; };
 		2621D89E1FD5475F00D28116 /* C411NonAppUsersSelectionVC.m in Sources */ = {isa = PBXBuildFile; fileRef = 26D493101F583076003CE7FF /* C411NonAppUsersSelectionVC.m */; };
 		2621D89F1FD5475F00D28116 /* C411PanicAlertRecipientCellsSelectionVC.m in Sources */ = {isa = PBXBuildFile; fileRef = 26EFB2CD1D75944B00E236E4 /* C411PanicAlertRecipientCellsSelectionVC.m */; };
-		2621D8A01FD5475F00D28116 /* SettingsViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = 5241673A1D09A763004932DF /* SettingsViewController.m */; };
 		2621D8A11FD5475F00D28116 /* C411AddFriendCell.m in Sources */ = {isa = PBXBuildFile; fileRef = 268F7ECB1F0A74F400A35388 /* C411AddFriendCell.m */; };
-		2621D8A21FD5475F00D28116 /* CustomFrameSizeViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = 524167351D09A763004932DF /* CustomFrameSizeViewController.m */; };
-		2621D8A31FD5475F00D28116 /* SettingsViewModel.m in Sources */ = {isa = PBXBuildFile; fileRef = 5241673C1D09A763004932DF /* SettingsViewModel.m */; };
 		2621D8A41FD5475F00D28116 /* C411PublicCellMemberCell.m in Sources */ = {isa = PBXBuildFile; fileRef = 526FF2161D0061600091A5B8 /* C411PublicCellMemberCell.m */; };
 		2621D8A51FD5475F00D28116 /* RFGravatarImageView.m in Sources */ = {isa = PBXBuildFile; fileRef = 524E57871CCF7045000C292B /* RFGravatarImageView.m */; };
 		2621D8A61FD5475F00D28116 /* C411MyPublicCell.m in Sources */ = {isa = PBXBuildFile; fileRef = 52CFB9AA1CF89B4C006F02B7 /* C411MyPublicCell.m */; };
@@ -104,7 +97,6 @@
 		2621D8C01FD5475F00D28116 /* C411SplitVC.m in Sources */ = {isa = PBXBuildFile; fileRef = 52A6A50A1CCA2133008014A0 /* C411SplitVC.m */; };
 		2621D8C11FD5475F00D28116 /* C411ViewPhotoVC.m in Sources */ = {isa = PBXBuildFile; fileRef = 521DF93F1D04362600791C64 /* C411ViewPhotoVC.m */; };
 		2621D8C21FD5475F00D28116 /* UIImage+AlphaAdditions.m in Sources */ = {isa = PBXBuildFile; fileRef = 52EF98201D0869C500CDFDA8 /* UIImage+AlphaAdditions.m */; };
-		2621D8C31FD5475F00D28116 /* SettingsTextFieldCell.m in Sources */ = {isa = PBXBuildFile; fileRef = 524167381D09A763004932DF /* SettingsTextFieldCell.m */; };
 		2621D8C41FD5475F00D28116 /* C411AlertGroupSelectionCell.m in Sources */ = {isa = PBXBuildFile; fileRef = 52EF982C1D086E1900CDFDA8 /* C411AlertGroupSelectionCell.m */; };
 		2621D8C51FD5475F00D28116 /* C411KnowYourRightsVC.m in Sources */ = {isa = PBXBuildFile; fileRef = 52AFD71F1CD1DBBB00CD00A1 /* C411KnowYourRightsVC.m */; };
 		2621D8C71FD5475F00D28116 /* C411VideoSettingsVC.m in Sources */ = {isa = PBXBuildFile; fileRef = 26DAB2781D48C4F700B25CF1 /* C411VideoSettingsVC.m */; };
@@ -127,7 +119,6 @@
 		2621D8DA1FD5475F00D28116 /* C411PublicCellBasicDetailCell.m in Sources */ = {isa = PBXBuildFile; fileRef = 526FF2131D0061350091A5B8 /* C411PublicCellBasicDetailCell.m */; };
 		2621D8DB1FD5475F00D28116 /* Downloader.m in Sources */ = {isa = PBXBuildFile; fileRef = 26D2EBC01D0D4FD300C7097B /* Downloader.m */; };
 		2621D8DC1FD5475F00D28116 /* C411SearchFriendsVC.m in Sources */ = {isa = PBXBuildFile; fileRef = 529DCDE71CD391DA00E7F9DB /* C411SearchFriendsVC.m */; };
-		2621D8DE1FD5475F00D28116 /* MP4Writer.m in Sources */ = {isa = PBXBuildFile; fileRef = 524167321D09A763004932DF /* MP4Writer.m */; };
 		2621D8DF1FD5475F00D28116 /* C411ChatEntityMyPublicCell.m in Sources */ = {isa = PBXBuildFile; fileRef = 26D70A2B1E97B9F700A1CB14 /* C411ChatEntityMyPublicCell.m */; };
 		2621D8E01FD5475F00D28116 /* VideoPlayerViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = 5241673E1D09A763004932DF /* VideoPlayerViewController.m */; };
 		2621D8E11FD5475F00D28116 /* C411RideReviewsVC.m in Sources */ = {isa = PBXBuildFile; fileRef = 26C89ABC1DCB866F006DFD53 /* C411RideReviewsVC.m */; };
@@ -182,20 +173,16 @@
 		2621D9161FD5475F00D28116 /* UIKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 52CBC7761CC652A8005BBBF4 /* UIKit.framework */; };
 		2621D9181FD5475F00D28116 /* SystemConfiguration.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 52CBC7741CC6528F005BBBF4 /* SystemConfiguration.framework */; };
 		2621D9191FD5475F00D28116 /* StoreKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 52CBC7721CC65283005BBBF4 /* StoreKit.framework */; };
-		2621D91A1FD5475F00D28116 /* PSLocation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 26D3309B1E72C6FD00B1EBA7 /* PSLocation.framework */; };
 		2621D91B1FD5475F00D28116 /* Social.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 52CBC7701CC6527A005BBBF4 /* Social.framework */; };
 		2621D91C1FD5475F00D28116 /* Security.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 52CBC76E1CC65265005BBBF4 /* Security.framework */; };
 		2621D91D1FD5475F00D28116 /* QuartzCore.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 52CBC76C1CC6525B005BBBF4 /* QuartzCore.framework */; };
 		2621D91E1FD5475F00D28116 /* libz.1.dylib in Frameworks */ = {isa = PBXBuildFile; fileRef = 52CBC7671CC651D6005BBBF4 /* libz.1.dylib */; };
 		2621D91F1FD5475F00D28116 /* libsqlite3.dylib in Frameworks */ = {isa = PBXBuildFile; fileRef = 52CBC7651CC651D6005BBBF4 /* libsqlite3.dylib */; };
 		2621D9201FD5475F00D28116 /* libstdc++.6.0.9.dylib in Frameworks */ = {isa = PBXBuildFile; fileRef = 52CBC7661CC651D6005BBBF4 /* libstdc++.6.0.9.dylib */; };
-		2621D9211FD5475F00D28116 /* WowzaGoCoderSDK.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 26812BAE1F45616900D4ADB9 /* WowzaGoCoderSDK.framework */; };
 		2621D9221FD5475F00D28116 /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 52CBC7631CC6507E005BBBF4 /* Foundation.framework */; };
-		2621D9231FD5475F00D28116 /* PSLocation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 26D3309B1E72C6FD00B1EBA7 /* PSLocation.framework */; };
 		2621D9251FD5475F00D28116 /* CoreLocation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 52CBC7611CC65074005BBBF4 /* CoreLocation.framework */; };
 		2621D9261FD5475F00D28116 /* CFNetwork.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 52CBC75D1CC65059005BBBF4 /* CFNetwork.framework */; };
 		2621D9281FD5475F00D28116 /* AudioToolbox.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 52CBC75B1CC65051005BBBF4 /* AudioToolbox.framework */; };
-		2621D9291FD5475F00D28116 /* WowzaGoCoderSDK.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 26812BAE1F45616900D4ADB9 /* WowzaGoCoderSDK.framework */; };
 		2621D92A1FD5475F00D28116 /* AdSupport.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 52CBC7591CC65041005BBBF4 /* AdSupport.framework */; };
 		2621D92B1FD5475F00D28116 /* Accounts.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 52CBC7571CC65039005BBBF4 /* Accounts.framework */; };
 		2621D92C1FD5475F00D28116 /* OpenGLES.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 52CBC7551CC65023005BBBF4 /* OpenGLES.framework */; };
@@ -266,11 +253,8 @@
 		2621D9771FD5475F00D28116 /* slice_panic_button@3x.png in Resources */ = {isa = PBXBuildFile; fileRef = 26C2FEE21E117AF900643C7F /* slice_panic_button@3x.png */; };
 		2621D9781FD5475F00D28116 /* slice_photo_wider.png in Resources */ = {isa = PBXBuildFile; fileRef = 26C2FEE81E117B0200643C7F /* slice_photo_wider.png */; };
 		2621D9791FD5475F00D28116 /* slice_photo@2x.png in Resources */ = {isa = PBXBuildFile; fileRef = 26C2FF001E117B2600643C7F /* slice_photo@2x.png */; };
-		2621D97A1FD5475F00D28116 /* GoCoderSettings.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 524167361D09A763004932DF /* GoCoderSettings.storyboard */; };
 		2621D97B1FD5475F00D28116 /* ic_map_marker@3x.png in Resources */ = {isa = PBXBuildFile; fileRef = 26CFF2771E3630EE00F70634 /* ic_map_marker@3x.png */; };
 		2621D97C1FD5475F00D28116 /* C411MuteChatRoomPopup.xib in Resources */ = {isa = PBXBuildFile; fileRef = 26903B531E71CFFD00D904CF /* C411MuteChatRoomPopup.xib */; };
-		2621D97F1FD5475F00D28116 /* WowzaGoCoderSDK.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 26812BAE1F45616900D4ADB9 /* WowzaGoCoderSDK.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
-		2621D9801FD5475F00D28116 /* PSLocation.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 26D3309B1E72C6FD00B1EBA7 /* PSLocation.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		2621D9901FD5514700D28116 /* RO112_Media.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 2621D98F1FD5514700D28116 /* RO112_Media.xcassets */; };
 		26256D9E2053E26F00B57A02 /* slice_pre_authorisation.png in Resources */ = {isa = PBXBuildFile; fileRef = 26256D9B2053E26F00B57A02 /* slice_pre_authorisation.png */; };
 		26256D9F2053E26F00B57A02 /* slice_pre_authorisation.png in Resources */ = {isa = PBXBuildFile; fileRef = 26256D9B2053E26F00B57A02 /* slice_pre_authorisation.png */; };
@@ -323,9 +307,6 @@
 		2642C5E01EEEC06C0035A4D2 /* C411FriendRequestsVC.m in Sources */ = {isa = PBXBuildFile; fileRef = 529DCDE41CD391C200E7F9DB /* C411FriendRequestsVC.m */; };
 		2642C5E11EEEC06C0035A4D2 /* C411ChatHelper.m in Sources */ = {isa = PBXBuildFile; fileRef = 26E64E041E7C057D00B6DD96 /* C411ChatHelper.m */; };
 		2642C5E21EEEC06C0035A4D2 /* C411PanicAlertRecipientCellsSelectionVC.m in Sources */ = {isa = PBXBuildFile; fileRef = 26EFB2CD1D75944B00E236E4 /* C411PanicAlertRecipientCellsSelectionVC.m */; };
-		2642C5E31EEEC06C0035A4D2 /* SettingsViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = 5241673A1D09A763004932DF /* SettingsViewController.m */; };
-		2642C5E41EEEC06C0035A4D2 /* CustomFrameSizeViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = 524167351D09A763004932DF /* CustomFrameSizeViewController.m */; };
-		2642C5E51EEEC06C0035A4D2 /* SettingsViewModel.m in Sources */ = {isa = PBXBuildFile; fileRef = 5241673C1D09A763004932DF /* SettingsViewModel.m */; };
 		2642C5E61EEEC06C0035A4D2 /* C411PublicCellMemberCell.m in Sources */ = {isa = PBXBuildFile; fileRef = 526FF2161D0061600091A5B8 /* C411PublicCellMemberCell.m */; };
 		2642C5E71EEEC06C0035A4D2 /* RFGravatarImageView.m in Sources */ = {isa = PBXBuildFile; fileRef = 524E57871CCF7045000C292B /* RFGravatarImageView.m */; };
 		2642C5E81EEEC06C0035A4D2 /* C411MyPublicCell.m in Sources */ = {isa = PBXBuildFile; fileRef = 52CFB9AA1CF89B4C006F02B7 /* C411MyPublicCell.m */; };
@@ -352,7 +333,6 @@
 		2642C6011EEEC06C0035A4D2 /* C411SplitVC.m in Sources */ = {isa = PBXBuildFile; fileRef = 52A6A50A1CCA2133008014A0 /* C411SplitVC.m */; };
 		2642C6021EEEC06C0035A4D2 /* C411ViewPhotoVC.m in Sources */ = {isa = PBXBuildFile; fileRef = 521DF93F1D04362600791C64 /* C411ViewPhotoVC.m */; };
 		2642C6031EEEC06C0035A4D2 /* UIImage+AlphaAdditions.m in Sources */ = {isa = PBXBuildFile; fileRef = 52EF98201D0869C500CDFDA8 /* UIImage+AlphaAdditions.m */; };
-		2642C6041EEEC06C0035A4D2 /* SettingsTextFieldCell.m in Sources */ = {isa = PBXBuildFile; fileRef = 524167381D09A763004932DF /* SettingsTextFieldCell.m */; };
 		2642C6051EEEC06C0035A4D2 /* C411AlertGroupSelectionCell.m in Sources */ = {isa = PBXBuildFile; fileRef = 52EF982C1D086E1900CDFDA8 /* C411AlertGroupSelectionCell.m */; };
 		2642C6061EEEC06C0035A4D2 /* C411KnowYourRightsVC.m in Sources */ = {isa = PBXBuildFile; fileRef = 52AFD71F1CD1DBBB00CD00A1 /* C411KnowYourRightsVC.m */; };
 		2642C6081EEEC06C0035A4D2 /* C411VideoSettingsVC.m in Sources */ = {isa = PBXBuildFile; fileRef = 26DAB2781D48C4F700B25CF1 /* C411VideoSettingsVC.m */; };
@@ -374,7 +354,6 @@
 		2642C61A1EEEC06C0035A4D2 /* C411PublicCellBasicDetailCell.m in Sources */ = {isa = PBXBuildFile; fileRef = 526FF2131D0061350091A5B8 /* C411PublicCellBasicDetailCell.m */; };
 		2642C61B1EEEC06C0035A4D2 /* Downloader.m in Sources */ = {isa = PBXBuildFile; fileRef = 26D2EBC01D0D4FD300C7097B /* Downloader.m */; };
 		2642C61C1EEEC06C0035A4D2 /* C411SearchFriendsVC.m in Sources */ = {isa = PBXBuildFile; fileRef = 529DCDE71CD391DA00E7F9DB /* C411SearchFriendsVC.m */; };
-		2642C61E1EEEC06C0035A4D2 /* MP4Writer.m in Sources */ = {isa = PBXBuildFile; fileRef = 524167321D09A763004932DF /* MP4Writer.m */; };
 		2642C61F1EEEC06C0035A4D2 /* C411ChatEntityMyPublicCell.m in Sources */ = {isa = PBXBuildFile; fileRef = 26D70A2B1E97B9F700A1CB14 /* C411ChatEntityMyPublicCell.m */; };
 		2642C6201EEEC06C0035A4D2 /* VideoPlayerViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = 5241673E1D09A763004932DF /* VideoPlayerViewController.m */; };
 		2642C6211EEEC06C0035A4D2 /* C411RideReviewsVC.m in Sources */ = {isa = PBXBuildFile; fileRef = 26C89ABC1DCB866F006DFD53 /* C411RideReviewsVC.m */; };
@@ -427,7 +406,6 @@
 		2642C6541EEEC06C0035A4D2 /* UIKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 52CBC7761CC652A8005BBBF4 /* UIKit.framework */; };
 		2642C6561EEEC06C0035A4D2 /* SystemConfiguration.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 52CBC7741CC6528F005BBBF4 /* SystemConfiguration.framework */; };
 		2642C6571EEEC06C0035A4D2 /* StoreKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 52CBC7721CC65283005BBBF4 /* StoreKit.framework */; };
-		2642C6581EEEC06C0035A4D2 /* PSLocation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 26D3309B1E72C6FD00B1EBA7 /* PSLocation.framework */; };
 		2642C6591EEEC06C0035A4D2 /* Social.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 52CBC7701CC6527A005BBBF4 /* Social.framework */; };
 		2642C65A1EEEC06C0035A4D2 /* Security.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 52CBC76E1CC65265005BBBF4 /* Security.framework */; };
 		2642C65B1EEEC06C0035A4D2 /* QuartzCore.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 52CBC76C1CC6525B005BBBF4 /* QuartzCore.framework */; };
@@ -506,10 +484,8 @@
 		2642C6B51EEEC06C0035A4D2 /* slice_panic_button@3x.png in Resources */ = {isa = PBXBuildFile; fileRef = 26C2FEE21E117AF900643C7F /* slice_panic_button@3x.png */; };
 		2642C6B61EEEC06C0035A4D2 /* slice_photo_wider.png in Resources */ = {isa = PBXBuildFile; fileRef = 26C2FEE81E117B0200643C7F /* slice_photo_wider.png */; };
 		2642C6B71EEEC06C0035A4D2 /* slice_photo@2x.png in Resources */ = {isa = PBXBuildFile; fileRef = 26C2FF001E117B2600643C7F /* slice_photo@2x.png */; };
-		2642C6B81EEEC06C0035A4D2 /* GoCoderSettings.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 524167361D09A763004932DF /* GoCoderSettings.storyboard */; };
 		2642C6B91EEEC06C0035A4D2 /* ic_map_marker@3x.png in Resources */ = {isa = PBXBuildFile; fileRef = 26CFF2771E3630EE00F70634 /* ic_map_marker@3x.png */; };
 		2642C6BA1EEEC06C0035A4D2 /* C411MuteChatRoomPopup.xib in Resources */ = {isa = PBXBuildFile; fileRef = 26903B531E71CFFD00D904CF /* C411MuteChatRoomPopup.xib */; };
-		2642C6BD1EEEC06C0035A4D2 /* PSLocation.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 26D3309B1E72C6FD00B1EBA7 /* PSLocation.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		2642C6CD1EEECE810035A4D2 /* C411ChatRoomSettings.m in Sources */ = {isa = PBXBuildFile; fileRef = 263214BE1E6EC7EC00C972CC /* C411ChatRoomSettings.m */; };
 		2642C6CE1EEECE810035A4D2 /* NotificationService.m in Sources */ = {isa = PBXBuildFile; fileRef = 26D330A91E73E57000B1EBA7 /* NotificationService.m */; };
 		2642C6CF1EEECE810035A4D2 /* C411ChatRoom.m in Sources */ = {isa = PBXBuildFile; fileRef = 263214BA1E6EC7C700C972CC /* C411ChatRoom.m */; };
@@ -528,9 +504,6 @@
 		26449EE11D7065EE002EC4F5 /* UITableView+RemoveTopPadding.m in Sources */ = {isa = PBXBuildFile; fileRef = 528A72D81CCBF9EB001C9C8E /* UITableView+RemoveTopPadding.m */; };
 		26449EE21D7065EE002EC4F5 /* C411VideoStreamPopupVC.m in Sources */ = {isa = PBXBuildFile; fileRef = 524167281D098455004932DF /* C411VideoStreamPopupVC.m */; };
 		26449EE31D7065EE002EC4F5 /* C411FriendRequestsVC.m in Sources */ = {isa = PBXBuildFile; fileRef = 529DCDE41CD391C200E7F9DB /* C411FriendRequestsVC.m */; };
-		26449EE41D7065EE002EC4F5 /* SettingsViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = 5241673A1D09A763004932DF /* SettingsViewController.m */; };
-		26449EE51D7065EE002EC4F5 /* CustomFrameSizeViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = 524167351D09A763004932DF /* CustomFrameSizeViewController.m */; };
-		26449EE61D7065EE002EC4F5 /* SettingsViewModel.m in Sources */ = {isa = PBXBuildFile; fileRef = 5241673C1D09A763004932DF /* SettingsViewModel.m */; };
 		26449EE71D7065EE002EC4F5 /* C411PublicCellMemberCell.m in Sources */ = {isa = PBXBuildFile; fileRef = 526FF2161D0061600091A5B8 /* C411PublicCellMemberCell.m */; };
 		26449EE81D7065EE002EC4F5 /* RFGravatarImageView.m in Sources */ = {isa = PBXBuildFile; fileRef = 524E57871CCF7045000C292B /* RFGravatarImageView.m */; };
 		26449EE91D7065EE002EC4F5 /* C411MyPublicCell.m in Sources */ = {isa = PBXBuildFile; fileRef = 52CFB9AA1CF89B4C006F02B7 /* C411MyPublicCell.m */; };
@@ -546,7 +519,6 @@
 		26449EF51D7065EE002EC4F5 /* C411SplitVC.m in Sources */ = {isa = PBXBuildFile; fileRef = 52A6A50A1CCA2133008014A0 /* C411SplitVC.m */; };
 		26449EF61D7065EE002EC4F5 /* C411ViewPhotoVC.m in Sources */ = {isa = PBXBuildFile; fileRef = 521DF93F1D04362600791C64 /* C411ViewPhotoVC.m */; };
 		26449EF71D7065EE002EC4F5 /* UIImage+AlphaAdditions.m in Sources */ = {isa = PBXBuildFile; fileRef = 52EF98201D0869C500CDFDA8 /* UIImage+AlphaAdditions.m */; };
-		26449EF81D7065EE002EC4F5 /* SettingsTextFieldCell.m in Sources */ = {isa = PBXBuildFile; fileRef = 524167381D09A763004932DF /* SettingsTextFieldCell.m */; };
 		26449EF91D7065EE002EC4F5 /* C411AlertGroupSelectionCell.m in Sources */ = {isa = PBXBuildFile; fileRef = 52EF982C1D086E1900CDFDA8 /* C411AlertGroupSelectionCell.m */; };
 		26449EFA1D7065EE002EC4F5 /* C411KnowYourRightsVC.m in Sources */ = {isa = PBXBuildFile; fileRef = 52AFD71F1CD1DBBB00CD00A1 /* C411KnowYourRightsVC.m */; };
 		26449EFB1D7065EE002EC4F5 /* C411VideoSettingsVC.m in Sources */ = {isa = PBXBuildFile; fileRef = 26DAB2781D48C4F700B25CF1 /* C411VideoSettingsVC.m */; };
@@ -563,7 +535,6 @@
 		26449F071D7065EE002EC4F5 /* C411PublicCellBasicDetailCell.m in Sources */ = {isa = PBXBuildFile; fileRef = 526FF2131D0061350091A5B8 /* C411PublicCellBasicDetailCell.m */; };
 		26449F081D7065EE002EC4F5 /* Downloader.m in Sources */ = {isa = PBXBuildFile; fileRef = 26D2EBC01D0D4FD300C7097B /* Downloader.m */; };
 		26449F091D7065EE002EC4F5 /* C411SearchFriendsVC.m in Sources */ = {isa = PBXBuildFile; fileRef = 529DCDE71CD391DA00E7F9DB /* C411SearchFriendsVC.m */; };
-		26449F0A1D7065EE002EC4F5 /* MP4Writer.m in Sources */ = {isa = PBXBuildFile; fileRef = 524167321D09A763004932DF /* MP4Writer.m */; };
 		26449F0B1D7065EE002EC4F5 /* VideoPlayerViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = 5241673E1D09A763004932DF /* VideoPlayerViewController.m */; };
 		26449F0C1D7065EE002EC4F5 /* C411MyPrivateCell.m in Sources */ = {isa = PBXBuildFile; fileRef = 52A452E01CF878A700FE4D99 /* C411MyPrivateCell.m */; };
 		26449F0D1D7065EE002EC4F5 /* C411FriendCell.m in Sources */ = {isa = PBXBuildFile; fileRef = 26BD8B851CE74A6700511163 /* C411FriendCell.m */; };
@@ -619,7 +590,6 @@
 		26449F481D7065EE002EC4F5 /* MapKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 52CBC74B1CC64FCB005BBBF4 /* MapKit.framework */; };
 		26449F541D7065EE002EC4F5 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 521A8E7D1CC51D99000211AF /* Assets.xcassets */; };
 		26449F561D7065EE002EC4F5 /* Main.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 52199F9D1CC0DAFC00DC2DA3 /* Main.storyboard */; };
-		26449F581D7065EE002EC4F5 /* GoCoderSettings.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 524167361D09A763004932DF /* GoCoderSettings.storyboard */; };
 		26449F681D706742002EC4F5 /* iER_LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 26449F661D706742002EC4F5 /* iER_LaunchScreen.storyboard */; };
 		26449F6A1D7067DA002EC4F5 /* Cell411_Media.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 26449F691D7067DA002EC4F5 /* Cell411_Media.xcassets */; };
 		26449F6C1D7067FA002EC4F5 /* iER_Media.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 26449F6B1D7067FA002EC4F5 /* iER_Media.xcassets */; };
@@ -725,11 +695,6 @@
 		2681093D1F681F5900BB731F /* C411NAUMemberCell.m in Sources */ = {isa = PBXBuildFile; fileRef = 2681093C1F681F5800BB731F /* C411NAUMemberCell.m */; };
 		2681093E1F681F5900BB731F /* C411NAUMemberCell.m in Sources */ = {isa = PBXBuildFile; fileRef = 2681093C1F681F5800BB731F /* C411NAUMemberCell.m */; };
 		2681093F1F681F5900BB731F /* C411NAUMemberCell.m in Sources */ = {isa = PBXBuildFile; fileRef = 2681093C1F681F5800BB731F /* C411NAUMemberCell.m */; };
-		26812BAF1F45616900D4ADB9 /* WowzaGoCoderSDK.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 26812BAE1F45616900D4ADB9 /* WowzaGoCoderSDK.framework */; };
-		26812BB01F45616900D4ADB9 /* WowzaGoCoderSDK.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 26812BAE1F45616900D4ADB9 /* WowzaGoCoderSDK.framework */; };
-		26812BB11F45616900D4ADB9 /* WowzaGoCoderSDK.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 26812BAE1F45616900D4ADB9 /* WowzaGoCoderSDK.framework */; };
-		26812BB21F4561FC00D4ADB9 /* WowzaGoCoderSDK.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 26812BAE1F45616900D4ADB9 /* WowzaGoCoderSDK.framework */; };
-		26812BB31F4561FC00D4ADB9 /* WowzaGoCoderSDK.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 26812BAE1F45616900D4ADB9 /* WowzaGoCoderSDK.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		268174272089F9120092506B /* C411CellsSelectionPopup.m in Sources */ = {isa = PBXBuildFile; fileRef = 268174262089F9120092506B /* C411CellsSelectionPopup.m */; };
 		268174282089F9130092506B /* C411CellsSelectionPopup.m in Sources */ = {isa = PBXBuildFile; fileRef = 268174262089F9120092506B /* C411CellsSelectionPopup.m */; };
 		268174292089F9130092506B /* C411CellsSelectionPopup.m in Sources */ = {isa = PBXBuildFile; fileRef = 268174262089F9120092506B /* C411CellsSelectionPopup.m */; };
@@ -923,12 +888,6 @@
 		26D005721DA29BBD00C2DBE5 /* C411RideResponseCell.m in Sources */ = {isa = PBXBuildFile; fileRef = 26D005701DA29BBD00C2DBE5 /* C411RideResponseCell.m */; };
 		26D29C781D70578A0071D0BA /* MAAlertPresenter.m in Sources */ = {isa = PBXBuildFile; fileRef = 26D29C771D70578A0071D0BA /* MAAlertPresenter.m */; };
 		26D2EBC11D0D4FD300C7097B /* Downloader.m in Sources */ = {isa = PBXBuildFile; fileRef = 26D2EBC01D0D4FD300C7097B /* Downloader.m */; };
-		26D3309C1E72C6FD00B1EBA7 /* PSLocation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 26D3309B1E72C6FD00B1EBA7 /* PSLocation.framework */; };
-		26D3309D1E72C6FD00B1EBA7 /* PSLocation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 26D3309B1E72C6FD00B1EBA7 /* PSLocation.framework */; };
-		26D3309E1E72C71700B1EBA7 /* PSLocation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 26D3309B1E72C6FD00B1EBA7 /* PSLocation.framework */; };
-		26D3309F1E72C71700B1EBA7 /* PSLocation.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 26D3309B1E72C6FD00B1EBA7 /* PSLocation.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
-		26D330A01E72C73E00B1EBA7 /* PSLocation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 26D3309B1E72C6FD00B1EBA7 /* PSLocation.framework */; };
-		26D330A11E72C73E00B1EBA7 /* PSLocation.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 26D3309B1E72C6FD00B1EBA7 /* PSLocation.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		26D330AA1E73E57000B1EBA7 /* NotificationService.m in Sources */ = {isa = PBXBuildFile; fileRef = 26D330A91E73E57000B1EBA7 /* NotificationService.m */; };
 		26D330AE1E73E57000B1EBA7 /* notificationserviceextension.appex in Embed App Extensions */ = {isa = PBXBuildFile; fileRef = 26D330A61E73E56E00B1EBA7 /* notificationserviceextension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		26D35B6C1D0ED3FC00164485 /* C411ViewAlertDetailPopup.m in Sources */ = {isa = PBXBuildFile; fileRef = 26D35B6B1D0ED3FC00164485 /* C411ViewAlertDetailPopup.m */; };
@@ -1003,6 +962,7 @@
 		5216DC421CC1208400E85AD4 /* C411WelcomeGalleryVC.m in Sources */ = {isa = PBXBuildFile; fileRef = 5216DC411CC1208400E85AD4 /* C411WelcomeGalleryVC.m */; };
 		52199F961CC0DAFC00DC2DA3 /* main.m in Sources */ = {isa = PBXBuildFile; fileRef = 52199F951CC0DAFC00DC2DA3 /* main.m */; };
 		52199F991CC0DAFC00DC2DA3 /* AppDelegate.m in Sources */ = {isa = PBXBuildFile; fileRef = 52199F981CC0DAFC00DC2DA3 /* AppDelegate.m */; };
+		A11CE4115CE0000000000001 /* SceneDelegate.m in Sources */ = {isa = PBXBuildFile; fileRef = A11CE4115CE0000000000002 /* SceneDelegate.m */; };
 		52199FA41CC0DAFC00DC2DA3 /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 52199FA21CC0DAFC00DC2DA3 /* LaunchScreen.storyboard */; };
 		52199FAF1CC0DAFD00DC2DA3 /* cell411Tests.m in Sources */ = {isa = PBXBuildFile; fileRef = 52199FAE1CC0DAFD00DC2DA3 /* cell411Tests.m */; };
 		52199FBA1CC0DAFD00DC2DA3 /* cell411UITests.m in Sources */ = {isa = PBXBuildFile; fileRef = 52199FB91CC0DAFD00DC2DA3 /* cell411UITests.m */; };
@@ -1019,12 +979,6 @@
 		524167241D0980EB004932DF /* EmailInfoProvider.m in Sources */ = {isa = PBXBuildFile; fileRef = 524167231D0980EB004932DF /* EmailInfoProvider.m */; };
 		524167291D098455004932DF /* C411PublicCellSelectionVC.m in Sources */ = {isa = PBXBuildFile; fileRef = 524167261D098455004932DF /* C411PublicCellSelectionVC.m */; };
 		5241672A1D098455004932DF /* C411VideoStreamPopupVC.m in Sources */ = {isa = PBXBuildFile; fileRef = 524167281D098455004932DF /* C411VideoStreamPopupVC.m */; };
-		5241673F1D09A763004932DF /* MP4Writer.m in Sources */ = {isa = PBXBuildFile; fileRef = 524167321D09A763004932DF /* MP4Writer.m */; };
-		524167401D09A763004932DF /* CustomFrameSizeViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = 524167351D09A763004932DF /* CustomFrameSizeViewController.m */; };
-		524167411D09A763004932DF /* GoCoderSettings.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 524167361D09A763004932DF /* GoCoderSettings.storyboard */; };
-		524167421D09A763004932DF /* SettingsTextFieldCell.m in Sources */ = {isa = PBXBuildFile; fileRef = 524167381D09A763004932DF /* SettingsTextFieldCell.m */; };
-		524167431D09A763004932DF /* SettingsViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = 5241673A1D09A763004932DF /* SettingsViewController.m */; };
-		524167441D09A763004932DF /* SettingsViewModel.m in Sources */ = {isa = PBXBuildFile; fileRef = 5241673C1D09A763004932DF /* SettingsViewModel.m */; };
 		524167451D09A763004932DF /* VideoPlayerViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = 5241673E1D09A763004932DF /* VideoPlayerViewController.m */; };
 		524167491D09AB69004932DF /* UINavigationController+OrientaionCategory.m in Sources */ = {isa = PBXBuildFile; fileRef = 524167481D09AB69004932DF /* UINavigationController+OrientaionCategory.m */; };
 		524667A81D01CB0A008BE3F8 /* C411PvtCellMembersSelectionVC.m in Sources */ = {isa = PBXBuildFile; fileRef = 524667A71D01CB0A008BE3F8 /* C411PvtCellMembersSelectionVC.m */; };
@@ -1107,6 +1061,21 @@
 		F16529D825DD0AD2007B3812 /* C411Interop.swift in Sources */ = {isa = PBXBuildFile; fileRef = F16529D225DD0AD2007B3812 /* C411Interop.swift */; };
 		F16529D925DD0AD2007B3812 /* C411Interop.swift in Sources */ = {isa = PBXBuildFile; fileRef = F16529D225DD0AD2007B3812 /* C411Interop.swift */; };
 		F248C147CAD8E60EAF7EF07B /* libPods-cell411.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 250B0ECC5BE3A837791FB029 /* libPods-cell411.a */; };
+
+		A11CE4110000000000000D01 /* C411RTMPBroadcast.swift in Sources */ = {isa = PBXBuildFile; fileRef = A11CE4110000000000000A05 /* C411RTMPBroadcast.swift */; };
+		A11CE4110000000000000D02 /* C411RTMPBroadcast.swift in Sources */ = {isa = PBXBuildFile; fileRef = A11CE4110000000000000A05 /* C411RTMPBroadcast.swift */; };
+		A11CE4110000000000000E04 /* HaishinKit in Frameworks */ = {isa = PBXBuildFile; productRef = A11CE4110000000000000E02 /* HaishinKit */; };
+		A11CE4110000000000000E05 /* RTMPHaishinKit in Frameworks */ = {isa = PBXBuildFile; productRef = A11CE4110000000000000E03 /* RTMPHaishinKit */; };
+		A11CE4110000000000000E06 /* HaishinKit in Frameworks */ = {isa = PBXBuildFile; productRef = A11CE4110000000000000E02 /* HaishinKit */; };
+		A11CE4110000000000000E07 /* RTMPHaishinKit in Frameworks */ = {isa = PBXBuildFile; productRef = A11CE4110000000000000E03 /* RTMPHaishinKit */; };
+		A11CE4110000000000000B01 /* GoogleMapsCompat.m in Sources */ = {isa = PBXBuildFile; fileRef = A11CE4110000000000000A01 /* GoogleMapsCompat.m */; };
+		A11CE4110000000000000B02 /* GoogleMapsCompat.m in Sources */ = {isa = PBXBuildFile; fileRef = A11CE4110000000000000A01 /* GoogleMapsCompat.m */; };
+		A11CE4110000000000000B03 /* GoogleMapsCompat.m in Sources */ = {isa = PBXBuildFile; fileRef = A11CE4110000000000000A01 /* GoogleMapsCompat.m */; };
+		A11CE4110000000000000B04 /* GoogleMapsCompat.m in Sources */ = {isa = PBXBuildFile; fileRef = A11CE4110000000000000A01 /* GoogleMapsCompat.m */; };
+		A11CE4110000000000000C01 /* OpenInGoogleMapsCompat.m in Sources */ = {isa = PBXBuildFile; fileRef = A11CE4110000000000000A03 /* OpenInGoogleMapsCompat.m */; };
+		A11CE4110000000000000C02 /* OpenInGoogleMapsCompat.m in Sources */ = {isa = PBXBuildFile; fileRef = A11CE4110000000000000A03 /* OpenInGoogleMapsCompat.m */; };
+		A11CE4110000000000000C03 /* OpenInGoogleMapsCompat.m in Sources */ = {isa = PBXBuildFile; fileRef = A11CE4110000000000000A03 /* OpenInGoogleMapsCompat.m */; };
+		A11CE4110000000000000C04 /* OpenInGoogleMapsCompat.m in Sources */ = {isa = PBXBuildFile; fileRef = A11CE4110000000000000A03 /* OpenInGoogleMapsCompat.m */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -1147,8 +1116,6 @@
 			dstPath = "";
 			dstSubfolderSpec = 10;
 			files = (
-				2621D97F1FD5475F00D28116 /* WowzaGoCoderSDK.framework in Embed Frameworks */,
-				2621D9801FD5475F00D28116 /* PSLocation.framework in Embed Frameworks */,
 			);
 			name = "Embed Frameworks";
 			runOnlyForDeploymentPostprocessing = 0;
@@ -1159,8 +1126,6 @@
 			dstPath = "";
 			dstSubfolderSpec = 10;
 			files = (
-				2605B2391F46FB1100382FA9 /* WowzaGoCoderSDK.framework in Embed Frameworks */,
-				2642C6BD1EEEC06C0035A4D2 /* PSLocation.framework in Embed Frameworks */,
 			);
 			name = "Embed Frameworks";
 			runOnlyForDeploymentPostprocessing = 0;
@@ -1171,8 +1136,6 @@
 			dstPath = "";
 			dstSubfolderSpec = 10;
 			files = (
-				2605B2371F46FAFC00382FA9 /* WowzaGoCoderSDK.framework in Embed Frameworks */,
-				26D330A11E72C73E00B1EBA7 /* PSLocation.framework in Embed Frameworks */,
 			);
 			name = "Embed Frameworks";
 			runOnlyForDeploymentPostprocessing = 0;
@@ -1205,8 +1168,6 @@
 			dstPath = "";
 			dstSubfolderSpec = 10;
 			files = (
-				26812BB31F4561FC00D4ADB9 /* WowzaGoCoderSDK.framework in Embed Frameworks */,
-				26D3309F1E72C71700B1EBA7 /* PSLocation.framework in Embed Frameworks */,
 			);
 			name = "Embed Frameworks";
 			runOnlyForDeploymentPostprocessing = 0;
@@ -1358,7 +1319,6 @@
 		267A1DC91D2FC7C700DC8B0A /* C411Enums.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = C411Enums.h; sourceTree = "<group>"; };
 		2681093B1F681F5800BB731F /* C411NAUMemberCell.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = C411NAUMemberCell.h; sourceTree = "<group>"; };
 		2681093C1F681F5800BB731F /* C411NAUMemberCell.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = C411NAUMemberCell.m; sourceTree = "<group>"; };
-		26812BAE1F45616900D4ADB9 /* WowzaGoCoderSDK.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; path = WowzaGoCoderSDK.framework; sourceTree = "<group>"; };
 		268174252089F9120092506B /* C411CellsSelectionPopup.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = C411CellsSelectionPopup.h; sourceTree = "<group>"; };
 		268174262089F9120092506B /* C411CellsSelectionPopup.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = C411CellsSelectionPopup.m; sourceTree = "<group>"; };
 		2681742B208A0AF10092506B /* C411PubPvtCellSelectionCell.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = C411PubPvtCellSelectionCell.h; sourceTree = "<group>"; };
@@ -1706,7 +1666,6 @@
 		26D29C771D70578A0071D0BA /* MAAlertPresenter.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = MAAlertPresenter.m; sourceTree = "<group>"; };
 		26D2EBBF1D0D4FD300C7097B /* Downloader.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = Downloader.h; sourceTree = "<group>"; };
 		26D2EBC01D0D4FD300C7097B /* Downloader.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = Downloader.m; sourceTree = "<group>"; };
-		26D3309B1E72C6FD00B1EBA7 /* PSLocation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; path = PSLocation.framework; sourceTree = "<group>"; };
 		26D330A61E73E56E00B1EBA7 /* notificationserviceextension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = notificationserviceextension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		26D330A81E73E57000B1EBA7 /* NotificationService.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = NotificationService.h; sourceTree = "<group>"; };
 		26D330A91E73E57000B1EBA7 /* NotificationService.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = NotificationService.m; sourceTree = "<group>"; };
@@ -1780,6 +1739,8 @@
 		52199F951CC0DAFC00DC2DA3 /* main.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = main.m; sourceTree = "<group>"; };
 		52199F971CC0DAFC00DC2DA3 /* AppDelegate.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = AppDelegate.h; sourceTree = "<group>"; };
 		52199F981CC0DAFC00DC2DA3 /* AppDelegate.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; lineEnding = 0; path = AppDelegate.m; sourceTree = "<group>"; xcLanguageSpecificationIdentifier = xcode.lang.objc; };
+		A11CE4115CE0000000000002 /* SceneDelegate.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = SceneDelegate.m; sourceTree = "<group>"; };
+		A11CE4115CE0000000000003 /* SceneDelegate.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = SceneDelegate.h; sourceTree = "<group>"; };
 		52199F9E1CC0DAFC00DC2DA3 /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/Main.storyboard; sourceTree = "<group>"; };
 		52199FA31CC0DAFC00DC2DA3 /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/LaunchScreen.storyboard; sourceTree = "<group>"; };
 		52199FA51CC0DAFC00DC2DA3 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
@@ -1814,17 +1775,6 @@
 		524167261D098455004932DF /* C411PublicCellSelectionVC.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = C411PublicCellSelectionVC.m; sourceTree = "<group>"; };
 		524167271D098455004932DF /* C411VideoStreamPopupVC.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = C411VideoStreamPopupVC.h; sourceTree = "<group>"; };
 		524167281D098455004932DF /* C411VideoStreamPopupVC.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = C411VideoStreamPopupVC.m; sourceTree = "<group>"; };
-		524167311D09A763004932DF /* MP4Writer.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = MP4Writer.h; sourceTree = "<group>"; };
-		524167321D09A763004932DF /* MP4Writer.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = MP4Writer.m; sourceTree = "<group>"; };
-		524167341D09A763004932DF /* CustomFrameSizeViewController.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = CustomFrameSizeViewController.h; sourceTree = "<group>"; };
-		524167351D09A763004932DF /* CustomFrameSizeViewController.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = CustomFrameSizeViewController.m; sourceTree = "<group>"; };
-		524167361D09A763004932DF /* GoCoderSettings.storyboard */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.storyboard; path = GoCoderSettings.storyboard; sourceTree = "<group>"; };
-		524167371D09A763004932DF /* SettingsTextFieldCell.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = SettingsTextFieldCell.h; sourceTree = "<group>"; };
-		524167381D09A763004932DF /* SettingsTextFieldCell.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = SettingsTextFieldCell.m; sourceTree = "<group>"; };
-		524167391D09A763004932DF /* SettingsViewController.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = SettingsViewController.h; sourceTree = "<group>"; };
-		5241673A1D09A763004932DF /* SettingsViewController.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = SettingsViewController.m; sourceTree = "<group>"; };
-		5241673B1D09A763004932DF /* SettingsViewModel.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = SettingsViewModel.h; sourceTree = "<group>"; };
-		5241673C1D09A763004932DF /* SettingsViewModel.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = SettingsViewModel.m; sourceTree = "<group>"; };
 		5241673D1D09A763004932DF /* VideoPlayerViewController.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = VideoPlayerViewController.h; sourceTree = "<group>"; };
 		5241673E1D09A763004932DF /* VideoPlayerViewController.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = VideoPlayerViewController.m; sourceTree = "<group>"; };
 		524167471D09AB69004932DF /* UINavigationController+OrientaionCategory.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = "UINavigationController+OrientaionCategory.h"; sourceTree = "<group>"; };
@@ -1967,6 +1917,14 @@
 		F16529D125DD0AD1007B3812 /* ro112notificationserviceextension-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "ro112notificationserviceextension-Bridging-Header.h"; sourceTree = "<group>"; };
 		F16529D225DD0AD2007B3812 /* C411Interop.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = C411Interop.swift; sourceTree = "<group>"; };
 		F1D6C40A25F1040D008823FC /* Secrets.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = Secrets.h; sourceTree = "<group>"; };
+
+		A11CE4110000000000000A05 /* C411RTMPBroadcast.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = C411RTMPBroadcast.swift; sourceTree = "<group>"; };
+		A11CE4110000000000000A06 /* C411RTMPBroadcast.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = C411RTMPBroadcast.h; sourceTree = "<group>"; };
+		A11CE4110000000000000A07 /* Cell411CrashlyticsStub.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = Cell411CrashlyticsStub.h; sourceTree = "<group>"; };
+		A11CE4110000000000000A01 /* GoogleMapsCompat.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = GoogleMapsCompat.m; sourceTree = "<group>"; };
+		A11CE4110000000000000A02 /* GoogleMapsCompat.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = GoogleMapsCompat.h; sourceTree = "<group>"; };
+		A11CE4110000000000000A03 /* OpenInGoogleMapsCompat.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = OpenInGoogleMapsCompat.m; sourceTree = "<group>"; };
+		A11CE4110000000000000A04 /* OpenInGoogleMapsCompat.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = OpenInGoogleMapsCompat.h; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -1977,20 +1935,16 @@
 				2621D9161FD5475F00D28116 /* UIKit.framework in Frameworks */,
 				2621D9181FD5475F00D28116 /* SystemConfiguration.framework in Frameworks */,
 				2621D9191FD5475F00D28116 /* StoreKit.framework in Frameworks */,
-				2621D91A1FD5475F00D28116 /* PSLocation.framework in Frameworks */,
 				2621D91B1FD5475F00D28116 /* Social.framework in Frameworks */,
 				2621D91C1FD5475F00D28116 /* Security.framework in Frameworks */,
 				2621D91D1FD5475F00D28116 /* QuartzCore.framework in Frameworks */,
 				2621D91E1FD5475F00D28116 /* libz.1.dylib in Frameworks */,
 				2621D91F1FD5475F00D28116 /* libsqlite3.dylib in Frameworks */,
 				2621D9201FD5475F00D28116 /* libstdc++.6.0.9.dylib in Frameworks */,
-				2621D9211FD5475F00D28116 /* WowzaGoCoderSDK.framework in Frameworks */,
 				2621D9221FD5475F00D28116 /* Foundation.framework in Frameworks */,
-				2621D9231FD5475F00D28116 /* PSLocation.framework in Frameworks */,
 				2621D9251FD5475F00D28116 /* CoreLocation.framework in Frameworks */,
 				2621D9261FD5475F00D28116 /* CFNetwork.framework in Frameworks */,
 				2621D9281FD5475F00D28116 /* AudioToolbox.framework in Frameworks */,
-				2621D9291FD5475F00D28116 /* WowzaGoCoderSDK.framework in Frameworks */,
 				2621D92A1FD5475F00D28116 /* AdSupport.framework in Frameworks */,
 				2621D92B1FD5475F00D28116 /* Accounts.framework in Frameworks */,
 				2621D92C1FD5475F00D28116 /* OpenGLES.framework in Frameworks */,
@@ -2007,23 +1961,22 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				A11CE4110000000000000E07 /* RTMPHaishinKit in Frameworks */,
+				A11CE4110000000000000E06 /* HaishinKit in Frameworks */,
 				2642C6541EEEC06C0035A4D2 /* UIKit.framework in Frameworks */,
 				2642C6561EEEC06C0035A4D2 /* SystemConfiguration.framework in Frameworks */,
 				2642C6571EEEC06C0035A4D2 /* StoreKit.framework in Frameworks */,
-				2642C6581EEEC06C0035A4D2 /* PSLocation.framework in Frameworks */,
 				2642C6591EEEC06C0035A4D2 /* Social.framework in Frameworks */,
 				2642C65A1EEEC06C0035A4D2 /* Security.framework in Frameworks */,
 				2642C65B1EEEC06C0035A4D2 /* QuartzCore.framework in Frameworks */,
 				2642C65C1EEEC06C0035A4D2 /* libz.1.dylib in Frameworks */,
 				2642C65D1EEEC06C0035A4D2 /* libsqlite3.dylib in Frameworks */,
 				2642C65E1EEEC06C0035A4D2 /* libstdc++.6.0.9.dylib in Frameworks */,
-				2605B2381F46FB1100382FA9 /* WowzaGoCoderSDK.framework in Frameworks */,
 				2642C65F1EEEC06C0035A4D2 /* Foundation.framework in Frameworks */,
 				2642C6631EEEC06C0035A4D2 /* CoreLocation.framework in Frameworks */,
 				2642C6641EEEC06C0035A4D2 /* CFNetwork.framework in Frameworks */,
 				2642C6661EEEC06C0035A4D2 /* AudioToolbox.framework in Frameworks */,
 				2642C6681EEEC06C0035A4D2 /* AdSupport.framework in Frameworks */,
-				26812BB11F45616900D4ADB9 /* WowzaGoCoderSDK.framework in Frameworks */,
 				2642C6691EEEC06C0035A4D2 /* Accounts.framework in Frameworks */,
 				2642C66A1EEEC06C0035A4D2 /* OpenGLES.framework in Frameworks */,
 				2642C66B1EEEC06C0035A4D2 /* GLKit.framework in Frameworks */,
@@ -2049,25 +2002,21 @@
 				26449F2E1D7065EE002EC4F5 /* UIKit.framework in Frameworks */,
 				26449F301D7065EE002EC4F5 /* SystemConfiguration.framework in Frameworks */,
 				26449F311D7065EE002EC4F5 /* StoreKit.framework in Frameworks */,
-				26D330A01E72C73E00B1EBA7 /* PSLocation.framework in Frameworks */,
 				26449F321D7065EE002EC4F5 /* Social.framework in Frameworks */,
 				26449F331D7065EE002EC4F5 /* Security.framework in Frameworks */,
 				26449F341D7065EE002EC4F5 /* QuartzCore.framework in Frameworks */,
 				26449F351D7065EE002EC4F5 /* libz.1.dylib in Frameworks */,
 				26449F361D7065EE002EC4F5 /* libsqlite3.dylib in Frameworks */,
-				2605B2361F46FAFC00382FA9 /* WowzaGoCoderSDK.framework in Frameworks */,
 				26449F381D7065EE002EC4F5 /* Foundation.framework in Frameworks */,
 				26449F3A1D7065EE002EC4F5 /* CoreLocation.framework in Frameworks */,
 				26449F3E1D7065EE002EC4F5 /* CFNetwork.framework in Frameworks */,
 				26449F401D7065EE002EC4F5 /* AudioToolbox.framework in Frameworks */,
 				26449F411D7065EE002EC4F5 /* AdSupport.framework in Frameworks */,
-				26812BB01F45616900D4ADB9 /* WowzaGoCoderSDK.framework in Frameworks */,
 				26449F421D7065EE002EC4F5 /* Accounts.framework in Frameworks */,
 				26449F431D7065EE002EC4F5 /* OpenGLES.framework in Frameworks */,
 				26449F441D7065EE002EC4F5 /* GLKit.framework in Frameworks */,
 				26449F451D7065EE002EC4F5 /* CoreVideo.framework in Frameworks */,
 				26449F461D7065EE002EC4F5 /* CoreMedia.framework in Frameworks */,
-				26D3309D1E72C6FD00B1EBA7 /* PSLocation.framework in Frameworks */,
 				26449F471D7065EE002EC4F5 /* AVFoundation.framework in Frameworks */,
 				26449F481D7065EE002EC4F5 /* MapKit.framework in Frameworks */,
 				B00BAC98C2D7F48D54C46BC8 /* libPods-iER.a in Frameworks */,
@@ -2094,22 +2043,20 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				A11CE4110000000000000E05 /* RTMPHaishinKit in Frameworks */,
+				A11CE4110000000000000E04 /* HaishinKit in Frameworks */,
 				52CBC7771CC652A8005BBBF4 /* UIKit.framework in Frameworks */,
 				52CBC7751CC6528F005BBBF4 /* SystemConfiguration.framework in Frameworks */,
 				52CBC7731CC65283005BBBF4 /* StoreKit.framework in Frameworks */,
-				26D3309C1E72C6FD00B1EBA7 /* PSLocation.framework in Frameworks */,
 				52CBC7711CC6527A005BBBF4 /* Social.framework in Frameworks */,
 				52CBC76F1CC65265005BBBF4 /* Security.framework in Frameworks */,
 				52CBC76D1CC6525B005BBBF4 /* QuartzCore.framework in Frameworks */,
 				52CBC76B1CC6520E005BBBF4 /* libz.1.dylib in Frameworks */,
 				52CBC7681CC651D6005BBBF4 /* libsqlite3.dylib in Frameworks */,
-				26812BB21F4561FC00D4ADB9 /* WowzaGoCoderSDK.framework in Frameworks */,
 				52CBC7641CC6507E005BBBF4 /* Foundation.framework in Frameworks */,
-				26D3309E1E72C71700B1EBA7 /* PSLocation.framework in Frameworks */,
 				52CBC7621CC65074005BBBF4 /* CoreLocation.framework in Frameworks */,
 				52CBC75E1CC65059005BBBF4 /* CFNetwork.framework in Frameworks */,
 				52CBC75C1CC65051005BBBF4 /* AudioToolbox.framework in Frameworks */,
-				26812BAF1F45616900D4ADB9 /* WowzaGoCoderSDK.framework in Frameworks */,
 				52CBC75A1CC65041005BBBF4 /* AdSupport.framework in Frameworks */,
 				52CBC7581CC65039005BBBF4 /* Accounts.framework in Frameworks */,
 				52CBC7561CC65023005BBBF4 /* OpenGLES.framework in Frameworks */,
@@ -2498,10 +2445,15 @@
 		52199F931CC0DAFC00DC2DA3 /* cell411 */ = {
 			isa = PBXGroup;
 			children = (
+				A11CE4110000000000000F01 /* Maps */,
+				A11CE4110000000000000F02 /* Streaming */,
+				A11CE4110000000000000A07 /* Cell411CrashlyticsStub.h */,
 				2682580B1E6E1783003A197B /* cell411.entitlements */,
 				2653DA1B2109A9DF003A7D30 /* ro112.entitlements */,
 				52199F971CC0DAFC00DC2DA3 /* AppDelegate.h */,
 				52199F981CC0DAFC00DC2DA3 /* AppDelegate.m */,
+				A11CE4115CE0000000000003 /* SceneDelegate.h */,
+				A11CE4115CE0000000000002 /* SceneDelegate.m */,
 				52199F9D1CC0DAFC00DC2DA3 /* Main.storyboard */,
 				52199FA21CC0DAFC00DC2DA3 /* LaunchScreen.storyboard */,
 				26449F661D706742002EC4F5 /* iER_LaunchScreen.storyboard */,
@@ -2775,8 +2727,6 @@
 			children = (
 				5241673D1D09A763004932DF /* VideoPlayerViewController.h */,
 				5241673E1D09A763004932DF /* VideoPlayerViewController.m */,
-				524167311D09A763004932DF /* MP4Writer.h */,
-				524167321D09A763004932DF /* MP4Writer.m */,
 				524167331D09A763004932DF /* shared */,
 			);
 			path = LiveStreaming;
@@ -2785,15 +2735,6 @@
 		524167331D09A763004932DF /* shared */ = {
 			isa = PBXGroup;
 			children = (
-				524167341D09A763004932DF /* CustomFrameSizeViewController.h */,
-				524167351D09A763004932DF /* CustomFrameSizeViewController.m */,
-				524167361D09A763004932DF /* GoCoderSettings.storyboard */,
-				524167371D09A763004932DF /* SettingsTextFieldCell.h */,
-				524167381D09A763004932DF /* SettingsTextFieldCell.m */,
-				524167391D09A763004932DF /* SettingsViewController.h */,
-				5241673A1D09A763004932DF /* SettingsViewController.m */,
-				5241673B1D09A763004932DF /* SettingsViewModel.h */,
-				5241673C1D09A763004932DF /* SettingsViewModel.m */,
 			);
 			path = shared;
 			sourceTree = "<group>";
@@ -3064,8 +3005,6 @@
 				52CBC74F1CC64FF8005BBBF4 /* CoreMedia.framework */,
 				52CBC74D1CC64FD6005BBBF4 /* AVFoundation.framework */,
 				52CBC74B1CC64FCB005BBBF4 /* MapKit.framework */,
-				26812BAE1F45616900D4ADB9 /* WowzaGoCoderSDK.framework */,
-				26D3309B1E72C6FD00B1EBA7 /* PSLocation.framework */,
 				325C19F60C1A3ABC243D9E2B /* libPods-GTA.a */,
 				250B0ECC5BE3A837791FB029 /* libPods-cell411.a */,
 				86AC457A1905F76CD7FF9406 /* libPods-cell411Tests.a */,
@@ -3083,6 +3022,27 @@
 			children = (
 			);
 			name = "Recovered References";
+			sourceTree = "<group>";
+		};
+
+		A11CE4110000000000000F01 /* Maps */ = {
+			isa = PBXGroup;
+			children = (
+				A11CE4110000000000000A02 /* GoogleMapsCompat.h */,
+				A11CE4110000000000000A01 /* GoogleMapsCompat.m */,
+				A11CE4110000000000000A04 /* OpenInGoogleMapsCompat.h */,
+				A11CE4110000000000000A03 /* OpenInGoogleMapsCompat.m */,
+			);
+			path = Maps;
+			sourceTree = "<group>";
+		};
+		A11CE4110000000000000F02 /* Streaming */ = {
+			isa = PBXGroup;
+			children = (
+				A11CE4110000000000000A06 /* C411RTMPBroadcast.h */,
+				A11CE4110000000000000A05 /* C411RTMPBroadcast.swift */,
+			);
+			path = Streaming;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -3130,6 +3090,10 @@
 			buildRules = (
 			);
 			dependencies = (
+			);
+			packageProductDependencies = (
+				A11CE4110000000000000E02 /* HaishinKit */,
+				A11CE4110000000000000E03 /* RTMPHaishinKit */,
 			);
 			name = GTA;
 			productName = cell411;
@@ -3231,6 +3195,10 @@
 			);
 			dependencies = (
 				26D330AD1E73E57000B1EBA7 /* PBXTargetDependency */,
+			);
+			packageProductDependencies = (
+				A11CE4110000000000000E02 /* HaishinKit */,
+				A11CE4110000000000000E03 /* RTMPHaishinKit */,
 			);
 			name = cell411;
 			productName = cell411;
@@ -3385,6 +3353,9 @@
 				sr,
 			);
 			mainGroup = 52199F881CC0DAFC00DC2DA3;
+			packageReferences = (
+				A11CE4110000000000000E01 /* XCRemoteSwiftPackageReference "HaishinKit.swift" */,
+			);
 			productRefGroup = 52199F921CC0DAFC00DC2DA3 /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
@@ -3482,7 +3453,6 @@
 				26256DA52053E26F00B57A02 /* slice_pre_authorisation@2x.png in Resources */,
 				2621D9791FD5475F00D28116 /* slice_photo@2x.png in Resources */,
 				26FDDD421FDA5804001F334F /* Localizable.strings in Resources */,
-				2621D97A1FD5475F00D28116 /* GoCoderSettings.storyboard in Resources */,
 				2621D97B1FD5475F00D28116 /* ic_map_marker@3x.png in Resources */,
 				2621D97C1FD5475F00D28116 /* C411MuteChatRoomPopup.xib in Resources */,
 			);
@@ -3562,7 +3532,6 @@
 				2642C6B51EEEC06C0035A4D2 /* slice_panic_button@3x.png in Resources */,
 				2642C6B61EEEC06C0035A4D2 /* slice_photo_wider.png in Resources */,
 				2642C6B71EEEC06C0035A4D2 /* slice_photo@2x.png in Resources */,
-				2642C6B81EEEC06C0035A4D2 /* GoCoderSettings.storyboard in Resources */,
 				2642C6B91EEEC06C0035A4D2 /* ic_map_marker@3x.png in Resources */,
 				2642C6BA1EEEC06C0035A4D2 /* C411MuteChatRoomPopup.xib in Resources */,
 			);
@@ -3648,7 +3617,6 @@
 				26C2FEE01E117AF900643C7F /* slice_panic_button@3x.png in Resources */,
 				26C2FEE61E117B0200643C7F /* slice_photo_wider.png in Resources */,
 				26C2FEFE1E117B2600643C7F /* slice_photo@2x.png in Resources */,
-				26449F581D7065EE002EC4F5 /* GoCoderSettings.storyboard in Resources */,
 				26256D9F2053E26F00B57A02 /* slice_pre_authorisation.png in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -3744,7 +3712,6 @@
 				266EA77F1FD69B9700B8C781 /* GoogleService-Info.plist in Resources */,
 				26C2FEE51E117B0200643C7F /* slice_photo_wider.png in Resources */,
 				26C2FEFD1E117B2600643C7F /* slice_photo@2x.png in Resources */,
-				524167411D09A763004932DF /* GoCoderSettings.storyboard in Resources */,
 				26CFF2751E3630EE00F70634 /* ic_map_marker@3x.png in Resources */,
 				2644CAAF22571CE10066B03D /* about.html in Resources */,
 				26903B541E71CFFD00D904CF /* C411MuteChatRoomPopup.xib in Resources */,
@@ -3918,8 +3885,6 @@
 			);
 			inputPaths = (
 				"${PODS_ROOT}/Target Support Files/Pods-GTA/Pods-GTA-resources.sh",
-				"${PODS_ROOT}/GoogleMaps/Maps/Frameworks/GoogleMaps.framework/Resources/GoogleMaps.bundle",
-				"${PODS_ROOT}/GooglePlaces/Frameworks/GooglePlaces.framework/Resources/GooglePlaces.bundle",
 				"${PODS_ROOT}/JSQMessagesViewController/JSQMessagesViewController/Assets/JSQMessagesAssets.bundle",
 				"${PODS_ROOT}/JSQMessagesViewController/JSQMessagesViewController/Controllers/JSQMessagesViewController.xib",
 				"${PODS_ROOT}/JSQMessagesViewController/JSQMessagesViewController/Views/JSQMessagesCollectionViewCellIncoming.xib",
@@ -3932,8 +3897,6 @@
 			);
 			name = "[CP] Copy Pods Resources";
 			outputPaths = (
-				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/GoogleMaps.bundle",
-				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/GooglePlaces.bundle",
 				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/JSQMessagesAssets.bundle",
 				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/JSQMessagesViewController.nib",
 				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/JSQMessagesCollectionViewCellIncoming.nib",
@@ -3980,8 +3943,6 @@
 			);
 			inputPaths = (
 				"${PODS_ROOT}/Target Support Files/Pods-iER/Pods-iER-resources.sh",
-				"${PODS_ROOT}/GoogleMaps/Maps/Frameworks/GoogleMaps.framework/Resources/GoogleMaps.bundle",
-				"${PODS_ROOT}/GooglePlaces/Frameworks/GooglePlaces.framework/Resources/GooglePlaces.bundle",
 				"${PODS_ROOT}/JSQMessagesViewController/JSQMessagesViewController/Assets/JSQMessagesAssets.bundle",
 				"${PODS_ROOT}/JSQMessagesViewController/JSQMessagesViewController/Controllers/JSQMessagesViewController.xib",
 				"${PODS_ROOT}/JSQMessagesViewController/JSQMessagesViewController/Views/JSQMessagesCollectionViewCellIncoming.xib",
@@ -3994,8 +3955,6 @@
 			);
 			name = "[CP] Copy Pods Resources";
 			outputPaths = (
-				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/GoogleMaps.bundle",
-				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/GooglePlaces.bundle",
 				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/JSQMessagesAssets.bundle",
 				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/JSQMessagesViewController.nib",
 				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/JSQMessagesCollectionViewCellIncoming.nib",
@@ -4139,7 +4098,6 @@
 			);
 			inputPaths = (
 				"${PODS_ROOT}/Target Support Files/Pods-ro112/Pods-ro112-resources.sh",
-				"${PODS_ROOT}/GoogleMaps/Maps/Frameworks/GoogleMaps.framework/Resources/GoogleMaps.bundle",
 				"${PODS_ROOT}/JSQMessagesViewController/JSQMessagesViewController/Assets/JSQMessagesAssets.bundle",
 				"${PODS_ROOT}/JSQMessagesViewController/JSQMessagesViewController/Controllers/JSQMessagesViewController.xib",
 				"${PODS_ROOT}/JSQMessagesViewController/JSQMessagesViewController/Views/JSQMessagesCollectionViewCellIncoming.xib",
@@ -4152,7 +4110,6 @@
 			);
 			name = "[CP] Copy Pods Resources";
 			outputPaths = (
-				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/GoogleMaps.bundle",
 				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/JSQMessagesAssets.bundle",
 				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/JSQMessagesViewController.nib",
 				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/JSQMessagesCollectionViewCellIncoming.nib",
@@ -4223,8 +4180,6 @@
 			inputPaths = (
 				"${PODS_ROOT}/Target Support Files/Pods-cell411/Pods-cell411-resources.sh",
 				"${PODS_CONFIGURATION_BUILD_DIR}/FBSDKCoreKit/FacebookSDKStrings.bundle",
-				"${PODS_ROOT}/GoogleMaps/Maps/Frameworks/GoogleMaps.framework/Resources/GoogleMaps.bundle",
-				"${PODS_ROOT}/GooglePlaces/Frameworks/GooglePlaces.framework/Resources/GooglePlaces.bundle",
 				"${PODS_ROOT}/JSQMessagesViewController/JSQMessagesViewController/Assets/JSQMessagesAssets.bundle",
 				"${PODS_ROOT}/JSQMessagesViewController/JSQMessagesViewController/Controllers/JSQMessagesViewController.xib",
 				"${PODS_ROOT}/JSQMessagesViewController/JSQMessagesViewController/Views/JSQMessagesCollectionViewCellIncoming.xib",
@@ -4238,8 +4193,6 @@
 			name = "[CP] Copy Pods Resources";
 			outputPaths = (
 				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/FacebookSDKStrings.bundle",
-				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/GoogleMaps.bundle",
-				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/GooglePlaces.bundle",
 				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/JSQMessagesAssets.bundle",
 				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/JSQMessagesViewController.nib",
 				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/JSQMessagesCollectionViewCellIncoming.nib",
@@ -4286,6 +4239,8 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				A11CE4110000000000000C04 /* OpenInGoogleMapsCompat.m in Sources */,
+				A11CE4110000000000000B04 /* GoogleMapsCompat.m in Sources */,
 				2621D8811FD5475F00D28116 /* UIImage+RoundedCornerAdditions.m in Sources */,
 				2621D8821FD5475F00D28116 /* C411AddFriendToCellPopup.m in Sources */,
 				2621D8831FD5475F00D28116 /* UIButton+FAB.m in Sources */,
@@ -4324,11 +4279,8 @@
 				2621D89D1FD5475F00D28116 /* C411ChatHelper.m in Sources */,
 				2621D89E1FD5475F00D28116 /* C411NonAppUsersSelectionVC.m in Sources */,
 				2621D89F1FD5475F00D28116 /* C411PanicAlertRecipientCellsSelectionVC.m in Sources */,
-				2621D8A01FD5475F00D28116 /* SettingsViewController.m in Sources */,
 				26B9CD5C2186DB2D001109E8 /* C411ActivateAccountVC.m in Sources */,
 				2621D8A11FD5475F00D28116 /* C411AddFriendCell.m in Sources */,
-				2621D8A21FD5475F00D28116 /* CustomFrameSizeViewController.m in Sources */,
-				2621D8A31FD5475F00D28116 /* SettingsViewModel.m in Sources */,
 				2621D8A41FD5475F00D28116 /* C411PublicCellMemberCell.m in Sources */,
 				267817B620E26B23000B57E3 /* MAGProgressLayer.m in Sources */,
 				267817C020E3A512000B57E3 /* C411Address.m in Sources */,
@@ -4361,7 +4313,6 @@
 				2621D8C01FD5475F00D28116 /* C411SplitVC.m in Sources */,
 				2621D8C11FD5475F00D28116 /* C411ViewPhotoVC.m in Sources */,
 				2621D8C21FD5475F00D28116 /* UIImage+AlphaAdditions.m in Sources */,
-				2621D8C31FD5475F00D28116 /* SettingsTextFieldCell.m in Sources */,
 				2621D8C41FD5475F00D28116 /* C411AlertGroupSelectionCell.m in Sources */,
 				2621D8C51FD5475F00D28116 /* C411KnowYourRightsVC.m in Sources */,
 				2621D8C71FD5475F00D28116 /* C411VideoSettingsVC.m in Sources */,
@@ -4392,7 +4343,6 @@
 				2621D8DA1FD5475F00D28116 /* C411PublicCellBasicDetailCell.m in Sources */,
 				2621D8DB1FD5475F00D28116 /* Downloader.m in Sources */,
 				2621D8DC1FD5475F00D28116 /* C411SearchFriendsVC.m in Sources */,
-				2621D8DE1FD5475F00D28116 /* MP4Writer.m in Sources */,
 				264F3F3320D4DF0F009892EC /* C411LocationManager.m in Sources */,
 				2621D8DF1FD5475F00D28116 /* C411ChatEntityMyPublicCell.m in Sources */,
 				2621D8E01FD5475F00D28116 /* VideoPlayerViewController.m in Sources */,
@@ -4459,6 +4409,9 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				A11CE4110000000000000C03 /* OpenInGoogleMapsCompat.m in Sources */,
+				A11CE4110000000000000B03 /* GoogleMapsCompat.m in Sources */,
+				A11CE4110000000000000D02 /* C411RTMPBroadcast.swift in Sources */,
 				2642C5C91EEEC06C0035A4D2 /* UIImage+RoundedCornerAdditions.m in Sources */,
 				2642C5CA1EEEC06C0035A4D2 /* C411AddFriendToCellPopup.m in Sources */,
 				268174292089F9130092506B /* C411CellsSelectionPopup.m in Sources */,
@@ -4497,10 +4450,7 @@
 				2642C5E11EEEC06C0035A4D2 /* C411ChatHelper.m in Sources */,
 				26D493131F583076003CE7FF /* C411NonAppUsersSelectionVC.m in Sources */,
 				2642C5E21EEEC06C0035A4D2 /* C411PanicAlertRecipientCellsSelectionVC.m in Sources */,
-				2642C5E31EEEC06C0035A4D2 /* SettingsViewController.m in Sources */,
 				268F7ECE1F0A74F400A35388 /* C411AddFriendCell.m in Sources */,
-				2642C5E41EEEC06C0035A4D2 /* CustomFrameSizeViewController.m in Sources */,
-				2642C5E51EEEC06C0035A4D2 /* SettingsViewModel.m in Sources */,
 				261DA9D822B3C1F50032AA6A /* C411OSMObjective.m in Sources */,
 				261DA9D222A51C610032AA6A /* C411MapObjectiveDetailVC.m in Sources */,
 				2642C5E61EEEC06C0035A4D2 /* C411PublicCellMemberCell.m in Sources */,
@@ -4533,7 +4483,6 @@
 				2642C6011EEEC06C0035A4D2 /* C411SplitVC.m in Sources */,
 				2642C6021EEEC06C0035A4D2 /* C411ViewPhotoVC.m in Sources */,
 				2642C6031EEEC06C0035A4D2 /* UIImage+AlphaAdditions.m in Sources */,
-				2642C6041EEEC06C0035A4D2 /* SettingsTextFieldCell.m in Sources */,
 				26EA677820FDF223001EAC6F /* UIImage+ColoredImage.m in Sources */,
 				2642C6051EEEC06C0035A4D2 /* C411AlertGroupSelectionCell.m in Sources */,
 				2642C6061EEEC06C0035A4D2 /* C411KnowYourRightsVC.m in Sources */,
@@ -4561,7 +4510,6 @@
 				2642C61A1EEEC06C0035A4D2 /* C411PublicCellBasicDetailCell.m in Sources */,
 				2642C61B1EEEC06C0035A4D2 /* Downloader.m in Sources */,
 				2642C61C1EEEC06C0035A4D2 /* C411SearchFriendsVC.m in Sources */,
-				2642C61E1EEEC06C0035A4D2 /* MP4Writer.m in Sources */,
 				2642C61F1EEEC06C0035A4D2 /* C411ChatEntityMyPublicCell.m in Sources */,
 				2642C6201EEEC06C0035A4D2 /* VideoPlayerViewController.m in Sources */,
 				2642C6211EEEC06C0035A4D2 /* C411RideReviewsVC.m in Sources */,
@@ -4642,6 +4590,8 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				A11CE4110000000000000C02 /* OpenInGoogleMapsCompat.m in Sources */,
+				A11CE4110000000000000B02 /* GoogleMapsCompat.m in Sources */,
 				26449ED51D7065EE002EC4F5 /* UIImage+RoundedCornerAdditions.m in Sources */,
 				26449ED61D7065EE002EC4F5 /* C411AddFriendToCellPopup.m in Sources */,
 				26449ED71D7065EE002EC4F5 /* UIButton+FAB.m in Sources */,
@@ -4680,11 +4630,8 @@
 				26E64E061E7C057D00B6DD96 /* C411ChatHelper.m in Sources */,
 				26D493121F583076003CE7FF /* C411NonAppUsersSelectionVC.m in Sources */,
 				26EFB2CF1D75944B00E236E4 /* C411PanicAlertRecipientCellsSelectionVC.m in Sources */,
-				26449EE41D7065EE002EC4F5 /* SettingsViewController.m in Sources */,
 				26B9CD5A2186DB2B001109E8 /* C411ActivateAccountVC.m in Sources */,
 				268F7ECD1F0A74F400A35388 /* C411AddFriendCell.m in Sources */,
-				26449EE51D7065EE002EC4F5 /* CustomFrameSizeViewController.m in Sources */,
-				26449EE61D7065EE002EC4F5 /* SettingsViewModel.m in Sources */,
 				26449EE71D7065EE002EC4F5 /* C411PublicCellMemberCell.m in Sources */,
 				267817B420E26B23000B57E3 /* MAGProgressLayer.m in Sources */,
 				267817BE20E3A511000B57E3 /* C411Address.m in Sources */,
@@ -4717,7 +4664,6 @@
 				26449EF51D7065EE002EC4F5 /* C411SplitVC.m in Sources */,
 				26449EF61D7065EE002EC4F5 /* C411ViewPhotoVC.m in Sources */,
 				26449EF71D7065EE002EC4F5 /* UIImage+AlphaAdditions.m in Sources */,
-				26449EF81D7065EE002EC4F5 /* SettingsTextFieldCell.m in Sources */,
 				26449EF91D7065EE002EC4F5 /* C411AlertGroupSelectionCell.m in Sources */,
 				26449EFA1D7065EE002EC4F5 /* C411KnowYourRightsVC.m in Sources */,
 				26449EFB1D7065EE002EC4F5 /* C411VideoSettingsVC.m in Sources */,
@@ -4748,7 +4694,6 @@
 				26449F071D7065EE002EC4F5 /* C411PublicCellBasicDetailCell.m in Sources */,
 				26449F081D7065EE002EC4F5 /* Downloader.m in Sources */,
 				26449F091D7065EE002EC4F5 /* C411SearchFriendsVC.m in Sources */,
-				26449F0A1D7065EE002EC4F5 /* MP4Writer.m in Sources */,
 				264F3F3120D4DF0A009892EC /* C411LocationManager.m in Sources */,
 				26D70A2D1E97B9F700A1CB14 /* C411ChatEntityMyPublicCell.m in Sources */,
 				26449F0B1D7065EE002EC4F5 /* VideoPlayerViewController.m in Sources */,
@@ -4843,6 +4788,9 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				A11CE4110000000000000C01 /* OpenInGoogleMapsCompat.m in Sources */,
+				A11CE4110000000000000B01 /* GoogleMapsCompat.m in Sources */,
+				A11CE4110000000000000D01 /* C411RTMPBroadcast.swift in Sources */,
 				52EF98271D0869C500CDFDA8 /* UIImage+RoundedCornerAdditions.m in Sources */,
 				26ADCD611D0ABE0600FCF033 /* C411AddFriendToCellPopup.m in Sources */,
 				52297C881CD0F211007F59EC /* UIButton+FAB.m in Sources */,
@@ -4881,11 +4829,8 @@
 				26E64E051E7C057D00B6DD96 /* C411ChatHelper.m in Sources */,
 				26D493111F583076003CE7FF /* C411NonAppUsersSelectionVC.m in Sources */,
 				26EFB2CE1D75944B00E236E4 /* C411PanicAlertRecipientCellsSelectionVC.m in Sources */,
-				524167431D09A763004932DF /* SettingsViewController.m in Sources */,
 				26B9CD592186DB2A001109E8 /* C411ActivateAccountVC.m in Sources */,
 				268F7ECC1F0A74F400A35388 /* C411AddFriendCell.m in Sources */,
-				524167401D09A763004932DF /* CustomFrameSizeViewController.m in Sources */,
-				524167441D09A763004932DF /* SettingsViewModel.m in Sources */,
 				526FF2171D0061600091A5B8 /* C411PublicCellMemberCell.m in Sources */,
 				267817B320E26B22000B57E3 /* MAGProgressLayer.m in Sources */,
 				267817BD20E3A511000B57E3 /* C411Address.m in Sources */,
@@ -4918,7 +4863,6 @@
 				52A6A50B1CCA2133008014A0 /* C411SplitVC.m in Sources */,
 				521DF9401D04362600791C64 /* C411ViewPhotoVC.m in Sources */,
 				52EF98251D0869C500CDFDA8 /* UIImage+AlphaAdditions.m in Sources */,
-				524167421D09A763004932DF /* SettingsTextFieldCell.m in Sources */,
 				52EF982D1D086E1900CDFDA8 /* C411AlertGroupSelectionCell.m in Sources */,
 				52AFD7201CD1DBBB00CD00A1 /* C411KnowYourRightsVC.m in Sources */,
 				26DAB2791D48C4F700B25CF1 /* C411VideoSettingsVC.m in Sources */,
@@ -4942,6 +4886,7 @@
 				263214BB1E6EC7C800C972CC /* C411ChatRoom.m in Sources */,
 				26EA677620FDF222001EAC6F /* UIImage+ColoredImage.m in Sources */,
 				52199F991CC0DAFC00DC2DA3 /* AppDelegate.m in Sources */,
+				A11CE4115CE0000000000001 /* SceneDelegate.m in Sources */,
 				5231C4441CD22BAC00B3BE8E /* C411QRCodeGeneratorVC.m in Sources */,
 				2621780C2262255300149E17 /* C411ColorHelper.m in Sources */,
 				262764481E683BFE00CA01B5 /* C411ChatVC.m in Sources */,
@@ -4949,7 +4894,6 @@
 				526FF2141D0061350091A5B8 /* C411PublicCellBasicDetailCell.m in Sources */,
 				26D2EBC11D0D4FD300C7097B /* Downloader.m in Sources */,
 				529DCDE81CD391DA00E7F9DB /* C411SearchFriendsVC.m in Sources */,
-				5241673F1D09A763004932DF /* MP4Writer.m in Sources */,
 				264F3F3020D4DF08009892EC /* C411LocationManager.m in Sources */,
 				26D70A2C1E97B9F700A1CB14 /* C411ChatEntityMyPublicCell.m in Sources */,
 				524167451D09A763004932DF /* VideoPlayerViewController.m in Sources */,
@@ -5849,7 +5793,7 @@
 					"ABOUT_MENU_ENABLED=1",
 				);
 				INFOPLIST_FILE = "$(SRCROOT)/ro112_Info.plist";
-				IPHONEOS_DEPLOYMENT_TARGET = 10.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
 				PRODUCT_BUNDLE_IDENTIFIER = org.example.cell411;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -5895,7 +5839,7 @@
 					"ABOUT_MENU_ENABLED=1",
 				);
 				INFOPLIST_FILE = "$(SRCROOT)/ro112_Info.plist";
-				IPHONEOS_DEPLOYMENT_TARGET = 10.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
 				PRODUCT_BUNDLE_IDENTIFIER = org.example.cell411;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -5934,7 +5878,7 @@
 					"CHAT_ENABLED=1",
 				);
 				INFOPLIST_FILE = gta_info.plist;
-				IPHONEOS_DEPLOYMENT_TARGET = 10.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
 				PRODUCT_BUNDLE_IDENTIFIER = org.example.cell411;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -5974,7 +5918,7 @@
 					"CHAT_ENABLED=1",
 				);
 				INFOPLIST_FILE = gta_info.plist;
-				IPHONEOS_DEPLOYMENT_TARGET = 10.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
 				PRODUCT_BUNDLE_IDENTIFIER = org.example.cell411;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -5999,7 +5943,7 @@
 				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "";
 				DEVELOPMENT_TEAM = "";
 				INFOPLIST_FILE = gta_notificationserviceextension_Info.plist;
-				IPHONEOS_DEPLOYMENT_TARGET = 10.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks";
 				PRODUCT_BUNDLE_IDENTIFIER = org.example.cell411;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -6025,7 +5969,7 @@
 				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "";
 				DEVELOPMENT_TEAM = "";
 				INFOPLIST_FILE = gta_notificationserviceextension_Info.plist;
-				IPHONEOS_DEPLOYMENT_TARGET = 10.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks";
 				PRODUCT_BUNDLE_IDENTIFIER = org.example.cell411;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -6062,7 +6006,7 @@
 					"IS_CONTACTS_SYNCING_ENABLED=1",
 				);
 				INFOPLIST_FILE = "$(SRCROOT)/iER_Info.plist";
-				IPHONEOS_DEPLOYMENT_TARGET = 10.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
 				PRODUCT_BUNDLE_IDENTIFIER = org.example.cell411;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -6100,7 +6044,7 @@
 					"IS_CONTACTS_SYNCING_ENABLED=1",
 				);
 				INFOPLIST_FILE = "$(SRCROOT)/iER_Info.plist";
-				IPHONEOS_DEPLOYMENT_TARGET = 10.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
 				PRODUCT_BUNDLE_IDENTIFIER = org.example.cell411;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -6133,7 +6077,7 @@
 					"CHAT_ENABLED=1",
 				);
 				INFOPLIST_FILE = "$(SRCROOT)/ro112_notificationserviceextension_Info.plist";
-				IPHONEOS_DEPLOYMENT_TARGET = 10.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks";
 				PRODUCT_BUNDLE_IDENTIFIER = org.example.cell411;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -6167,7 +6111,7 @@
 					"CHAT_ENABLED=1",
 				);
 				INFOPLIST_FILE = "$(SRCROOT)/ro112_notificationserviceextension_Info.plist";
-				IPHONEOS_DEPLOYMENT_TARGET = 10.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks";
 				PRODUCT_BUNDLE_IDENTIFIER = org.example.cell411;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -6201,9 +6145,9 @@
 					"CHAT_ENABLED=1",
 				);
 				INFOPLIST_FILE = notificationserviceextension/Info.plist;
-				IPHONEOS_DEPLOYMENT_TARGET = 10.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks";
-				PRODUCT_BUNDLE_IDENTIFIER = org.example.cell411;
+				PRODUCT_BUNDLE_IDENTIFIER = org.example.cell411.notificationservice;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE = "";
 				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -6236,9 +6180,9 @@
 					"CHAT_ENABLED=1",
 				);
 				INFOPLIST_FILE = notificationserviceextension/Info.plist;
-				IPHONEOS_DEPLOYMENT_TARGET = 10.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks";
-				PRODUCT_BUNDLE_IDENTIFIER = org.example.cell411;
+				PRODUCT_BUNDLE_IDENTIFIER = org.example.cell411.notificationservice;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE = "";
 				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -6271,7 +6215,6 @@
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;
-				"EXCLUDED_ARCHS[sdk=iphonesimulator*]" = arm64;
 				GCC_C_LANGUAGE_STANDARD = gnu99;
 				GCC_DYNAMIC_NO_PIC = NO;
 				GCC_NO_COMMON_BLOCKS = YES;
@@ -6286,7 +6229,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 9.2;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				MTL_ENABLE_DEBUG_INFO = YES;
 				ONLY_ACTIVE_ARCH = YES;
 				PROVISIONING_PROFILE = "";
@@ -6319,7 +6262,6 @@
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
-				"EXCLUDED_ARCHS[sdk=iphonesimulator*]" = arm64;
 				GCC_C_LANGUAGE_STANDARD = gnu99;
 				GCC_NO_COMMON_BLOCKS = YES;
 				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
@@ -6328,7 +6270,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 9.2;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				ONLY_ACTIVE_ARCH = YES;
 				PROVISIONING_PROFILE = "";
@@ -6376,7 +6318,7 @@
 					"IS_DARK_MODE_ENABLED=1",
 				);
 				INFOPLIST_FILE = cell411/Info.plist;
-				IPHONEOS_DEPLOYMENT_TARGET = 10.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
 				PRODUCT_BUNDLE_IDENTIFIER = org.example.cell411;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -6427,7 +6369,7 @@
 					"IS_DARK_MODE_ENABLED=1",
 				);
 				INFOPLIST_FILE = cell411/Info.plist;
-				IPHONEOS_DEPLOYMENT_TARGET = 10.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
 				PRODUCT_BUNDLE_IDENTIFIER = org.example.cell411;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -6590,6 +6532,31 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+/* Begin XCRemoteSwiftPackageReference section */
+		A11CE4110000000000000E01 /* XCRemoteSwiftPackageReference "HaishinKit.swift" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/HaishinKit/HaishinKit.swift";
+			requirement = {
+				kind = exactVersion;
+				version = 2.3.3;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		/* HaishinKit.swift 2.3.3 — stable tag, iOS 15+, products HaishinKit and RTMPHaishinKit. Not an unpinned main branch. */
+		A11CE4110000000000000E02 /* HaishinKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A11CE4110000000000000E01 /* XCRemoteSwiftPackageReference "HaishinKit.swift" */;
+			productName = HaishinKit;
+		};
+		A11CE4110000000000000E03 /* RTMPHaishinKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A11CE4110000000000000E01 /* XCRemoteSwiftPackageReference "HaishinKit.swift" */;
+			productName = RTMPHaishinKit;
+		};
+/* End XCSwiftPackageProductDependency section */
+
 	};
 	rootObject = 52199F891CC0DAFC00DC2DA3 /* Project object */;
 }

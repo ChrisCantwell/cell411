@@ -14,31 +14,101 @@
 
 @implementation ServerUtility
 
++(CLLocationCoordinate2D)coordinateFromLatLongString:(NSString *)latlong
+{
+    NSArray *parts = [latlong componentsSeparatedByString:@","];
+    if (parts.count < 2) {
+        return kCLLocationCoordinate2DInvalid;
+    }
+    return CLLocationCoordinate2DMake([parts[0] doubleValue], [parts[1] doubleValue]);
+}
+
 +(NSURLSessionDataTask *)getAddressForCoordinate:(NSString *)latlong andCompletion:(C411WebServiceHandler)completion
 {
-    
-    NSDictionary *dictParams = @{
-                                 @"latlng":latlong,
-                                 @"sensor":@"false",
-                                 @"key":GOOGLE_MAP_API_KEY
-                                 };
-    NSString *strReverseGeocodeUrl = @"https://example.invalid/";
-    
-    return [self createGETRequestWithParams:dictParams urlString:strReverseGeocodeUrl andCompletion:completion];
-
+    CLLocationCoordinate2D coordinate = [self coordinateFromLatLongString:latlong];
+    NSString *urlString = [NSString stringWithFormat:@"https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=%f&lon=%f", coordinate.latitude, coordinate.longitude];
+    NSMutableURLRequest *request = [NSMutableURLRequest requestWithURL:[NSURL URLWithString:urlString]];
+    [request setValue:@"Cell411/1.0 (ios)" forHTTPHeaderField:@"User-Agent"];
+    NSURLSessionDataTask *task = [[NSURLSession sharedSession] dataTaskWithRequest:request completionHandler:^(NSData *data, NSURLResponse *response, NSError *error) {
+        if (error || !data) {
+            if (completion) {
+                completion(error, nil);
+            }
+            return;
+        }
+        NSDictionary *json = [NSJSONSerialization JSONObjectWithData:data options:0 error:nil];
+        NSDictionary *address = [json isKindOfClass:[NSDictionary class]] ? json[@"address"] : nil;
+        NSString *locality = @"";
+        NSString *country = @"";
+        if ([address isKindOfClass:[NSDictionary class]]) {
+            for (NSString *key in @[ @"city", @"town", @"village", @"municipality", @"hamlet", @"county" ]) {
+                id value = address[key];
+                if ([value isKindOfClass:[NSString class]] && [value length] > 0) {
+                    locality = value;
+                    break;
+                }
+            }
+            if ([address[@"country"] isKindOfClass:[NSString class]]) {
+                country = address[@"country"];
+            }
+        }
+        NSString *formatted = [json[@"display_name"] isKindOfClass:[NSString class]] ? json[@"display_name"] : locality;
+        NSDictionary *shaped = @{
+            @"results": @[@{
+                @"formatted_address": formatted ?: @"",
+                @"address_components": @[
+                    @{@"long_name": locality, @"short_name": locality, @"types": @[ @"locality" ]},
+                    @{@"long_name": country, @"short_name": country, @"types": @[ @"country" ]}
+                ]
+            }]
+        };
+        if (completion) {
+            completion(nil, shaped);
+        }
+    }];
+    [task resume];
+    return task;
 }
 
 +(NSURLSessionDataTask *)getDistanceAndDurationMatrixFromLocation:(NSString *)originLatlong toLocation:(NSString *)destLatlong andCompletion:(C411WebServiceHandler)completion
 {
-    
-    NSDictionary *dictParams = @{@"origins":originLatlong,
-                                 @"destinations":destLatlong,
-                                 @"key":GOOGLE_MAP_API_KEY};
-    NSString *strDistanceMatrixUrl = @"https://example.invalid/";
-    
-    return [self createGETRequestWithParams:dictParams urlString:strDistanceMatrixUrl andCompletion:completion];
-    
-    
+    CLLocationCoordinate2D origin = [self coordinateFromLatLongString:originLatlong];
+    CLLocationCoordinate2D destination = [self coordinateFromLatLongString:destLatlong];
+    NSString *urlString = [NSString stringWithFormat:@"%@/%f,%f;%f,%f?overview=false",
+                           kCell411OSRMRouteBaseURL,
+                           origin.longitude, origin.latitude,
+                           destination.longitude, destination.latitude];
+    NSURLSessionDataTask *task = [[NSURLSession sharedSession] dataTaskWithRequest:[NSURLRequest requestWithURL:[NSURL URLWithString:urlString]]
+                                                                 completionHandler:^(NSData *data, NSURLResponse *response, NSError *error) {
+        if (error || !data) {
+            if (completion) {
+                completion(error, nil);
+            }
+            return;
+        }
+        NSDictionary *json = [NSJSONSerialization JSONObjectWithData:data options:0 error:nil];
+        NSDictionary *route = nil;
+        if ([json[@"routes"] isKindOfClass:[NSArray class]]) {
+            route = [json[@"routes"] firstObject];
+        }
+        NSDictionary *shaped = @{@"rows": @[]};
+        if ([route isKindOfClass:[NSDictionary class]] && [json[@"code"] isEqual:@"Ok"]) {
+            shaped = @{
+                @"rows": @[@{
+                    @"elements": @[@{
+                        @"status": @"OK",
+                        @"distance": @{@"value": route[@"distance"] ?: @0},
+                        @"duration": @{@"value": route[@"duration"] ?: @0}
+                    }]
+                }]
+            };
+        }
+        if (completion) {
+            completion(nil, shaped);
+        }
+    }];
+    [task resume];
+    return task;
 }
 
 

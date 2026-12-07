@@ -7,7 +7,7 @@
 //
 
 #import "C411LocationPickerVC.h"
-#import <GoogleMaps/GoogleMaps.h>
+#import "GoogleMapsCompat.h"
 #import "C411StaticHelper.h"
 #import "C411ColorHelper.h"
 #import "Constants.h"

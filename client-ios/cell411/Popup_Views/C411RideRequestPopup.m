@@ -8,7 +8,7 @@
 
 #import "C411RideRequestPopup.h"
 #import "ServerUtility.h"
-#import <GoogleMaps/GoogleMaps.h>
+#import "GoogleMapsCompat.h"
 #import "C411StaticHelper.h"
 #import "C411LocationManager.h"
 #import "AppDelegate.h"

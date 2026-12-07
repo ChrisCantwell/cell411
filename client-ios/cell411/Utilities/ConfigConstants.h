@@ -169,7 +169,6 @@
 #define NEW_PUBLIC_CELL_ALERT_VALUE_OFF   @0
 
 #define CNAME "example.invalid"
-#define WZA_APP_NAME    @"REPLACE_LOCALLY"
 
 #define TIME_TO_LIVE_FOR_RIDE_REQ 30*60  ///IN seconds
 #define TIME_TO_LIVE_FOR_PICKUP_NOTIFY 60*60  ///IN seconds

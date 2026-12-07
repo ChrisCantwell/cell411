@@ -16,7 +16,7 @@
 #import "AppDelegate.h"
 #import <MBProgressHUD/MBProgressHUD.h>
 #import "C411ColorHelper.h"
-@import GooglePlaces;
+#import "GoogleMapsCompat.h"
 
 
 @interface C411RequestRideVC ()<GMSMapViewDelegate,GMSAutocompleteViewControllerDelegate,UITextFieldDelegate>

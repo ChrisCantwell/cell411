@@ -21,7 +21,7 @@
 #import "C411AlertNotificationPayload.h"
 #import <MBProgressHUD/MBProgressHUD.h>
 #import "C411LocationManager.h"
-#import <OpenInGoogleMaps/OpenInGoogleMapsController.h>
+#import "OpenInGoogleMapsCompat.h"
 #import "UIImage+ResizeAdditions.h"
 #import "MAJSQAsyncPhotoMediaItem.h"
 #import "C411ViewPhotoVC.h"

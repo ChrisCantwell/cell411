@@ -29,10 +29,9 @@
 //****************************************************
 -(void)applyColors {
     
-    ///Set text color on label
-    UIColor *primaryBGTextColor = [C411ColorHelper sharedInstance].primaryBGTextColor;
-    self.lblTitle.textColor = primaryBGTextColor;
-    self.lblSubtitle.textColor = primaryBGTextColor;
+    /// The stand-in welcome art is light, so the gallery copy is black instead of white.
+    self.lblTitle.textColor = [UIColor blackColor];
+    self.lblSubtitle.textColor = [UIColor blackColor];
 }
 
 -(void)registerForNotifications {

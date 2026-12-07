@@ -7,13 +7,13 @@
 //
 
 #import "C411MapVC.h"
-#import <GoogleMaps/GoogleMaps.h>
+#import "GoogleMapsCompat.h"
 #import "C411LocationManager.h"
 #import "Constants.h"
 #import "ConfigConstants.h"
 #import "C411AppDefaults.h"
 #import "AppDelegate.h"
-#import <OpenInGoogleMaps/OpenInGoogleMapsController.h>
+#import "OpenInGoogleMapsCompat.h"
 #import <MBProgressHUD/MBProgressHUD.h>
 #import "C411StaticHelper.h"
 #import <OBShapedButton/OBShapedButton.h>
@@ -5097,10 +5097,43 @@ static UIImage *defaultPinImage;
     [UIApplication sharedApplication].idleTimerDisabled = NO;
 }
 
+-(void)attachWatchURLFromBroadcast:(VideoPlayerViewController *)videoBroadcastingVC toParams:(NSMutableDictionary *)params
+{
+    NSString *watch = videoBroadcastingVC.watchURL;
+    if (watch.length == 0 || !params) {
+        return;
+    }
+    NSString *note = params[kSendAlertV3FuncParamAdditionalNoteKey];
+    if (![note isKindOfClass:[NSString class]]) {
+        note = @"";
+    }
+    if ([note rangeOfString:watch].location == NSNotFound) {
+        params[kSendAlertV3FuncParamAdditionalNoteKey] = note.length ? [note stringByAppendingFormat:@"\n%@", watch] : watch;
+    }
+}
+
+-(void)attachWatchURLFromBroadcast:(VideoPlayerViewController *)videoBroadcastingVC toAlert:(PFObject *)cell411Alert
+{
+    NSString *watch = videoBroadcastingVC.watchURL;
+    if (watch.length == 0 || !cell411Alert) {
+        return;
+    }
+    NSString *note = cell411Alert[kCell411AlertAdditionalNoteKey];
+    if (![note isKindOfClass:[NSString class]]) {
+        note = @"";
+    }
+    if ([note rangeOfString:watch].location == NSNotFound) {
+        cell411Alert[kCell411AlertAdditionalNoteKey] = note.length ? [note stringByAppendingFormat:@"\n%@", watch] : watch;
+    }
+}
+
 -(void)videoBroadcastingVCDidStartBroadcasting:(VideoPlayerViewController *)videoBroadcastingVC
 {
     if(videoBroadcastingVC.dictAlertParams){
         
+        NSMutableDictionary *params = [videoBroadcastingVC.dictAlertParams mutableCopy];
+        [self attachWatchURLFromBroadcast:videoBroadcastingVC toParams:params];
+        videoBroadcastingVC.dictAlertParams = params;
         __weak typeof(self) weakSelf = self;
         [self sendAlertWithAlertParams:videoBroadcastingVC.dictAlertParams andCompletion:^(BOOL succeeded, NSError * _Nullable error) {
             if(succeeded){
@@ -5113,6 +5146,7 @@ static UIImage *defaultPinImage;
         ///Update empty cell411alert object with saved data and its status to LIVE from PROC_VID
         ///1. copy data to empty alert object
         self.cell411AlertForVdoStreaming[kCell411AlertAdditionalNoteKey] = self.cell411AlertForVdoStreamingWithData[kCell411AlertAdditionalNoteKey];
+        [self attachWatchURLFromBroadcast:videoBroadcastingVC toAlert:self.cell411AlertForVdoStreaming];
         self.cell411AlertForVdoStreaming[kCell411AlertAlertTypeKey] = self.cell411AlertForVdoStreamingWithData[kCell411AlertAlertTypeKey];
         self.cell411AlertForVdoStreaming[kCell411AlertIssuedByKey] = self.cell411AlertForVdoStreamingWithData[kCell411AlertIssuedByKey];
         self.cell411AlertForVdoStreaming[kCell411AlertIssuerFirstNameKey] = self.cell411AlertForVdoStreamingWithData[kCell411AlertIssuerFirstNameKey];

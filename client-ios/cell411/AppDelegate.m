@@ -7,7 +7,7 @@
 //
 
 #import "AppDelegate.h"
-//#import <GoogleMaps/GoogleMaps.h>
+//#import "GoogleMapsCompat.h"
 #import <SDWebImage/UIImageView+WebCache.h>
 #import <MBProgressHUD/MBProgressHUD.h>
 #import <Parse/Parse.h>
@@ -19,8 +19,7 @@
 #import "C411PanicAlertSettings.h"
 #import "ServerUtility.h"
 #import "MAAlertPresenter.h"
-#import <Fabric/Fabric.h>
-#import <Crashlytics/Crashlytics.h>
+#import "Cell411CrashlyticsStub.h"
 #import "C411AlertSettings.h"
 #import "C411PrivacyPolicyVC.h"
 
@@ -60,7 +59,6 @@
 #endif
 
 @import UserNotifications;
-@import GooglePlaces;
 
 #define TIME_TO_LIVE 2*60*60  ///IN seconds
 
@@ -77,6 +75,157 @@
 
 @end
 
+static NSString * const Cell411ServerEndpointKey = @"endpoint";
+static NSString * const Cell411ServerResetKey = @"resetPending";
+static NSString * const Cell411ServerDefaultEndpoint = @"https://app.cell411.org/parse/";
+
+@implementation Cell411ServerSelection
+
++ (NSString *)defaultEndpoint {
+    return Cell411ServerDefaultEndpoint;
+}
+
++ (NSString *)storagePath {
+    NSString *support = NSSearchPathForDirectoriesInDomains(NSApplicationSupportDirectory, NSUserDomainMask, YES).firstObject;
+    [[NSFileManager defaultManager] createDirectoryAtPath:support withIntermediateDirectories:YES attributes:nil error:nil];
+    return [support stringByAppendingPathComponent:@"cell411-server-address.plist"];
+}
+
++ (NSDictionary *)storedValues {
+    NSDictionary *values = [NSDictionary dictionaryWithContentsOfFile:[self storagePath]];
+    return [values isKindOfClass:[NSDictionary class]] ? values : @{};
+}
+
++ (NSError *)errorWithMessage:(NSString *)message {
+    return [NSError errorWithDomain:@"Cell411Server" code:1 userInfo:@{NSLocalizedDescriptionKey: message ?: @""}];
+}
+
++ (BOOL)writeEndpoint:(NSString *)endpoint pending:(BOOL)pending error:(NSError **)error {
+    NSDictionary *values = @{
+        Cell411ServerEndpointKey: endpoint,
+        Cell411ServerResetKey: @(pending)
+    };
+    if ([values writeToFile:[self storagePath] atomically:YES]) {
+        return YES;
+    }
+    if (error) {
+        *error = [self errorWithMessage:@"Could not save the server. Your current server has not changed."];
+    }
+    return NO;
+}
+
++ (void)removeChildrenAtPath:(NSString *)root preservingPath:(NSString *)preserved {
+    if (root.length == 0) {
+        return;
+    }
+    NSFileManager *files = [NSFileManager defaultManager];
+    for (NSString *name in [files contentsOfDirectoryAtPath:root error:nil]) {
+        NSString *path = [root stringByAppendingPathComponent:name];
+        if (preserved.length > 0 && [path isEqualToString:preserved]) {
+            continue;
+        }
+        [files removeItemAtPath:path error:nil];
+    }
+}
+
++ (void)wipeLocalDataPreservingServerFile {
+    NSString *preserved = [self storagePath];
+    NSString *caches = NSSearchPathForDirectoriesInDomains(NSCachesDirectory, NSUserDomainMask, YES).firstObject;
+    NSString *documents = NSSearchPathForDirectoriesInDomains(NSDocumentDirectory, NSUserDomainMask, YES).firstObject;
+    NSString *library = NSSearchPathForDirectoriesInDomains(NSLibraryDirectory, NSUserDomainMask, YES).firstObject;
+    [self removeChildrenAtPath:caches preservingPath:nil];
+    [self removeChildrenAtPath:documents preservingPath:nil];
+    [self removeChildrenAtPath:NSTemporaryDirectory() preservingPath:nil];
+    [self removeChildrenAtPath:[preserved stringByDeletingLastPathComponent] preservingPath:preserved];
+    [self removeChildrenAtPath:[library stringByAppendingPathComponent:@"Private Documents"] preservingPath:nil];
+    NSString *bundleIdentifier = [[NSBundle mainBundle] bundleIdentifier];
+    if (bundleIdentifier.length > 0) {
+        [[NSUserDefaults standardUserDefaults] removePersistentDomainForName:bundleIdentifier];
+        [[NSUserDefaults standardUserDefaults] synchronize];
+    }
+}
+
++ (nullable NSString *)normalize:(NSString *)input error:(NSError **)error {
+    NSString *value = [input stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceAndNewlineCharacterSet]];
+    if (value.length == 0) {
+        if (error) {
+            *error = [self errorWithMessage:@"Enter a hostname or HTTPS Parse URL."];
+        }
+        return nil;
+    }
+    if ([value rangeOfString:@"://"].location == NSNotFound) {
+        value = [@"https://" stringByAppendingString:value];
+    }
+    NSURLComponents *parts = [NSURLComponents componentsWithString:value];
+    NSInteger port = parts.port != nil ? parts.port.integerValue : -1;
+    BOOL https = [parts.scheme.lowercaseString isEqualToString:@"https"];
+    if (!parts || !https || parts.host.length == 0 || parts.user.length > 0 || parts.password.length > 0
+        || parts.query.length > 0 || parts.fragment.length > 0 || port == 0 || port > 65535) {
+        if (error) {
+            *error = [self errorWithMessage:@"Use HTTPS with a valid hostname, no credentials, query, or fragment."];
+        }
+        return nil;
+    }
+    NSString *path = parts.percentEncodedPath ?: @"";
+    if (path.length == 0 || [path isEqualToString:@"/"]) {
+        path = @"/parse/";
+    }
+    if (![path hasSuffix:@"/"]) {
+        path = [path stringByAppendingString:@"/"];
+    }
+    BOOL relativeSegment = NO;
+    for (NSString *segment in [path componentsSeparatedByString:@"/"]) {
+        if ([segment isEqualToString:@"."] || [segment isEqualToString:@".."] ) {
+            relativeSegment = YES;
+        }
+    }
+    if ([path containsString:@"%"] || [path containsString:@"//"] || relativeSegment) {
+        if (error) {
+            *error = [self errorWithMessage:@"Use a simple absolute Parse path without encoded or relative segments."];
+        }
+        return nil;
+    }
+    NSString *portText = port > 0 ? [NSString stringWithFormat:@":%ld", (long)port] : @"";
+    return [NSString stringWithFormat:@"https://%@%@%@", parts.host.lowercaseString, portText, path];
+}
+
++ (NSString *)endpoint {
+    NSString *stored = [self storedValues][Cell411ServerEndpointKey];
+    NSString *normalized = [self normalize:(stored ?: Cell411ServerDefaultEndpoint) error:nil];
+    return normalized ?: Cell411ServerDefaultEndpoint;
+}
+
++ (BOOL)selectEndpoint:(NSString *)input error:(NSError **)error {
+    NSString *normalized = [self normalize:input error:error];
+    if (!normalized) {
+        return NO;
+    }
+    if ([normalized isEqualToString:[self endpoint]]) {
+        return YES;
+    }
+    return [self writeEndpoint:normalized pending:YES error:error];
+}
+
++ (void)prepareBeforeStartup {
+    NSDictionary *values = [self storedValues];
+    BOOL missing = values[Cell411ServerEndpointKey] == nil;
+    BOOL pending = [values[Cell411ServerResetKey] boolValue];
+    if (!missing && !pending) {
+        return;
+    }
+    NSString *endpoint = [self normalize:(values[Cell411ServerEndpointKey] ?: Cell411ServerDefaultEndpoint) error:nil];
+    if (endpoint.length == 0) {
+        endpoint = Cell411ServerDefaultEndpoint;
+    }
+    if (![self writeEndpoint:endpoint pending:YES error:nil]) {
+        return;
+    }
+    [self wipeLocalDataPreservingServerFile];
+    [self writeEndpoint:endpoint pending:NO error:nil];
+}
+
+@end
+
 @implementation AppDelegate
 
 
@@ -87,6 +236,9 @@
 
 - (BOOL)application:(UIApplication *)application didFinishLaunchingWithOptions:(NSDictionary *)launchOptions {
     // Override point for customization after application launch.
+    /// Apply a server change before Parse, Firebase, or anything else reads the old session.
+    [Cell411ServerSelection prepareBeforeStartup];
+    NSString *parseServer = [Cell411ServerSelection endpoint];
 #if (CHAT_ENABLED || NOTIFICATION_ACK_ENABLED)
     [FIRApp configure];
 #endif
@@ -99,7 +251,7 @@
     [Parse initializeWithConfiguration:[ParseClientConfiguration configurationWithBlock:^(id<ParseMutableClientConfiguration> configuration) {
         configuration.applicationId = PARSE_APP_ID;
         configuration.clientKey = PARSE_CLIENT_KEY;
-        configuration.server = @"https://example.invalid/";
+        configuration.server = parseServer;
         configuration.localDatastoreEnabled = YES; // If you need to enable local data store
     }]];
  
@@ -112,10 +264,9 @@
     [self validateFBAccessToken];
 #endif
     
-    ///Setup Google Map
-    [GMSServices provideAPIKey:GOOGLE_MAP_API_KEY];
-    ///Setup Places SDK
-    [GMSPlacesClient provideAPIKey:GOOGLE_MAP_API_KEY];
+    /// Map tiles are OpenFreeMap via MapLibre. These calls are no-ops; there is no Google key.
+    [GMSServices provideAPIKey:nil];
+    [GMSPlacesClient provideAPIKey:nil];
     
     ///set initial settings
     [self setInitialSettings];
@@ -127,7 +278,8 @@
         
     }
 
-    if ([self canShowMainInterface]) {
+    // The scene delegate creates the window. On iOS 27 that can happen after this method starts.
+    if (self.window.rootViewController.storyboard != nil && [self canShowMainInterface]) {
         [self showMainInterface];
     }
     
@@ -303,6 +455,9 @@
 
 -(void)showMainInterface
 {
+    if (self.window.rootViewController.storyboard == nil) {
+        return;
+    }
     UINavigationController *mainInterfaceNavC = [self.window.rootViewController.storyboard instantiateViewControllerWithIdentifier:@"MainInterfaceNavC"];
     self.window.rootViewController = mainInterfaceNavC;
     
@@ -4606,4 +4761,28 @@ didReceiveNotificationResponse:(UNNotificationResponse *)response
     }
 }
 
+@end
+
+@implementation Fabric
++ (instancetype)with:(NSArray *)kitClasses {
+    (void)kitClasses;
+    return [[self alloc] init];
+}
+@end
+
+@implementation Crashlytics
++ (instancetype)sharedInstance {
+    static Crashlytics *instance = nil;
+    static dispatch_once_t onceToken;
+    dispatch_once(&onceToken, ^{
+        instance = [[self alloc] init];
+    });
+    return instance;
+}
+- (void)setUserIdentifier:(NSString *)identifier {
+    (void)identifier;
+}
+- (void)setUserName:(NSString *)name {
+    (void)name;
+}
 @end
