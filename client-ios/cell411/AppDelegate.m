@@ -420,6 +420,7 @@ static NSString * const Cell411ServerDefaultEndpoint = @"https://app.cell411.org
 
 - (void)applicationDidBecomeActive:(UIApplication *)application {
     // Restart any tasks that were paused (or not yet started) while the application was inactive. If the application was previously in the background, optionally refresh the user interface.
+    [C411StaticHelper refreshTabBadges];
 #if FB_ENABLED
       [FBSDKAppEvents activateApp];
 #endif

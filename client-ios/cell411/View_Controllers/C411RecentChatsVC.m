@@ -19,6 +19,7 @@
 #import "C411ChatEntitiesListVC.h"
 #import "MAAlertPresenter.h"
 #import "C411ColorHelper.h"
+#import "C411StaticHelper.h"
 #import "Constants.h"
 
 @interface C411RecentChatsVC ()<UITableViewDataSource, UITableViewDelegate,UIGestureRecognizerDelegate>
@@ -52,6 +53,7 @@
 {
     [super viewWillAppear:animated];
     [self refreshChatList];
+    [C411StaticHelper refreshTabBadges];
 }
 
 - (void)didReceiveMemoryWarning {

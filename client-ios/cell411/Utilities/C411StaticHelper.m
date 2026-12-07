@@ -3975,4 +3975,106 @@ static NSString *docDirPath;
     return ([user[kUserIsDeletedKey]integerValue] == 1);
 }
 
+static NSInteger C411TabBadgeGeneration = 0;
+
+static UITabBarItem *C411TabItemTitled(NSString *title)
+{
+    UIWindow *window = [AppDelegate sharedInstance].window;
+    NSMutableArray *stack = [NSMutableArray array];
+    if (window.rootViewController) {
+        [stack addObject:window.rootViewController];
+    }
+    while (stack.count > 0) {
+        UIViewController *controller = [stack lastObject];
+        [stack removeLastObject];
+        if ([controller isKindOfClass:[UITabBarController class]]) {
+            for (UIViewController *child in ((UITabBarController *)controller).viewControllers) {
+                if ([child.tabBarItem.title isEqualToString:title]) {
+                    return child.tabBarItem;
+                }
+            }
+        }
+        if (controller.presentedViewController) {
+            [stack addObject:controller.presentedViewController];
+        }
+        [stack addObjectsFromArray:controller.childViewControllers];
+    }
+    return nil;
+}
+
+static void C411ApplyTabBadge(UITabBarItem *item, NSInteger count, BOOL failed)
+{
+    if (!item) {
+        return;
+    }
+    UIColor *red = [UIColor colorWithRed:198.0/255.0 green:40.0/255.0 blue:40.0/255.0 alpha:1.0];
+    item.badgeColor = red;
+    [item setBadgeTextAttributes:@{NSForegroundColorAttributeName: [UIColor whiteColor]} forState:UIControlStateNormal];
+    if (failed) {
+        /// A failed count must not look like zero.
+        if (item.badgeValue.length == 0) {
+            item.badgeValue = @"!";
+        }
+        return;
+    }
+    if (count <= 0) {
+        item.badgeValue = nil;
+        return;
+    }
+    item.badgeValue = count > 99 ? @"99+" : [NSString stringWithFormat:@"%ld", (long)count];
+}
+
++(void)refreshTabBadges
+{
+    if (![NSThread isMainThread]) {
+        dispatch_async(dispatch_get_main_queue(), ^{
+            [self refreshTabBadges];
+        });
+        return;
+    }
+    PFUser *me = [PFUser currentUser];
+    UITabBarItem *friends = C411TabItemTitled(@"Friends");
+    UITabBarItem *chats = C411TabItemTitled(@"Chats");
+    if (!me || (!friends && !chats)) {
+        return;
+    }
+    NSInteger generation = ++C411TabBadgeGeneration;
+    if (friends) {
+        PFQuery *query = [PFQuery queryWithClassName:@"Request"];
+        [query whereKey:@"sentTo" equalTo:me];
+        [query whereKey:@"status" containedIn:@[@"PENDING", @"RESENT"]];
+        /// Friend requests have no cell. Cell join requests do.
+        [query whereKeyDoesNotExist:@"cell"];
+        [query countObjectsInBackgroundWithBlock:^(int number, NSError *error) {
+            dispatch_async(dispatch_get_main_queue(), ^{
+                if (generation != C411TabBadgeGeneration) {
+                    return;
+                }
+                C411ApplyTabBadge(friends, number, error != nil);
+            });
+        }];
+    }
+    if (chats) {
+        [PFCloud callFunctionInBackground:@"chatUnreadState" withParameters:@{} block:^(id result, NSError *error) {
+            dispatch_async(dispatch_get_main_queue(), ^{
+                if (generation != C411TabBadgeGeneration) {
+                    return;
+                }
+                NSNumber *total = nil;
+                if (!error && [result isKindOfClass:[NSDictionary class]]) {
+                    id value = [(NSDictionary *)result objectForKey:@"total"];
+                    if ([value isKindOfClass:[NSNumber class]]) {
+                        total = value;
+                    }
+                }
+                if (!total || total.integerValue < 0) {
+                    C411ApplyTabBadge(chats, 0, YES);
+                    return;
+                }
+                C411ApplyTabBadge(chats, total.integerValue, NO);
+            });
+        }];
+    }
+}
+
 @end

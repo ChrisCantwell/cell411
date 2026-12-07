@@ -223,4 +223,6 @@ typedef enum{
 +(UIImage *)getMapObjectiveMarkerImageForCategory:(MapObjectiveCategory)category;
 +(UIImage *)getMapObjectiveImageForCategory:(MapObjectiveCategory)category;
 +(BOOL)isUserDeleted:(PFUser *)user;
+/// Red tab counts: incoming pending friend requests, and unread chats from chatUnreadState.
++(void)refreshTabBadges;
 @end

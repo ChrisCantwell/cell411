@@ -191,6 +191,7 @@ static UIImage *defaultPinImage;
 -(void)viewDidAppear:(BOOL)animated
 {
     [super viewDidAppear:animated];
+    [C411StaticHelper refreshTabBadges];
     if (self.isFirstTime) {
         
         self.firstTime = NO;
