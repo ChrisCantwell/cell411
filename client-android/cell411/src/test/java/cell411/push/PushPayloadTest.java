@@ -39,6 +39,37 @@ public class PushPayloadTest
   }
 
   @Test
+  public void rideClassesGetGenericPrivacySafeMessages()
+  {
+    Map<String, String> map = validMap();
+    map.put(PushContract.KEY_CLASS_NAME, PushContract.CLASS_RIDE_REQUEST);
+    PushPayload request = PushPayload.from(map);
+    assertTrue(request != null);
+    if (request != null) {
+      assertEquals("Ride request", request.genericMessage());
+      assertEquals("obj:RideRequest:abc123", request.dedupKey());
+    }
+    map.put(PushContract.KEY_CLASS_NAME, PushContract.CLASS_RIDE_RESPONSE);
+    PushPayload response = PushPayload.from(map);
+    assertTrue(response != null);
+    if (response != null) {
+      assertEquals("Ride offer", response.genericMessage());
+    }
+    map.put(PushContract.KEY_CLASS_NAME, PushContract.CLASS_ADDITIONAL_NOTE_4_RIDE);
+    PushPayload note = PushPayload.from(map);
+    assertTrue(note != null);
+    if (note != null) {
+      assertEquals("Ride message", note.genericMessage());
+    }
+    map.put(PushContract.KEY_CLASS_NAME, "SomethingNew");
+    PushPayload unknown = PushPayload.from(map);
+    assertTrue(unknown != null);
+    if (unknown != null) {
+      assertEquals("Update", unknown.genericMessage());
+    }
+  }
+
+  @Test
   public void eventIsOptional()
   {
     Map<String, String> map = validMap();

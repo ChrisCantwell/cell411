@@ -37,6 +37,8 @@ public class MultiCacheObject implements ValueObserver<ParseUser>
   private final AlertWatcher mAlertWatcher = new AlertWatcher(mRelationWatcher);
   private final CellWatcher<XPublicCell> mPublicCellWatcher = new CellWatcher<>(mRelationWatcher, XPublicCell.class);
   private final ChatRoomWatcher mChatRoomWatcher = new ChatRoomWatcher(mRelationWatcher);
+  private final RideRequestWatcher mRideRequestWatcher = new RideRequestWatcher(mRelationWatcher);
+  private final RideResponseWatcher mRideResponseWatcher = new RideResponseWatcher(mRelationWatcher);
   private final UpdateWatcher mUpdateWatcher = new UpdateWatcher(mRelationWatcher);
   int mId = smId++;
   String mName = "MultiCache: " + mId;
@@ -71,6 +73,14 @@ public class MultiCacheObject implements ValueObserver<ParseUser>
 
   public synchronized ChatRoomWatcher getChatRoomWatcher() {
     return mChatRoomWatcher;
+  }
+
+  public synchronized RideRequestWatcher getRideRequestWatcher() {
+    return mRideRequestWatcher;
+  }
+
+  public synchronized RideResponseWatcher getRideResponseWatcher() {
+    return mRideResponseWatcher;
   }
 
   public synchronized UserWatcher getUserWatcher() {
@@ -114,6 +124,8 @@ public class MultiCacheObject implements ValueObserver<ParseUser>
     getUpdateWatcher().createSubscription();
     getRequestWatcher().createSubscription();
     getChatRoomWatcher().createSubscription();
+    getRideRequestWatcher().createSubscription();
+    getRideResponseWatcher().createSubscription();
     getPublicCellWatcher().createSubscription();
     getPrivateCellWatcher().createSubscription();
   }

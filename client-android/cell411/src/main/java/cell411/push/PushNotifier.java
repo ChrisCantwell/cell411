@@ -103,6 +103,8 @@ public class PushNotifier
         return CHANNEL_ALERT;
       case PushContract.CLASS_REQUEST:
       case PushContract.CLASS_RESPONSE:
+      case PushContract.CLASS_RIDE_REQUEST:
+      case PushContract.CLASS_RIDE_RESPONSE:
         return CHANNEL_REQUEST;
       default:
         return CHANNEL_CHAT;

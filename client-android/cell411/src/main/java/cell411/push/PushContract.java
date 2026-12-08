@@ -38,6 +38,9 @@ public final class PushContract
   public static final String CLASS_CHAT_MSG = "ChatMsg";
   public static final String CLASS_RESPONSE = "Response";
   public static final String CLASS_PUBLIC_CELL = "PublicCell";
+  public static final String CLASS_RIDE_REQUEST = "RideRequest";
+  public static final String CLASS_RIDE_RESPONSE = "RideResponse";
+  public static final String CLASS_ADDITIONAL_NOTE_4_RIDE = "AdditionalNote4Ride";
 
   /** Prefix for object identity dedup keys. */
   public static final String OBJECT_KEY_PREFIX = "obj:";

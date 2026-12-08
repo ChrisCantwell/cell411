@@ -122,6 +122,12 @@ public class PushPayload
         return "New chat message";
       case PushContract.CLASS_RESPONSE:
         return "Response update";
+      case PushContract.CLASS_RIDE_REQUEST:
+        return "Ride request";
+      case PushContract.CLASS_RIDE_RESPONSE:
+        return "Ride offer";
+      case PushContract.CLASS_ADDITIONAL_NOTE_4_RIDE:
+        return "Ride message";
       default:
         return "Update";
     }
