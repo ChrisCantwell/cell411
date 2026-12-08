@@ -77,25 +77,32 @@ async function submitReview(req) {
       ride.userPointerValue(targetRide.get('selectedUser'))].sort().join(',');
     if (pair !== [user.id, ratedUserId].sort().join(','))
       throw new Error('this ride does not involve both users');
-    const dupe = await new Parse.Query('Review').equalTo('rideRequestId', reviewRequestId).first(master);
-    if (dupe) return {success: false, message: 'this ride is already reviewed'};
   } else {
     targetRide = await completedRideBetween(user.id, ratedUserId);
     if (!targetRide) return {success: false, message: 'a completed ride is required before reviewing'};
   }
-  const review = new Parse.Object('Review');
-  review.set('ratedUser', ride.pointer(ratedUserId));
-  review.set('ratedBy', ride.pointer(user.id));
+  // iOS parity: C411RideReviewsVC keeps reviewByCurrentUser and updates it in
+  // place, so there is one review per reviewer->target pair and both sides of a
+  // ride may review each other (each rates the other user).
+  const mine = new Parse.Query('Review');
+  mine.equalTo('ratedBy', ride.pointer(user.id));
+  mine.equalTo('ratedUser', ride.pointer(ratedUserId));
+  const review = await mine.first(master) || new Parse.Object('Review');
+  const updated = Boolean(review.id);
+  if (!updated) {
+    review.set('ratedUser', ride.pointer(ratedUserId));
+    review.set('ratedBy', ride.pointer(user.id));
+    const acl = new Parse.ACL();
+    acl.setPublicReadAccess(true);
+    acl.setWriteAccess(user.id, true);
+    review.setACL(acl);
+  }
   if (reviewRequestId != null) review.set('rideRequestId', reviewRequestId);
   review.set('title', title.trim());
-  if (comment) review.set('comment', comment);
+  if (comment != null) review.set('comment', comment);
   review.set('rating', rating);
-  const acl = new Parse.ACL();
-  acl.setPublicReadAccess(true);
-  acl.setWriteAccess(user.id, true);
-  review.setACL(acl);
   await review.save(null, master);
-  return {success: true, review: review.id, rideRequestId: targetRide.id};
+  return {success: true, review: review.id, rideRequestId: targetRide.id, updated};
 }
 
 Parse.Cloud.define('saveDriverProfile', saveDriverProfile);

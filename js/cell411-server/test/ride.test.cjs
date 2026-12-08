@@ -527,7 +527,7 @@ test('saveDriverProfile upserts one profile with strict validation', async () =>
   assert.equal(profile.fields.pickUpCost, 7);
 });
 
-test('submitReview requires a completed ride and one review per ride', async () => {
+test('submitReview requires a completed ride and upserts one review per reviewer', async () => {
   const s = makeParse();
   s.fixture('User', 'rider');
   s.fixture('User', 'driver');
@@ -566,11 +566,17 @@ test('submitReview requires a completed ride and one review per ride', async () 
   assert.equal(review.fields.comment, 'on time');
   assert.equal(review.acl.publicRead, true);
   const again = await handlers.submitReview({user: s.user('rider'),
-    params: {...params, rideRequestId: 'req-1'}});
-  assert.equal(again.success, false);
-  assert.match(again.message, /already reviewed/);
+    params: {...params, rating: 4, title: 'updated', rideRequestId: 'req-1'}});
+  assert.equal(again.success, true);
+  assert.equal(again.updated, true);
+  assert.equal(s.saved('Review').length, 1);
+  assert.equal(review.fields.rating, 4);
+  assert.equal(review.fields.title, 'updated');
+  assert.equal(review.fields.comment, 'on time');
   const fromDriver = await handlers.submitReview({user: s.user('driver'),
-    params: {ratedUserId: 'rider', rating: 4, title: 'good passenger'}});
+    params: {ratedUserId: 'rider', rating: 4, title: 'good passenger',
+      rideRequestId: 'req-1'}});
   assert.equal(fromDriver.success, true);
+  assert.equal(fromDriver.updated, false);
   assert.equal(s.saved('Review').length, 2);
 });
