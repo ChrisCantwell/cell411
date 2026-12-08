@@ -195,9 +195,10 @@ export const PROFILE_FIELDS = [
 
 export const BLOOD_TYPES = ["?", "A-", "A+", "B-", "B+", "AB-", "AB+", "O-", "O+"];
 
-export async function saveUser(config, session, { patrolMode, patrolRadiusKm, latitude, longitude, consented, profile } = {}) {
+export async function saveUser(config, session, { patrolMode, patrolRadiusKm, latitude, longitude, consented, rideRequestAlert, profile } = {}) {
   const body = {};
   if (patrolMode != null) body.patrolMode = Boolean(patrolMode);
+  if (rideRequestAlert != null) body.rideRequestAlert = Boolean(rideRequestAlert);
   if (patrolRadiusKm != null) {
     // sendAlert clamps the server side at 400 km; match it here.
     const km = Number(patrolRadiusKm);
@@ -962,4 +963,160 @@ export function normalizeAlertHeadline(value) {
   const headline = value.trim();
   if (!headline || headline.length > 80 || /[\p{Cc}\u2028\u2029]/u.test(headline)) throw Error('Enter a one-line headline (1–80 characters)');
   return headline;
+}
+
+// ---- Ride hailing ----------------------------------------------------------
+// Wire contract shared with client-ios (Constants.h) and the Android model
+// layer: dropLocation is "lat,lng", cost is a Number, statuses are
+// Pending/Selected/Cancelled and WAITING/CONFIRMED/REJECTED. All rides go
+// through the vetted cloud functions; the classes are master-only on write.
+
+async function rideCall(config, session, name, params) {
+  const payload = await parseFetch(config, 'functions/' + name, {
+    method: 'POST', sessionToken: session.sessionToken, body: params,
+  });
+  return payload.result || {};
+}
+
+/** sendRideRequest {rideRequestId:uuid, pickupLocation:{latitude,longitude}, dropLocation:"lat,lng", radiusMiles, additionalNote?}. */
+export function sendRideRequest(config, session, { rideRequestId, pickupLocation, dropLocation, radiusMiles, additionalNote }) {
+  return rideCall(config, session, 'sendRideRequest', {
+    rideRequestId,
+    pickupLocation: { __type: 'GeoPoint', latitude: pickupLocation.latitude, longitude: pickupLocation.longitude },
+    dropLocation,
+    radiusMiles,
+    additionalNote,
+  });
+}
+
+/** cancelRideRequest {rideRequestId}. Rider-only. */
+export function cancelRideRequest(config, session, rideRequestId) {
+  return rideCall(config, session, 'cancelRideRequest', { rideRequestId });
+}
+
+/** sendRideResponse {rideResponseId:uuid, rideRequestId, cost:Number, additionalNote?}. Driver-only. */
+export function sendRideResponse(config, session, params) {
+  return rideCall(config, session, 'sendRideResponse', params);
+}
+
+/** declineRideRequest {rideRequestId}. Driver declines without countering. */
+export function declineRideRequest(config, session, rideRequestId) {
+  return rideCall(config, session, 'declineRideRequest', { rideRequestId });
+}
+
+/** resolveRideResponse {rideResponseId, action:'accept'|'reject'}. Rider-only. */
+export function resolveRideResponse(config, session, rideResponseId, action) {
+  return rideCall(config, session, 'resolveRideResponse', { rideResponseId, action });
+}
+
+/** updateRideStatus {rideRequestId, flag:'pickupReached'|'rideCompleted'|'overlayDismissed'}. */
+export function updateRideStatus(config, session, rideRequestId, flag) {
+  return rideCall(config, session, 'updateRideStatus', { rideRequestId, flag });
+}
+
+/** addRideNote {rideResponseId, note}. Both participants of that response. */
+export function addRideNote(config, session, rideResponseId, note) {
+  return rideCall(config, session, 'addRideNote', { rideResponseId, note });
+}
+
+/** markRideResponseSeen {rideResponseId, by:'rider'|'driver'}. */
+export function markRideResponseSeen(config, session, rideResponseId, by) {
+  return rideCall(config, session, 'markRideResponseSeen', { rideResponseId, by });
+}
+
+/** saveDriverProfile {pickUpCost, perMinuteCost, perMileCost, currency, is*Accepted}. */
+export function saveDriverProfile(config, session, params) {
+  return rideCall(config, session, 'saveDriverProfile', params);
+}
+
+/** submitReview {ratedUserId, rating:Number 1..5, title, comment?, rideRequestId?}. */
+export function submitReview(config, session, params) {
+  return rideCall(config, session, 'submitReview', params);
+}
+
+/** Ride requests I issued (rider side), newest first, with my responses. */
+export async function listMyRideRequests(config, session) {
+  const payload = await parseFetch(config, 'classes/RideRequest', {
+    sessionToken: session.sessionToken,
+    query: {
+      where: { requestedBy: userPointer(session.objectId) },
+      include: 'requestedBy,selectedUser',
+      order: '-createdAt', limit: 50,
+    },
+  });
+  return payload.results || [];
+}
+
+/** Ride requests targeting me (driver side), open ones first, newest first. */
+export async function listDriverRideRequests(config, session) {
+  const payload = await parseFetch(config, 'classes/RideRequest', {
+    sessionToken: session.sessionToken,
+    query: {
+      where: { targetMembers: userPointer(session.objectId) },
+      include: 'requestedBy,selectedUser',
+      order: '-createdAt', limit: 50,
+    },
+  });
+  return payload.results || [];
+}
+
+/** Responses to one ride request (rider side), newest first. */
+export async function listRideResponses(config, session, rideRequestIds) {
+  if (!Array.isArray(rideRequestIds) || !rideRequestIds.length) return [];
+  const payload = await parseFetch(config, 'classes/RideResponse', {
+    sessionToken: session.sessionToken,
+    query: {
+      where: { rideRequestId: { $in: rideRequestIds } },
+      include: 'respondedBy',
+      order: '-createdAt', limit: 50,
+    },
+  });
+  return payload.results || [];
+}
+
+/** My offers (driver side), newest first. */
+export async function listMyRideResponses(config, session) {
+  const payload = await parseFetch(config, 'classes/RideResponse', {
+    sessionToken: session.sessionToken,
+    query: {
+      where: { respondedBy: userPointer(session.objectId) },
+      include: 'respondedBy',
+      order: '-createdAt', limit: 50,
+    },
+  });
+  return payload.results || [];
+}
+
+/** Notes on one response's thread, oldest first (chat order). */
+export async function listRideNotes(config, session, rideResponseId) {
+  const payload = await parseFetch(config, 'classes/AdditionalNote4Ride', {
+    sessionToken: session.sessionToken,
+    query: {
+      where: { rideResponseId: String(rideResponseId) },
+      order: 'createdAt', limit: 100,
+    },
+  });
+  return payload.results || [];
+}
+
+/** Reviews of one user (driver trust row), newest first. */
+export async function listRideReviews(config, session, userObjectId) {
+  const payload = await parseFetch(config, 'classes/Review', {
+    sessionToken: session.sessionToken,
+    query: {
+      where: { ratedUser: userPointer(userObjectId) },
+      include: 'ratedBy',
+      order: '-createdAt', limit: 50,
+    },
+  });
+  return payload.results || [];
+}
+
+/** One user's saved DriverProfile (null when never saved). */
+export async function getDriverProfile(config, session, userObjectId) {
+  const payload = await parseFetch(config, 'classes/DriverProfile', {
+    sessionToken: session.sessionToken,
+    query: { where: { user: userPointer(userObjectId) }, limit: 1 },
+  });
+  return (payload.results || [])[0] || null;
 }
