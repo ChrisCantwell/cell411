@@ -292,6 +292,8 @@ async function leavePublicCell(user, cell) {
   return { success: true, message: "Left cell" };
 }
 module.exports.storeUpdates=storeUpdates;
+module.exports.blocks=blocks;
+module.exports.validGeoPoint=validGeoPoint;
 module.exports.blockCheck=blockCheck;
 module.exports.markFriendRequests=markFriendRequests;
 module.exports.createFriendship=createFriendship;

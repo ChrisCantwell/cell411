@@ -1,0 +1,43 @@
+{
+  "className": "RideResponse",
+  "fields": {
+    "objectId": {
+      "type": "String"
+    },
+    "createdAt": {
+      "type": "Date"
+    },
+    "updatedAt": {
+      "type": "Date"
+    },
+    "ACL": {
+      "type": "ACL"
+    },
+    "respondedBy": {
+      "type": "Pointer",
+      "required": true,
+      "targetClass": "_User"
+    },
+    "rideRequestId": {
+      "type": "String"
+    },
+    "cost": {
+      "type": "Number"
+    },
+    "additionalNote": {
+      "type": "String"
+    },
+    "seen": {
+      "type": "Boolean"
+    },
+    "status": {
+      "type": "String"
+    },
+    "seenByDriver": {
+      "type": "Boolean"
+    },
+    "overlayDismissed": {
+      "type": "Boolean"
+    }
+  }
+}

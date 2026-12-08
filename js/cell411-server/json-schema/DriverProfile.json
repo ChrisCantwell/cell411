@@ -1,0 +1,49 @@
+{
+  "className": "DriverProfile",
+  "fields": {
+    "objectId": {
+      "type": "String"
+    },
+    "createdAt": {
+      "type": "Date"
+    },
+    "updatedAt": {
+      "type": "Date"
+    },
+    "ACL": {
+      "type": "ACL"
+    },
+    "user": {
+      "type": "Pointer",
+      "required": true,
+      "targetClass": "_User"
+    },
+    "pickUpCost": {
+      "type": "Number"
+    },
+    "perMinuteCost": {
+      "type": "Number"
+    },
+    "perMileCost": {
+      "type": "Number"
+    },
+    "isCashAccepted": {
+      "type": "Boolean"
+    },
+    "isSilverAccepted": {
+      "type": "Boolean"
+    },
+    "isCryptoAccepted": {
+      "type": "Boolean"
+    },
+    "isBarteringAccepted": {
+      "type": "Boolean"
+    },
+    "isCreditCardAccepted": {
+      "type": "Boolean"
+    },
+    "currency": {
+      "type": "String"
+    }
+  }
+}

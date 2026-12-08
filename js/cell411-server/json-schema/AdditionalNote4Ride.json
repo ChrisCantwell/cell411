@@ -1,0 +1,30 @@
+{
+  "className": "AdditionalNote4Ride",
+  "fields": {
+    "objectId": {
+      "type": "String"
+    },
+    "createdAt": {
+      "type": "Date"
+    },
+    "updatedAt": {
+      "type": "Date"
+    },
+    "ACL": {
+      "type": "ACL"
+    },
+    "writerId": {
+      "type": "String",
+      "required": true
+    },
+    "writerName": {
+      "type": "String"
+    },
+    "note": {
+      "type": "String"
+    },
+    "rideResponseId": {
+      "type": "String"
+    }
+  }
+}

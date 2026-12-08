@@ -1,0 +1,58 @@
+{
+  "className": "RideRequest",
+  "fields": {
+    "objectId": {
+      "type": "String"
+    },
+    "createdAt": {
+      "type": "Date"
+    },
+    "updatedAt": {
+      "type": "Date"
+    },
+    "ACL": {
+      "type": "ACL"
+    },
+    "requestedBy": {
+      "type": "Pointer",
+      "required": true,
+      "targetClass": "_User"
+    },
+    "pickUpLocation": {
+      "type": "GeoPoint"
+    },
+    "dropLocation": {
+      "type": "String"
+    },
+    "targetMembers": {
+      "type": "Array"
+    },
+    "initiatedBy": {
+      "type": "Relation",
+      "targetClass": "_User"
+    },
+    "rejectedBy": {
+      "type": "Relation",
+      "targetClass": "_User"
+    },
+    "additionalNote": {
+      "type": "String"
+    },
+    "selectedUser": {
+      "type": "Pointer",
+      "targetClass": "_User"
+    },
+    "status": {
+      "type": "String"
+    },
+    "overlayDismissed": {
+      "type": "Boolean"
+    },
+    "rideCompleted": {
+      "type": "Boolean"
+    },
+    "pickupReached": {
+      "type": "Boolean"
+    }
+  }
+}

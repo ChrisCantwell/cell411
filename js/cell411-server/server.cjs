@@ -20,7 +20,7 @@ const mailAdapter={
  appId:c.appId,clientKey:c.clientKey,masterKey:c.masterKey,appName:'Cell411',
  databaseURI:c.databaseURI,serverURL:'http://127.0.0.1:14411/parse',
  publicServerURL:'https://mail.getcell411.com/parse',cloud:__dirname+'/cloud.cjs',
- liveQuery:{classNames:['Alert','Response','ChatMsg','Request','AdditionalNote','Update']},
+ liveQuery:{classNames:['Alert','Response','ChatMsg','Request','AdditionalNote','Update','RideRequest','RideResponse','AdditionalNote4Ride']},
  allowClientClassCreation:false,allowCustomObjectId:true,directAccess:false,
  masterKeyIps:['127.0.0.1','::1'],logLevel:'error',silent:true,
  enableAnonymousUsers:false,verifyUserEmails:true,emailVerifyTokenValidityDuration:7*24*60*60,emailVerifyTokenReuseIfValid:true,emailAdapter:mailAdapter,

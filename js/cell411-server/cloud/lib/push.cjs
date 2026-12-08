@@ -5,9 +5,11 @@ const fs = require("node:fs");
 const master = {useMasterKey: true};
 const SERVER_URL = "https://mail.getcell411.com/parse/";
 const KEY_PATH = "/etc/cell411-backend/firebase-service-account.json";
-const TYPES = new Set(["Alert", "ChatMsg", "Request", "Response"]);
+const TYPES = new Set(["Alert", "ChatMsg", "Request", "Response", "RideRequest", "RideResponse", "AdditionalNote4Ride"]);
+// Author fields across classes; the writer never gets a wake-up for its own object.
+const AUTHOR_FIELDS = ["owner", "requestedBy", "respondedBy", "ratedBy", "writerId"];
 const hash = value => crypto.createHash("sha256").update(value).digest("hex");
-const idOf = value => value?.id || value?.objectId;
+const idOf = value => value?.id || value?.objectId || (typeof value === "string" && value ? value : undefined);
 let schemaReady, bearer, draining = false;
 function deviceParams(params) {
   if (!params || typeof params.deviceId !== "string" ||
@@ -66,16 +68,17 @@ async function unregister(req) {
 }
 function recipients(object) {
   const acl = object.getACL()?.toJSON() || {};
-  const owner = idOf(object.get("owner"));
-  return Object.keys(acl).filter(id => id !== "*" && !id.startsWith("role:") &&
-    id !== owner && acl[id]?.read === true);
+  const skip = new Set(["*"]);
+  for (const field of AUTHOR_FIELDS) {
+    const author = idOf(object.get(field));
+    if (author) skip.add(author);
+  }
+  return Object.keys(acl).filter(id => !skip.has(id) && !id.startsWith("role:") &&
+    acl[id]?.read === true);
 }
-async function enqueue(req) {
-  const object = req.object;
-  if (!TYPES.has(object.className) || req.original) return;
+async function nudge(object, eventId, recipientIds) {
   await ensureSchema();
-  const eventId = object.className + ":" + object.id;
-  for (const userId of recipients(object)) {
+  for (const userId of (recipientIds || recipients(object))) {
     const objectId = hash(eventId + ":" + userId);
     if (await new Parse.Query("PushDelivery").equalTo("objectId", objectId).first(master)) continue;
     const row = new Parse.Object("PushDelivery");
@@ -89,6 +92,11 @@ async function enqueue(req) {
       if (!(await new Parse.Query("PushDelivery").equalTo("objectId", objectId).first(master))) throw error;
     }
   }
+}
+async function enqueue(req) {
+  const object = req.object;
+  if (!TYPES.has(object.className) || req.original) return;
+  await nudge(object, object.className + ":" + object.id);
 }
 async function accessToken() {
   if (bearer && bearer.until > Date.now()) return bearer;
@@ -170,4 +178,4 @@ function install({background=true}={}) {
   const timer = setInterval(()=>drain().catch(()=>console.error("Push delivery retry pending")),10000);
   timer.unref();
 }
-module.exports={install,register,unregister,ensureSchema,recipients,enqueue,send,drain,deviceParams};
+module.exports={install,register,unregister,ensureSchema,recipients,enqueue,nudge,send,drain,deviceParams};

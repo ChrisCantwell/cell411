@@ -2,7 +2,7 @@
 Parse.allowCustomObjectId=true;
 for(const name of ['PrivateCell','PublicCell','Alert','Response','ChatRoom','ChatMsg','Request','AdditionalNote']) global[name]=Parse.Object.extend(name);
 global.findFully=async query=>{const out=[];await query.each(obj=>out.push(obj),{useMasterKey:true});return out;};
-for(const file of ['signUp.cjs','setPassword.cjs','checkLogin.cjs','relations.cjs','sendAlert.cjs','sendRequest.cjs','sendRequestResponse.cjs']) require(__dirname+'/cloud/'+file);
+for(const file of ['signUp.cjs','setPassword.cjs','checkLogin.cjs','relations.cjs','sendAlert.cjs','sendRequest.cjs','sendRequestResponse.cjs','sendRideRequest.cjs','sendRideResponse.cjs','resolveRideResponse.cjs','rideProfile.cjs']) require(__dirname+'/cloud/'+file);
 const { mirrorFriendRemovals, assertMembersAreFriends, privateCellAcl, guardPublicCell, guardPublicCellDelete } = require(__dirname+'/cloud/lib/modelUtils.cjs');
 const chat = require(__dirname+'/cloud/lib/chat.cjs');
 const images = require(__dirname+'/cloud/lib/images.cjs');

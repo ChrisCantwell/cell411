@@ -1,0 +1,39 @@
+{
+  "className": "Review",
+  "fields": {
+    "objectId": {
+      "type": "String"
+    },
+    "createdAt": {
+      "type": "Date"
+    },
+    "updatedAt": {
+      "type": "Date"
+    },
+    "ACL": {
+      "type": "ACL"
+    },
+    "ratedUser": {
+      "type": "Pointer",
+      "required": true,
+      "targetClass": "_User"
+    },
+    "ratedBy": {
+      "type": "Pointer",
+      "required": true,
+      "targetClass": "_User"
+    },
+    "rideRequestId": {
+      "type": "String"
+    },
+    "title": {
+      "type": "String"
+    },
+    "comment": {
+      "type": "String"
+    },
+    "rating": {
+      "type": "Number"
+    }
+  }
+}
