@@ -56,8 +56,29 @@ public class Cell411NavView
     setActionView(mNavMenu, R.id.nav_faq_and_tutorials);
     setActionVisible(mNavMenu, R.id.nav_notifications);
     setActionVisible(mNavMenu, R.id.nav_know_your_rights);
+    applyRideHailingFlag(mNavMenu);
     setupLogout();
     ThreadUtil.onMain(navHeaderMain);
+  }
+
+  /**
+   * Ride hailing (Phase 3): every ride entry point hides when the feature
+   * flag is off (parity with iOS RIDE_HAILING_ENABLED).
+   */
+  private void applyRideHailingFlag(Menu navMenu)
+  {
+    if (navMenu == null) {
+      return;
+    }
+    boolean enabled = cell411.config.ConfigDepot.RIDE_HAILING_ENABLED;
+    int[] rideItems = {R.id.nav_ride_requests, R.id.nav_my_rides,
+      R.id.nav_ride_settings};
+    for (int id : rideItems) {
+      MenuItem item = navMenu.findItem(id);
+      if (item != null) {
+        item.setVisible(enabled);
+      }
+    }
   }
 
   private void setActionView(Menu navMenu, int nav_share_this_app)

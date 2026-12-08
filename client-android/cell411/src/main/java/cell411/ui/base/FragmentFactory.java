@@ -66,8 +66,14 @@ public abstract class FragmentFactory
 
   public void setObjectId(String objectId)
   {
+    putString("objectId", objectId);
+  }
+
+  /** Generic string argument; screens read it via getArguments(). */
+  public void putString(String key, String value)
+  {
     mArguments = getArguments();
-    mArguments.putString("objectId", objectId);
+    mArguments.putString(key, value);
   }
 
   public void bindRestored(BaseFragment fragment) {

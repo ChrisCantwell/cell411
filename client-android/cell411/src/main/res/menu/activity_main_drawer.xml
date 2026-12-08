@@ -39,6 +39,23 @@
             android:icon="@drawable/nav_notification"
             android:title="@string/notifications"
             />
+        <!-- Ride hailing (Phase 3): hidden at runtime when
+             ConfigDepot.RIDE_HAILING_ENABLED is false. -->
+        <item
+            android:id="@+id/nav_ride_requests"
+            android:icon="@drawable/nav_settings"
+            android:title="@string/ride_requests_title"
+            />
+        <item
+            android:id="@+id/nav_my_rides"
+            android:icon="@drawable/nav_my_profile"
+            android:title="@string/my_rides"
+            />
+        <item
+            android:id="@+id/nav_ride_settings"
+            android:icon="@drawable/nav_settings"
+            android:title="@string/ride_settings_title"
+            />
         <item
             android:id="@+id/nav_know_your_rights"
             android:icon="@drawable/nav_know_your_rights"

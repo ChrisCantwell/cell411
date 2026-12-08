@@ -20,6 +20,13 @@ import okhttp3.OkHttpClient;
 
 public class ConfigDepot
 {
+  /**
+   * Feature flag for the ride-hailing UI (Phase 3), mirroring the iOS
+   * RIDE_HAILING_ENABLED build setting. Every ride entry point (map FAB,
+   * drawer items) hides itself while this is false.
+   */
+  public static final boolean RIDE_HAILING_ENABLED = true;
+
   static final AtomicReference<Config> smConfig =
     new AtomicReference<>();
 

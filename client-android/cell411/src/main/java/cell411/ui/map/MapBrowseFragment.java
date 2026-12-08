@@ -204,6 +204,15 @@ public class MapBrowseFragment
 
     view.findViewById(R.id.img_map_recenter).setOnClickListener(this::recenter);
 
+    // Ride hailing (Phase 3): 'Request a ride' entry point, hidden entirely
+    // when the feature flag is off.
+    View btnRequestRide = view.findViewById(R.id.btn_request_ride);
+    btnRequestRide.setVisibility(cell411.config.ConfigDepot.RIDE_HAILING_ENABLED
+      ? View.VISIBLE : View.GONE);
+    btnRequestRide.setOnClickListener(v ->
+      push(cell411.ui.base.FragmentFactory.fromClass(
+        cell411.ui.ride.RideRequestFragment.class)));
+
     mFabPatrol = view.findViewById(R.id.img_map_patrol);
     mFabPatrol.setOnClickListener(this::togglePatrol);
     mPatrolOn = XUser.reqCurrentUser().getPatrolMode();

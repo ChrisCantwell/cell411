@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/background"
+    >
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="8dp"
+        >
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/ride_pickup_cost"
+            android:textColor="@color/text_secondary"
+            />
+
+        <EditText
+            android:id="@+id/edt_pickup_cost"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:inputType="numberDecimal"
+            android:maxLines="1"
+            />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/ride_cost_per_minute"
+            android:textColor="@color/text_secondary"
+            />
+
+        <EditText
+            android:id="@+id/edt_per_minute_cost"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:inputType="numberDecimal"
+            android:maxLines="1"
+            />
+
+        <TextView
+            android:id="@+id/txt_distance_unit"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/ride_cost_per_mile"
+            android:textColor="@color/text_secondary"
+            />
+
+        <EditText
+            android:id="@+id/edt_per_distance_cost"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:inputType="numberDecimal"
+            android:maxLines="1"
+            />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/ride_currency_hint"
+            android:textColor="@color/text_secondary"
+            />
+
+        <EditText
+            android:id="@+id/edt_currency"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:inputType="text"
+            android:maxLength="8"
+            android:maxLines="1"
+            />
+
+        <CheckBox
+            android:id="@+id/chk_cash"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/ride_pay_cash"
+            />
+
+        <CheckBox
+            android:id="@+id/chk_silver"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/ride_pay_silver"
+            />
+
+        <CheckBox
+            android:id="@+id/chk_crypto"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/ride_pay_crypto"
+            />
+
+        <CheckBox
+            android:id="@+id/chk_bartering"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/ride_pay_bartering"
+            />
+
+        <CheckBox
+            android:id="@+id/chk_credit_card"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/ride_pay_credit_card"
+            />
+
+        <Button
+            android:id="@+id/btn_save_profile"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_margin="16dp"
+            android:text="@string/ride_settings_save"
+            />
+    </LinearLayout>
+</ScrollView>

@@ -54,6 +54,9 @@ public class NavListener
     new ShareThisApp();
     new ChangePassword();
     new AboutCell411();
+    new RideRequests();
+    new MyRides();
+    new RideSettings();
   }
 
   public NavListener(MainActivity mainActivity)
@@ -191,6 +194,71 @@ public class NavListener
     public void run()
     {
 
+    }
+  }
+
+  /**
+   * Ride hailing (Phase 3) drawer actions. All are gated on the same
+   * feature flag that hides their menu items; each action is a no-op while
+   * the flag is off.
+   */
+  class RideRequests
+    extends ActionBase
+    implements IdRunnable
+  {
+    public @IdRes int id()
+    {
+      return R.id.nav_ride_requests;
+    }
+
+    @Override
+    public void run()
+    {
+      if (!cell411.config.ConfigDepot.RIDE_HAILING_ENABLED) {
+        return;
+      }
+      push(cell411.ui.base.FragmentFactory.fromClass(
+        cell411.ui.ride.RideRequestsFragment.class));
+    }
+  }
+
+  class MyRides
+    extends ActionBase
+    implements IdRunnable
+  {
+    public @IdRes int id()
+    {
+      return R.id.nav_my_rides;
+    }
+
+    @Override
+    public void run()
+    {
+      if (!cell411.config.ConfigDepot.RIDE_HAILING_ENABLED) {
+        return;
+      }
+      push(cell411.ui.base.FragmentFactory.fromClass(
+        cell411.ui.ride.RideStatusFragment.class));
+    }
+  }
+
+  class RideSettings
+    extends ActionBase
+    implements IdRunnable
+  {
+    public @IdRes int id()
+    {
+      return R.id.nav_ride_settings;
+    }
+
+    @Override
+    public void run()
+    {
+      if (!cell411.config.ConfigDepot.RIDE_HAILING_ENABLED) {
+        return;
+      }
+      push(cell411.ui.base.FragmentFactory.fromClass(
+        cell411.ui.ride.RideSettingsFragment.class));
     }
   }
 
