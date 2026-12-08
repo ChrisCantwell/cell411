@@ -13,6 +13,20 @@
         android:padding="8dp"
         >
 
+        <CheckBox
+            android:id="@+id/chk_receive_requests"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/ride_receive_requests"
+            />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/ride_receive_requests_hint"
+            android:textColor="@color/text_secondary"
+            />
+
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

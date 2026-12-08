@@ -286,6 +286,17 @@ public class XUser
     put("patrolMode", patrolMode);
   }
 
+  /** Opt-in for receiving ride requests (iOS kUserRideRequestAlertKey). */
+  public boolean getRideRequestAlert()
+  {
+    return getBoolean("rideRequestAlert");
+  }
+
+  public void setRideRequestAlert(boolean rideRequestAlert)
+  {
+    put("rideRequestAlert", rideRequestAlert);
+  }
+
   public String getPrivilege()
   {
     return getString("privilege");

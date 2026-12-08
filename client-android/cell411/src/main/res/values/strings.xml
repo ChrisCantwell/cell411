@@ -569,6 +569,8 @@
     <string name="ride_requests_title">Ride Requests</string>
     <string name="my_rides">My Rides</string>
     <string name="ride_settings_title">Ride Settings</string>
+    <string name="ride_receive_requests">Receive ride requests (drive mode)</string>
+    <string name="ride_receive_requests_hint">When on, nearby riders can send you ride requests.</string>
     <string name="ride_pickup">Pickup</string>
     <string name="ride_drop">Drop</string>
     <string name="ride_address_search">Search an address</string>

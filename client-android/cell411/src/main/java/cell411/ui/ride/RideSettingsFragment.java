@@ -36,6 +36,7 @@ public class RideSettingsFragment
   private EditText mPerDistanceCost;
   private EditText mCurrency;
   private TextView mDistanceUnit;
+  private CheckBox mReceiveRequests;
   private CheckBox mCash;
   private CheckBox mSilver;
   private CheckBox mCrypto;
@@ -61,6 +62,7 @@ public class RideSettingsFragment
     mPerDistanceCost = findViewById(R.id.edt_per_distance_cost);
     mCurrency = findViewById(R.id.edt_currency);
     mDistanceUnit = findViewById(R.id.txt_distance_unit);
+    mReceiveRequests = findViewById(R.id.chk_receive_requests);
     mCash = findViewById(R.id.chk_cash);
     mSilver = findViewById(R.id.chk_silver);
     mCrypto = findViewById(R.id.chk_crypto);
@@ -97,6 +99,9 @@ public class RideSettingsFragment
           return;
         }
         mProfile = found;
+        XUser loadUser = XUser.reqCurrentUser();
+        mReceiveRequests.setChecked(loadUser != null
+                                    && loadUser.getRideRequestAlert());
         double pickup = RideUiFormat.DEFAULT_PICKUP_COST;
         double perMinute = RideUiFormat.DEFAULT_PER_MIN_COST;
         double perMile = RideUiFormat.DEFAULT_PER_MILE_COST;
@@ -146,6 +151,13 @@ public class RideSettingsFragment
     }
     double perMile = mMetric
       ? RideUiFormat.perKmToPerMile(perDistance) : perDistance;
+    // rideRequestAlert lives on _User (iOS kUserRideRequestAlertKey); save it
+    // the same way ProfileEditFragment saves patrolMode.
+    XUser alertUser = XUser.reqCurrentUser();
+    if (alertUser != null) {
+      alertUser.setRideRequestAlert(mReceiveRequests.isChecked());
+      ThreadUtil.onExec(alertUser::save);
+    }
     HashMap<String, Object> params = new HashMap<>();
     params.put("pickUpCost", pickup);
     params.put("perMinuteCost", perMinute);
