@@ -88,6 +88,8 @@ try {
       const path = url.pathname.slice(7);
       if (path === 'users/me') return route.fulfill({ json: user });
       if (path === 'functions/relations') return route.fulfill({ json: { result: { objs: {}, rels: {} } } });
+      if (path === 'functions/chatUnreadState') return route.fulfill({ json: { result: { total: 0, rooms: {} } } });
+      if (path === 'functions/markChatRead') return route.fulfill({ json: { result: { success: true } } });
       if (path === 'functions/sendAlert') {
         alertRequests.push(req.postDataJSON());
         return route.fulfill({ json: { result: { success: true, count: 1, alertId: req.postDataJSON().alert.alertId } } });
@@ -97,7 +99,7 @@ try {
     }
     if (url.hostname === 'cell411.test') {
       const file = url.pathname === '/' ? 'index.html' : url.pathname.slice(1);
-      return route.fulfill({ contentType: file.endsWith('.mjs') ? 'text/javascript' : file.endsWith('.css') ? 'text/css' : 'text/html', body: await fs.readFile(new URL(file, import.meta.url)) });
+      return route.fulfill({ contentType: /\.(mjs|js)$/.test(file) ? 'text/javascript' : file.endsWith('.css') ? 'text/css' : 'text/html', body: await fs.readFile(new URL(file, import.meta.url)) });
     }
     if (url.href.startsWith(base) && ['document', 'script', 'stylesheet'].includes(req.resourceType())) return route.continue();
     return route.abort();
@@ -159,6 +161,7 @@ try {
   assert.equal(await page.evaluate(() => window.__saved.length), 1);
   assert.match((await page.evaluate(() => window.__saved[0].name)), /^photo-\d+\.jpg$/, 'capture naming matches the Android photo-<millis>.jpg');
   assert((await bar.textContent()).includes('Saved to your device.'));
+  await page.locator('#alert input[name="headline"]').fill('Fixture alert headline');
   await page.locator('#audience input').first().check();
   await page.locator('#alert button[type="submit"]').click();
   await page.waitForFunction(() => document.querySelector('#send-status').textContent.startsWith('Sent '));

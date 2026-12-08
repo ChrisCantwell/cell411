@@ -27,6 +27,8 @@ try {
         return route.fulfill({json: {result: {avatar: user.avatar}}});
       }
       if (path === 'functions/relations') return route.fulfill({ json: { result: { objs: { cell: {name: 'Fixture cell', owner: {objectId: 'fixture'}, chatRoom: {objectId: 'room'}} }, rels: {'_User:ownerOf:PrivateCell:objectId:fixture': ['cell']} } } });
+      if (path === 'functions/chatUnreadState') return route.fulfill({ json: { result: { total: 0, rooms: {} } } });
+      if (path === 'functions/markChatRead') return route.fulfill({ json: { result: { success: true } } });
       if (path === 'functions/ensureChatRoom') return route.fulfill({json: {result: {roomId: 'room', name: 'Fixture cell'}}});
       if (path === 'files/chat.jpg') { chats.push(req.postDataBuffer().toString('base64')); return route.fulfill({json: {name: 'fixture.jpg', url: 'https://images.example.invalid/chat.jpg'}}); }
       if (path === 'classes/ChatMsg' && req.method() === 'POST') { messages.push(req.postDataJSON()); return route.fulfill({json: {objectId: 'message'}}); }
@@ -43,7 +45,7 @@ try {
     if (url.hostname === 'images.example.invalid') return route.fulfill({ contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"/>' });
     if (url.hostname === 'cell411.test') {
       const file = url.pathname === '/' ? 'index.html' : url.pathname.slice(1);
-      return route.fulfill({ contentType: file.endsWith('.mjs') ? 'text/javascript' : file.endsWith('.css') ? 'text/css' : 'text/html', body: await fs.readFile(new URL(file, import.meta.url)) });
+      return route.fulfill({ contentType: /\.(mjs|js)$/.test(file) ? 'text/javascript' : file.endsWith('.css') ? 'text/css' : 'text/html', body: await fs.readFile(new URL(file, import.meta.url)) });
     }
     if (url.href.startsWith(base) && ['document', 'script', 'stylesheet'].includes(req.resourceType())) return route.continue();
     return route.abort();
@@ -140,6 +142,7 @@ try {
   assert.equal(alertRequests.length,0);
   await select(alertInput); await action('whole');
   await page.locator('#alert .upload-draft').waitFor({state:'visible'});
+  await page.locator('#alert input[name="headline"]').fill('Fixture alert headline');
   await page.locator('#audience input').first().check();
   await page.locator('#alert button[type="submit"]').click();
   await page.waitForFunction(()=>document.querySelector('#send-status').textContent==='Fixture alert retry');
