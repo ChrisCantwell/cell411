@@ -189,6 +189,7 @@
     dialog.friend-profile button { min-height: 44px; padding: .6rem 1rem; border: 1px solid #888; border-radius: 5px; cursor: pointer; }
     dialog.friend-profile .message-friend { background: #168bd5; color: #fff; border-color: #168bd5; }
     #map-view { position: relative; height: min(72vh, 720px); border-radius: 8px; overflow: hidden; }
+    .ride-map { position: relative; height: min(52vh, 440px); border-radius: 8px; overflow: hidden; margin: 0.35rem 0 0.5rem; }
     .map-fab { position: absolute; z-index: 500; display: flex; align-items: center; justify-content: center; width: 2.6rem; height: 2.6rem; border: 2px solid #1a1a1a; border-radius: 50%; background: #ccc; cursor: pointer; box-shadow: 0 1px 4px #0004; }
     .map-fab svg, .map-fab img { width: 1.35rem; height: 1.35rem; display: block; }
     .map-fab.map-fab-on { background: #5cc2a1; color: #fff; }
@@ -337,10 +338,13 @@
         <button type="button" data-panel="cells">Cells</button>
         <button type="button" data-panel="chat">Chat <span class="chat-unread" data-chat-unread hidden aria-hidden="true"></span></button>
         <button type="button" data-panel="media">Media</button>
+        <button type="button" data-panel="ride-requests" data-ride-nav>Ride Requests</button>
+        <button type="button" data-panel="my-rides" data-ride-nav>My Rides</button>
         <!-- Go live hidden 2026-11-28 (Chris): web streaming deferred, mobile-only for now. whip.mjs + panel preserved below; remove this hidden to restore. -->
         <button type="button" data-panel="stream" hidden>Go live</button>
         <hr>
         <button type="button" data-panel="profile">My Profile</button>
+        <button type="button" data-panel="ride-settings" data-ride-nav>Ride Settings</button>
         <button type="button" data-panel="settings">Settings</button>
         <button type="button" data-panel="rights">Know Your Rights</button>
         <a href="https://getcell411.com/#faq" target="_blank" rel="noopener noreferrer">FAQ &amp; Tutorials ↗</a>
@@ -401,6 +405,7 @@
       </section>
       <section class="panel" id="panel-map" hidden>
         <h2>Map</h2>
+        <button type="button" id="map-request-ride" class="secondary" data-ride-nav>Request a ride</button>
         <div id="map-view"></div>
         <p id="map-status" role="status" aria-live="polite" class="muted">Street map with cell coverage and nearby alerts. ◎ radius mode · ⛨ patrol · ⌖ recenter.</p>
       </section>
@@ -589,6 +594,124 @@
         <label>Share the web app <input readonly value="https://app.cell411.org/" aria-label="Web app link"></label>
         <p class="muted">Copy this link to invite someone. QR tools, native ringtones, video streaming, and background GPS controls remain Android-only. Web alerts appear while this app is open. Optional incoming-chat browser notifications can be enabled in Settings.</p></div>
       </section>
+      <section class="panel" id="panel-ride-request" hidden>
+        <h2>Request a ride</h2>
+        <div id="ride-request-map" class="ride-map"></div>
+        <p id="ride-pin-labels" class="muted"><span data-ride-role="pickup-label"></span><br><span data-ride-role="drop-label"></span></p>
+        <form id="ride-address-search">
+          <label>Search an address <input name="query" id="ride-address-query" placeholder="Search an address"></label>
+          <label>Move which pin?
+            <span class="row">
+              <label><input type="radio" name="ride-target" value="pickup" checked> Pickup</label>
+              <label><input type="radio" name="ride-target" value="drop"> Drop</label>
+            </span>
+          </label>
+          <button type="submit">Search</button>
+          <select id="ride-address-results" hidden></select>
+          <p id="ride-search-status" role="status" aria-live="polite" class="muted"></p>
+        </form>
+        <form id="ride-request-form">
+          <label><span id="ride-radius-label"></span>
+            <input id="ride-radius" name="radius" type="range" min="0" max="99" value="29">
+          </label>
+          <label>Additional note for the driver (optional) <textarea id="ride-note" name="note" rows="2" maxlength="1000"></textarea></label>
+          <button type="submit">Request a ride</button>
+          <p id="ride-request-status" role="status" aria-live="polite" class="muted"></p>
+        </form>
+      </section>
+      <section class="panel" id="panel-my-rides" hidden>
+        <h2>My Rides</h2>
+        <div id="my-rides-list"></div>
+        <p id="my-rides-status" role="status" aria-live="polite" class="muted"></p>
+      </section>
+      <section class="panel" id="panel-ride-offers" hidden>
+        <h2>Ride Offers</h2>
+        <p id="ride-offers-request-status" class="muted"></p>
+        <ul id="ride-offers-list"></ul>
+        <div class="actions">
+          <button type="button" id="ride-offers-cancel" class="secondary">Cancel Request</button>
+          <button type="button" id="ride-offers-back" class="secondary">Back</button>
+        </div>
+        <p id="ride-offers-status" role="status" aria-live="polite" class="muted"></p>
+      </section>
+      <section class="panel" id="panel-ride-detail" hidden>
+        <h2>Trip</h2>
+        <div id="ride-detail-map" class="ride-map"></div>
+        <p id="ride-detail-counterparty"></p>
+        <p id="ride-detail-flags" class="muted" hidden></p>
+        <div class="actions">
+          <a id="ride-detail-call" href="#">Call</a>
+          <a id="ride-detail-nav-pickup" href="#">Navigate to pickup</a>
+          <a id="ride-detail-nav-drop" href="#">Navigate to drop</a>
+        </div>
+        <h2>Notes</h2>
+        <ul id="ride-detail-notes"></ul>
+        <form id="ride-note-form">
+          <label>Add a note <input name="note" maxlength="1000" placeholder="Add a note"></label>
+          <button type="submit">Send</button>
+        </form>
+        <div class="actions" id="ride-detail-driver-actions" hidden>
+          <button type="button" id="ride-ive-arrived">I've arrived</button>
+          <button type="button" id="ride-ride-completed">Ride completed</button>
+        </div>
+        <div id="ride-review-block" class="sheet" hidden>
+          <p id="ride-review-prompt"></p>
+        </div>
+        <div class="actions"><button type="button" id="ride-detail-back" class="secondary">Back</button></div>
+        <p id="ride-detail-status" role="status" aria-live="polite" class="muted"></p>
+      </section>
+      <section class="panel" id="panel-ride-requests" hidden>
+        <h2>Ride Requests</h2>
+        <button type="button" id="ride-active-trip" class="secondary" hidden>My active trip</button>
+        <ul id="ride-requests-list"></ul>
+        <p id="ride-requests-status" role="status" aria-live="polite" class="muted"></p>
+      </section>
+      <section class="panel" id="panel-ride-request-detail" hidden>
+        <h2>Ride request</h2>
+        <div id="ride-request-map-preview" class="ride-map"></div>
+        <p id="ride-request-detail-requester"></p>
+        <p id="ride-request-detail-note" class="muted" hidden></p>
+        <p id="ride-request-detail-age" class="muted"></p>
+        <div class="actions">
+          <button type="button" id="ride-offer-ride">Offer ride</button>
+          <button type="button" id="ride-not-interested" class="secondary">Not interested</button>
+          <button type="button" id="ride-request-detail-back" class="secondary">Back</button>
+        </div>
+        <p id="ride-request-detail-status" role="status" aria-live="polite" class="muted"></p>
+      </section>
+      <section class="panel" id="panel-ride-settings" hidden>
+        <h2>Ride Settings</h2>
+        <form id="ride-settings-form">
+          <label><input type="checkbox" id="ride-receive-requests"> Receive ride requests (drive mode)</label>
+          <p class="muted">When on, nearby riders can send you ride requests.</p>
+          <div class="row">
+            <label>Pickup cost <input id="ride-pickup-cost" inputmode="decimal"></label>
+            <label>Cost per minute <input id="ride-per-minute-cost" inputmode="decimal"></label>
+          </div>
+          <div class="row">
+            <label><span id="ride-cost-distance-label">Cost per mile</span> <input id="ride-per-distance-cost" inputmode="decimal"></label>
+            <label>Currency symbol <input id="ride-currency" maxlength="8"></label>
+          </div>
+          <h2>Payment accepted</h2>
+          <label><input type="checkbox" id="ride-pay-cash"> Cash</label>
+          <label><input type="checkbox" id="ride-pay-silver"> Silver</label>
+          <label><input type="checkbox" id="ride-pay-crypto"> Crypto</label>
+          <label><input type="checkbox" id="ride-pay-bartering"> Bartering</label>
+          <label><input type="checkbox" id="ride-pay-card"> Credit Card</label>
+          <button type="submit">Save</button>
+          <p id="ride-settings-status" role="status" aria-live="polite" class="muted"></p>
+        </form>
+      </section>
+      <section class="panel" id="panel-ride-reviews" hidden>
+        <h2>Reviews</h2>
+        <p id="ride-reviews-user"></p>
+        <p id="ride-reviews-average" class="muted"></p>
+        <ul id="ride-reviews-list"></ul>
+        <h2>Write a review</h2>
+        <div id="ride-review-form-wrap"></div>
+        <div class="actions"><button type="button" id="ride-reviews-back" class="secondary">Back</button></div>
+        <p id="ride-reviews-status" role="status" aria-live="polite" class="muted"></p>
+      </section>
     </main>
     <span id="chat-unread-announcement" class="unread-announcement" role="status" aria-live="polite"></span>
     <nav class="tabbar" aria-label="Main">
@@ -613,6 +736,7 @@
   <script type="module">
     import { editPhoto } from "./photo-editor.mjs?v=web-20261202d";
     import { createMapView } from "./map-view.mjs?v=alert-headline-20261203";
+    import { initRideUi, RIDE_HAILING_ENABLED } from "./ride-ui.mjs?v=ride-20261208";
     import { coverageLabel } from "./coverage.mjs?v=web-20261202d";
     import { searchAreas } from "./area-geocoder.mjs?v=web-20261202d";
     import { takePhoto } from "./camera.mjs?v=web-20261202d";
@@ -677,6 +801,14 @@
       settings: document.querySelector("#panel-settings"),
       rights: document.querySelector("#panel-rights"),
       about: document.querySelector("#panel-about"),
+      "ride-request": document.querySelector("#panel-ride-request"),
+      "my-rides": document.querySelector("#panel-my-rides"),
+      "ride-offers": document.querySelector("#panel-ride-offers"),
+      "ride-detail": document.querySelector("#panel-ride-detail"),
+      "ride-requests": document.querySelector("#panel-ride-requests"),
+      "ride-request-detail": document.querySelector("#panel-ride-request-detail"),
+      "ride-settings": document.querySelector("#panel-ride-settings"),
+      "ride-reviews": document.querySelector("#panel-ride-reviews"),
     };
     const narrow = matchMedia("(max-width: 759px)");
     const toggle = document.querySelector("#open-account");
@@ -1087,6 +1219,7 @@
       if (name === "map") mapView.show();
       else mapView.hide();
       if (name === "chat") queueMicrotask(() => readVisibleChat().catch(() => {}));
+      rideUi.onShow(name); // ride screens refresh on entry and park their maps
     }
     for (const button of document.querySelectorAll("[data-panel]")) {
       button.addEventListener("click", () => {
@@ -1094,6 +1227,21 @@
         if (button.dataset.panel === "media") refreshMedia().catch(() => {});
         if (narrow.matches) { setSidebar(false); toggle.focus(); }
       });
+    }
+    // Ride hailing (docs/WEB-FEATURE-LIST.md §8): the panels above; all Parse
+    // traffic goes through the vetted wrappers in cell411-client.mjs.
+    const rideUi = initRideUi({
+      config,
+      getSession: () => session,
+      getProfile: () => profile,
+      getLocation: () => profile?.location || position,
+      getUnits: () => localStorage.getItem("cell411-web-metric") || "kms",
+      showPanel,
+    });
+    document.querySelector("#map-request-ride").addEventListener("click", () => showPanel("ride-request"));
+    if (!RIDE_HAILING_ENABLED) {
+      for (const node of document.querySelectorAll("[data-ride-nav]")) node.hidden = true;
+      document.querySelector("#map-request-ride").hidden = true;
     }
     showPanel("alerts");
     const appearance = document.querySelector("#appearance");
