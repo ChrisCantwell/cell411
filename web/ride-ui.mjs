@@ -49,7 +49,7 @@ import {
   validNote,
   validReviewComment,
   validReviewTitle,
-} from "./ride.mjs";
+} from "./ride.mjs?v=ride-20261208";
 import {
   addRideNote,
   cancelRideRequest,
@@ -69,7 +69,7 @@ import {
   sendRideResponse,
   submitReview,
   updateRideStatus,
-} from "./cell411-client.mjs";
+} from "./cell411-client.mjs?v=ride-20261208";
 
 /** Android ConfigDepot parity: the whole feature stays behind one flag. */
 export const RIDE_HAILING_ENABLED = true;
